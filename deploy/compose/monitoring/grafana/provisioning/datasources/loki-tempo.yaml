@@ -1,0 +1,28 @@
+apiVersion: 1
+
+# Loki (logs, AgDR-0125) + Tempo (tracing, AgDR-0127) datasources for the
+# metrics-only Grafana stack. Adopted 2026-05-30 to align prod with the paved-road
+# observability (Prometheus/Grafana were already deployed; logs+tracing were not).
+datasources:
+  - name: Loki
+    type: loki
+    uid: loki
+    access: proxy
+    url: http://loki:3100 # agdr-skip-url-check
+
+  - name: Tempo
+    type: tempo
+    uid: tempo
+    access: proxy
+    url: http://tempo:3200 # agdr-skip-url-check
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: -1h
+        spanEndTimeShift: 1h
+        tags: [service.name, job]
+      # NB: `tracesToMetrics: { datasourceUid: prometheus }` was removed (#681) —
+      # Grafana 13 fails datasource provisioning ("data source not found") on a
+      # cross-file forward-reference to the prometheus datasource, which is fatal
+      # at boot. tracesToLogsV2 stays (loki is in THIS file, so it resolves).
+      # Re-add trace→metrics later with a provisioning shape that resolves at boot.

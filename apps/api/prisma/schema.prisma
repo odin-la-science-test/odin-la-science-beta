@@ -1,0 +1,2427 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ArchiveEntry {
+  id             BigInt    @id @default(autoincrement())
+  sourceModule   String    @db.VarChar(50)
+  entityId       BigInt
+  entityType     String    @db.VarChar(100)
+  entitySnapshot String    @db.Text
+  tags           String?   @db.VarChar(500)
+  notes          String?   @db.Text
+  archivedAt     DateTime  @default(now()) @db.Timestamptz()
+  ownerId        BigInt
+  createdAt      DateTime  @default(now()) @db.Timestamptz()
+  updatedAt      DateTime  @updatedAt @db.Timestamptz()
+  // Soft-delete tombstone for the metadata-vacuum job (#110, AgDR-LOCAL-0008
+  // trip-wire b): dangling refs to hard-deleted entities are soft-deleted here,
+  // never hard-deleted, to preserve the audit trail.
+  deletedAt      DateTime? @db.Timestamptz()
+
+  @@index([ownerId])
+  @@index([ownerId, archivedAt])
+  @@map("archive_entries")
+}
+
+enum OosStatus {
+  OPEN
+  INVESTIGATED
+  RESOLVED
+}
+
+enum ValidationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model CellCount {
+  id                   BigInt    @id @default(autoincrement())
+  date                 DateTime  @db.Timestamptz()
+  sampleId             String?   @db.VarChar(100)
+  totalWbc             Int?
+  neutrophils          Int?
+  eosinophils          Int?
+  basophils            Int?
+  monocytes            Int?
+  lymphocytes          Int?
+  erythrocytes         BigInt?
+  platelets            BigInt?
+  concentration        Float?
+  volume               Float?
+  dilutionFactor       Float?
+  erythrocyteAnomalies String?   @db.Text
+  leukocyteAnomalies   String?   @db.Text
+  bacteria             BigInt?
+  chamberType          String?   @db.VarChar(20)
+  notes                String?   @db.Text
+  organizationId       BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById          BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt            DateTime? @db.Timestamptz()
+  createdAt            DateTime  @default(now()) @db.Timestamptz()
+  updatedAt            DateTime  @updatedAt @db.Timestamptz()
+
+  @@index([organizationId])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("cell_counts")
+}
+
+model OutOfSpecAlert {
+  id                 BigInt    @id @default(autoincrement())
+  sourceModule       String    @db.VarChar(50)
+  entityId           BigInt
+  parameter          String    @db.VarChar(255)
+  expectedMin        Float?
+  expectedMax        Float?
+  actualValue        Float
+  status             OosStatus @default(OPEN)
+  investigationNotes String?   @db.Text
+  resolvedBy         String?   @db.VarChar(255)
+  resolvedAt         DateTime? @db.Timestamptz()
+  detectedAt         DateTime  @db.Timestamptz()
+  organizationId     BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById        BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt          DateTime? @db.Timestamptz()
+  createdAt          DateTime  @default(now()) @db.Timestamptz()
+  updatedAt          DateTime  @updatedAt @db.Timestamptz()
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("out_of_spec_alerts")
+}
+
+model QualityValidation {
+  id             BigInt           @id @default(autoincrement())
+  sourceModule   String           @db.VarChar(50)
+  entityId       BigInt
+  status         ValidationStatus @default(PENDING)
+  submittedBy    String           @db.VarChar(255)
+  validatedBy    String?          @db.VarChar(255)
+  validatedAt    DateTime?        @db.Timestamptz()
+  comments       String?          @db.Text
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt      DateTime?        @db.Timestamptz()
+  createdAt      DateTime         @default(now()) @db.Timestamptz()
+  updatedAt      DateTime         @updatedAt @db.Timestamptz()
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("quality_validations")
+}
+
+// ──────────────────────────────────────────────
+// Phylogeny module
+// ──────────────────────────────────────────────
+
+enum PhyloMethod {
+  NJ
+  UPGMA
+  ML
+}
+
+enum PhyloDrawingMode {
+  CONVENTIONAL
+  CLADOGRAM
+  PHENOGRAM
+}
+
+model PhyloTree {
+  id             BigInt           @id @default(autoincrement())
+  name           String           @db.VarChar(255)
+  method         PhyloMethod
+  drawingMode    PhyloDrawingMode @default(CONVENTIONAL)
+  description    String?          @db.Text
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt      DateTime?        @db.Timestamptz()
+  createdAt      DateTime         @default(now()) @db.Timestamptz()
+  updatedAt      DateTime         @updatedAt @db.Timestamptz()
+
+  nodes           PhyloNode[]
+  characterTraits CharacterTrait[]
+
+  // Top-level org-owned entity; primary list/lookup predicate is organizationId
+  // (phylogeny.service: findAllTrees/findTreeById/count all filter on
+  // `{ organizationId, deletedAt }`). Mirrors every peer org-owned model — caught by the
+  // org-scoped-index fitness guard (issue #166), the StorageLocation sibling.
+  @@index([organizationId])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("phylo_trees")
+}
+
+model PhyloNode {
+  id                  BigInt   @id @default(autoincrement())
+  treeId              BigInt
+  label               String?  @db.VarChar(255)
+  parentNodeId        BigInt?
+  branchLength        Float?
+  linkedSpeciesModule String?  @db.VarChar(50)
+  linkedSpeciesId     BigInt?
+  organizationId      BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById         BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt           DateTime @default(now()) @db.Timestamptz()
+  updatedAt           DateTime @updatedAt @db.Timestamptz()
+
+  tree       PhyloTree   @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  parentNode PhyloNode?  @relation("NodeHierarchy", fields: [parentNodeId], references: [id])
+  children   PhyloNode[] @relation("NodeHierarchy")
+  nodeTraits NodeTrait[]
+
+  @@index([createdById])
+  @@map("phylo_nodes")
+}
+
+model CharacterTrait {
+  id             BigInt   @id @default(autoincrement())
+  treeId         BigInt
+  name           String   @db.VarChar(255)
+  description    String?  @db.Text
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt      DateTime @default(now()) @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @db.Timestamptz()
+
+  tree       PhyloTree   @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  nodeTraits NodeTrait[]
+
+  @@index([createdById])
+  @@map("character_traits")
+}
+
+model NodeTrait {
+  id             BigInt   @id @default(autoincrement())
+  nodeId         BigInt
+  traitId        BigInt
+  value          String?  @db.VarChar(255)
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt      DateTime @default(now()) @db.Timestamptz()
+
+  node  PhyloNode      @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  trait CharacterTrait @relation(fields: [traitId], references: [id], onDelete: Cascade)
+
+  @@unique([nodeId, traitId])
+  @@index([createdById])
+  @@map("node_traits")
+}
+
+// ──────────────────────────────────────────────
+// Bacteriology module
+// ──────────────────────────────────────────────
+
+enum GramStatus {
+  POSITIVE
+  NEGATIVE
+  VARIABLE
+}
+
+enum BacterialMorphology {
+  COCCI
+  BACILLI
+  SPIRAL
+  COCCOBACILLI
+}
+
+enum HemolysisType {
+  ALPHA
+  BETA
+  GAMMA
+}
+
+// Base de données de référence partagée — pas de ownerId ni deletedAt intentionnellement (données scientifiques communes à tous les utilisateurs, pas user-scoped)
+model Bacterium {
+  id               BigInt               @id @default(autoincrement())
+  species          String               @db.VarChar(255)
+  strain           String?              @db.VarChar(255)
+  gram             GramStatus?
+  morpho           BacterialMorphology?
+  genomeSize       Float?
+  mlst             String?              @db.VarChar(255)
+  pathogenicity    String?              @db.Text
+  habitat          String?              @db.Text
+  maldiProfile     String?              @db.Text
+  catalase         Boolean?
+  oxydase          Boolean?
+  coagulase        Boolean?
+  lactose          Boolean?
+  indole           Boolean?
+  mannitol         Boolean?
+  mobilite         Boolean?
+  hemolyse         HemolysisType?
+  plasmids         String[]
+  snpSignature     Int[]
+  resistanceGenes  String[]
+  virulenceFactors String[]
+  apiCodes         Json[]
+
+  // ─── AgDR-LOCAL-0046 Stage 1: catalog-as-system-collection + org fork-to-edit ───
+  // `source` = open origin discriminator (NOT an enum): curated reference rows default
+  // to 'curated'; an org fork stamps 'org:<id>'. organizationId/collectionId file a row
+  // into a (system or forked) Collection; deletedAt soft-deletes org-forked rows.
+  source         String      @default("curated") @db.VarChar(64)
+  organizationId BigInt?
+  collectionId   BigInt?
+  deletedAt      DateTime?   @db.Timestamptz()
+  createdAt      DateTime    @default(now()) @db.Timestamptz()
+  updatedAt      DateTime    @default(now()) @updatedAt @db.Timestamptz()
+  collection     Collection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([collectionId])
+  @@index([organizationId, deletedAt])
+  @@map("bacteria")
+}
+
+// ──────────────────────────────────────────────
+// Mycology module
+// ──────────────────────────────────────────────
+
+enum FungusType {
+  LEVURES
+  MOISISSURES
+  CHAMPIGNONS_FILAMENTEUX
+}
+
+enum FungusCategory {
+  PATHOGENES
+  COMESTIBLES
+  TOXIQUES
+  MEDICINAUX
+  FERMENTATION
+  CULTURE
+  DIAGNOSTIC
+}
+
+// Base de données de référence partagée — pas de ownerId ni deletedAt intentionnellement (données scientifiques communes à tous les utilisateurs, pas user-scoped)
+model Fungus {
+  id                   BigInt          @id @default(autoincrement())
+  species              String          @db.VarChar(255)
+  type                 FungusType?
+  category             FungusCategory?
+  description          String?         @db.Text
+  habitat              String?         @db.Text
+  morphology           String?         @db.Text
+  optimalTemperature   Float?
+  maximalTemperature   Float?
+  applications         String?         @db.Text
+  metabolism           String?         @db.Text
+  pathogenicity        String?         @db.Text
+  cultureMedium        String?         @db.Text
+  aerobic              Boolean?
+  dimorphic            Boolean?
+  encapsulated         Boolean?
+  melaninProducer      Boolean?
+  reproduction         String?         @db.Text
+  toxins               String?         @db.Text
+  allergens            String?         @db.Text
+  secondaryMetabolites String[]
+  enzymes              String[]
+  degradableSubstrates String[]
+  hosts                String[]
+  apiCodes             Json[]
+
+  // ─── AgDR-LOCAL-0046 Stage 1 (see Bacterium for the origin-class rationale) ───
+  source         String      @default("curated") @db.VarChar(64)
+  organizationId BigInt?
+  collectionId   BigInt?
+  deletedAt      DateTime?   @db.Timestamptz()
+  createdAt      DateTime    @default(now()) @db.Timestamptz()
+  updatedAt      DateTime    @default(now()) @updatedAt @db.Timestamptz()
+  collection     Collection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([collectionId])
+  @@index([organizationId, deletedAt])
+  @@map("fungi")
+}
+
+// ──────────────────────────────────────────────
+// Virology module (AgDR-LOCAL-0044)
+// ──────────────────────────────────────────────
+
+// Baltimore genome-composition group (I-VII) — a virological classification
+// axis with no cellular analogue, carried natively by the ICTV VMR.
+enum ViralGenomeComposition {
+  DS_DNA // Group I: double-stranded DNA
+  SS_DNA // Group II: single-stranded DNA
+  DS_RNA // Group III: double-stranded RNA
+  SS_RNA_POSITIVE // Group IV: positive-sense single-stranded RNA
+  SS_RNA_NEGATIVE // Group V: negative-sense single-stranded RNA
+  SS_RNA_RT // Group VI: single-stranded RNA reverse-transcribing
+  DS_DNA_RT // Group VII: double-stranded DNA reverse-transcribing
+}
+
+// The ICTV rank this taxon node itself occupies (the deepest populated rank in
+// the realm-rooted 15-rank chain below).
+enum ViralRank {
+  REALM
+  SUBREALM
+  KINGDOM
+  SUBKINGDOM
+  PHYLUM
+  SUBPHYLUM
+  CLASS
+  SUBCLASS
+  ORDER
+  SUBORDER
+  FAMILY
+  SUBFAMILY
+  GENUS
+  SUBGENUS
+  SPECIES
+}
+
+// Base de données de référence partagée — pas de ownerId ni deletedAt intentionnellement (données scientifiques communes à tous les utilisateurs, pas user-scoped)
+// ICTV-aligned (realm-rooted 15-rank hierarchy) — see AgDR-LOCAL-0044.
+model ViralTaxon {
+  id                BigInt                  @id @default(autoincrement())
+  // Binomial ICTV name (e.g. "Severe acute respiratory syndrome-related coronavirus").
+  scientificName    String                  @db.VarChar(255)
+  // The rank this node occupies in the ICTV chain.
+  rank              ViralRank?
+  // Baltimore genome-composition group (no cellular analogue — see deviation table).
+  genomeComposition ViralGenomeComposition?
+  // ICTV realm-rooted 15-rank chain (flat columns, mirroring the Bacterium/Fungus
+  // shared-reference precedent; null where the rank is unpopulated for this lineage).
+  realm             String?                 @db.VarChar(255)
+  subrealm          String?                 @db.VarChar(255)
+  kingdom           String?                 @db.VarChar(255)
+  subkingdom        String?                 @db.VarChar(255)
+  phylum            String?                 @db.VarChar(255)
+  subphylum         String?                 @db.VarChar(255)
+  class             String?                 @db.VarChar(255)
+  subclass          String?                 @db.VarChar(255)
+  order             String?                 @db.VarChar(255)
+  suborder          String?                 @db.VarChar(255)
+  family            String?                 @db.VarChar(255)
+  subfamily         String?                 @db.VarChar(255)
+  genus             String?                 @db.VarChar(255)
+  subgenus          String?                 @db.VarChar(255)
+  species           String?                 @db.VarChar(255)
+
+  strains ViralStrain[]
+
+  @@index([scientificName])
+  @@map("viral_taxa")
+}
+
+// Base de données de référence partagée — pas de ownerId ni deletedAt intentionnellement (données scientifiques communes à tous les utilisateurs, pas user-scoped)
+// Source-specific reference-strain row (the unit ViroDB imports; the taxon is derived) — see AgDR-LOCAL-0044.
+model ViralStrain {
+  id                BigInt     @id @default(autoincrement())
+  // Open provenance discriminator (AgDR-LOCAL-0046 Stage 0): which origin a row
+  // came from ('virodb', a future ICTV/VMR set, an org contribution). An open
+  // String, NOT a Prisma enum — a new source adds a value, never a migration.
+  source            String     @default("virodb") @db.VarChar(64)
+  // External source anchor (per-source id) for idempotent upsert. Unique WITHIN a
+  // source (composite below) so the same accession can co-exist across sources.
+  externalId        String     @db.VarChar(255)
+  name              String     @db.VarChar(255)
+  taxonId           BigInt
+  taxon             ViralTaxon @relation(fields: [taxonId], references: [id])
+  // Optional virological attributes (no cellular analogue).
+  vector            String?    @db.VarChar(255)
+  segmentCount      Int?
+  // Multi-valued reference data.
+  hostRange         String[]
+  genbankAccessions String[]
+  pdbStructureIds   String[]
+  uniprotAccessions String[]
+
+  // ─── AgDR-LOCAL-0046 Stage 1: org fork-to-edit (ViralStrain already carries `source`) ───
+  organizationId BigInt?
+  collectionId   BigInt?
+  deletedAt      DateTime?   @db.Timestamptz()
+  createdAt      DateTime    @default(now()) @db.Timestamptz()
+  updatedAt      DateTime    @default(now()) @updatedAt @db.Timestamptz()
+  collection     Collection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+
+  @@unique([source, externalId])
+  @@index([taxonId])
+  @@index([organizationId])
+  @@index([collectionId])
+  @@index([organizationId, deletedAt])
+  @@map("viral_strains")
+}
+
+// ──────────────────────────────────────────────
+// Annotations module
+// ──────────────────────────────────────────────
+
+enum AnnotationColor {
+  YELLOW
+  GREEN
+  BLUE
+  PINK
+}
+
+model Annotation {
+  id         BigInt          @id @default(autoincrement())
+  entityType String          @db.VarChar(255)
+  entityId   BigInt
+  content    String          @db.VarChar(2000)
+  color      AnnotationColor @default(YELLOW)
+  ownerId    BigInt
+  deletedAt  DateTime?       @db.Timestamptz()
+  createdAt  DateTime        @default(now()) @db.Timestamptz()
+  updatedAt  DateTime        @updatedAt @db.Timestamptz()
+
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@index([entityType, entityId])
+  @@map("annotations")
+}
+
+// ──────────────────────────────────────────────
+// Signets (Bookmarks) module
+// ──────────────────────────────────────────────
+
+model Signet {
+  id          BigInt    @id @default(autoincrement())
+  name        String    @db.VarChar(255)
+  description String?   @db.Text
+  ownerId     BigInt
+  deletedAt   DateTime? @db.Timestamptz()
+  createdAt   DateTime  @default(now()) @db.Timestamptz()
+  updatedAt   DateTime  @updatedAt @db.Timestamptz()
+
+  items SignetItem[]
+
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@map("signets")
+}
+
+model SignetItem {
+  id         BigInt    @id @default(autoincrement())
+  signetId   BigInt
+  entityType String    @db.VarChar(255)
+  entityId   BigInt
+  addedAt    DateTime  @default(now()) @db.Timestamptz()
+  // Soft-delete tombstone for the metadata-vacuum job (#110, AgDR-LOCAL-0008
+  // trip-wire b) — dangling refs are soft-deleted, never hard-deleted.
+  deletedAt  DateTime? @db.Timestamptz()
+
+  signet Signet @relation(fields: [signetId], references: [id], onDelete: Cascade)
+
+  @@map("signet_items")
+}
+
+// ──────────────────────────────────────────────
+// Entity links — generic cross-module directed edges (AgDR-0232 / AgDR-LOCAL-0037)
+// Polymorphic FK-free overlay: sourceType / targetType are morph-map slugs
+// (module-access/entity-vocabulary.ts), NOT Prisma relations — the deliberate
+// Karwin "polymorphic association" antipattern, bounded, same FK-free tradeoff as
+// Annotation / SignetItem. Adding a module = 0 schema change. Integrity is moved
+// app-side: build-time morph-map membership fitness fn + runtime allow-list +
+// both-endpoints object-level authz at create. Two-way door to a super-table.
+// ──────────────────────────────────────────────
+
+model EntityLink {
+  id         BigInt    @id @default(autoincrement())
+  sourceType String    @db.VarChar(255)
+  sourceId   BigInt
+  targetType String    @db.VarChar(255)
+  targetId   BigInt
+  linkType   String    @db.VarChar(60)
+  metadata   Json?
+  ownerId    BigInt
+  deletedAt  DateTime? @db.Timestamptz()
+  createdAt  DateTime  @default(now()) @db.Timestamptz()
+  updatedAt  DateTime  @updatedAt @db.Timestamptz()
+
+  @@unique([sourceType, sourceId, targetType, targetId, linkType])
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@index([sourceType, sourceId])
+  @@index([targetType, targetId])
+  @@map("entity_links")
+}
+
+// Per-user spatial VIEW STATE for the graph/canvas view — never record content,
+// so it does not touch ELN signed-immutability (AgDR-LOCAL-0037). Keyed by userId
+// (the viewer), not ownerId (the entity owner). Hard-deletable.
+model CanvasLayout {
+  id         BigInt   @id @default(autoincrement())
+  userId     BigInt
+  canvasKey  String   @db.VarChar(255)
+  entityType String   @db.VarChar(255)
+  entityId   BigInt
+  x          Float
+  y          Float
+  width      Float?
+  height     Float?
+  updatedAt  DateTime @updatedAt @db.Timestamptz()
+
+  @@unique([userId, canvasKey, entityType, entityId])
+  @@index([userId, canvasKey])
+  @@map("canvas_layouts")
+}
+
+// ──────────────────────────────────────────────
+// SOP (Standard Operating Procedures) module
+// ──────────────────────────────────────────────
+
+enum SopStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model StandardProcedure {
+  id             BigInt    @id @default(autoincrement())
+  title          String    @db.VarChar(500)
+  version        String    @db.VarChar(20)
+  content        String?   @db.Text
+  category       String?   @db.VarChar(100)
+  status         SopStatus @default(DRAFT)
+  approvedBy     String?   @db.VarChar(255)
+  approvedAt     DateTime? @db.Timestamptz()
+  effectiveDate  DateTime? @db.Timestamptz()
+  reviewDate     DateTime? @db.Timestamptz()
+  tags           String?   @db.VarChar(500)
+  notes          String?   @db.Text
+  collectionId   BigInt?
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt      DateTime? @db.Timestamptz()
+  createdAt      DateTime  @default(now()) @db.Timestamptz()
+  updatedAt      DateTime  @updatedAt @db.Timestamptz()
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("standard_procedures")
+}
+
+// ──────────────────────────────────────────────
+// Notifications module
+// ──────────────────────────────────────────────
+
+model Notification {
+  id          BigInt   @id @default(autoincrement())
+  type        String   @db.VarChar(255)
+  title       String   @db.VarChar(255)
+  message     String?  @db.Text
+  read        Boolean  @default(false)
+  actionUrl   String?  @db.VarChar(500)
+  metadata    String?  @db.Text
+  recipientId BigInt
+  createdAt   DateTime @default(now()) @db.Timestamptz()
+
+  @@index([recipientId])
+  @@index([recipientId, read])
+  @@map("notifications")
+}
+
+// ──────────────────────────────────────────────
+// Contacts module
+// ──────────────────────────────────────────────
+
+model Contact {
+  id           BigInt    @id @default(autoincrement())
+  firstName    String?   @db.VarChar(255)
+  lastName     String?   @db.VarChar(255)
+  email        String?   @db.VarChar(255)
+  phone        String?   @db.VarChar(30)
+  organization String?   @db.VarChar(255)
+  jobTitle     String?   @db.VarChar(255)
+  notes        String?   @db.Text
+  favorite     Boolean   @default(false)
+  collectionId BigInt?
+  ownerId      BigInt
+  deletedAt    DateTime? @db.Timestamptz()
+  createdAt    DateTime  @default(now()) @db.Timestamptz()
+  updatedAt    DateTime  @updatedAt @db.Timestamptz()
+
+  @@unique([ownerId, email])
+  @@index([ownerId, deletedAt])
+  @@map("contacts")
+}
+
+// ──────────────────────────────────────────────
+// Calendar module
+// ──────────────────────────────────────────────
+
+enum EventColor {
+  BLUE
+  RED
+  GREEN
+  YELLOW
+  ORANGE
+  PURPLE
+  PINK
+  GRAY
+}
+
+enum RecurrenceType {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+model CalendarEvent {
+  id          BigInt         @id @default(autoincrement())
+  title       String         @db.VarChar(500)
+  description String?        @db.Text
+  startAt     DateTime       @db.Timestamptz()
+  endAt       DateTime?      @db.Timestamptz()
+  allDay      Boolean        @default(false)
+  location    String?        @db.VarChar(500)
+  color       EventColor     @default(BLUE)
+  recurrence  RecurrenceType @default(NONE)
+  ownerId     BigInt
+  deletedAt   DateTime?      @db.Timestamptz()
+  createdAt   DateTime       @default(now()) @db.Timestamptz()
+  updatedAt   DateTime       @updatedAt @db.Timestamptz()
+
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@index([ownerId, startAt])
+  @@map("calendar_events")
+}
+
+// ──────────────────────────────────────────────
+// Collections module
+// ──────────────────────────────────────────────
+
+enum CollectionVisibility {
+  PRIVATE
+  TEAM
+  PUBLIC
+}
+
+enum CollectionEditPolicy {
+  OWNER_ONLY
+  COLLABORATORS
+  TEAM
+}
+
+enum CollectionRole {
+  VIEWER
+  EDITOR
+}
+
+model Collection {
+  id                BigInt               @id @default(autoincrement())
+  name              String               @db.VarChar(255)
+  moduleId          String               @db.VarChar(100)
+  visibility        CollectionVisibility @default(PRIVATE)
+  editPolicy        CollectionEditPolicy @default(OWNER_ONLY)
+  forkable          Boolean              @default(false)
+  system            Boolean              @default(false)
+  defaultCollection Boolean              @default(false)
+  forkedFromId      BigInt?
+  // Org-owned container (AgDR-LOCAL-0023 / mirrors the AgDR-LOCAL-0038 record pattern):
+  // organizationId OWNS the collection (survives the creator leaving); createdById is
+  // attribution only. Plain BIGINT, no DB FK — app-layer Restrict/SetNull, exactly as
+  // the 0038 lab-record models do.
+  organizationId    BigInt
+  createdById       BigInt?
+  deletedAt         DateTime?            @db.Timestamptz()
+  createdAt         DateTime             @default(now()) @db.Timestamptz()
+  updatedAt         DateTime             @updatedAt @db.Timestamptz()
+
+  forkedFrom   Collection?            @relation("CollectionFork", fields: [forkedFromId], references: [id])
+  forks        Collection[]           @relation("CollectionFork")
+  memberships  CollectionMembership[]
+  // AgDR-LOCAL-0046 Stage 1: catalog entities filed into a (system / forked) collection.
+  bacteria     Bacterium[]
+  fungi        Fungus[]
+  viralStrains ViralStrain[]
+
+  @@index([organizationId])
+  @@index([organizationId, deletedAt])
+  @@index([organizationId, moduleId])
+  @@index([createdById])
+  @@map("collections")
+}
+
+model CollectionMembership {
+  id           BigInt         @id @default(autoincrement())
+  collectionId BigInt
+  userId       BigInt
+  role         CollectionRole
+  createdAt    DateTime       @default(now()) @db.Timestamptz()
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, userId])
+  @@map("collection_memberships")
+}
+
+// ──────────────────────────────────────────────
+// Organization module
+// ──────────────────────────────────────────────
+
+enum OrganizationType {
+  UNIVERSITE
+  ENTREPRISE
+  HOPITAL
+  INSTITUT
+  ASSOCIATION
+  AUTRE
+}
+
+enum OrganizationRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  REMOVED
+}
+
+// Access tier (AgDR-LOCAL-0007): which module keyset an org's members can reach.
+// Binary for beta; the sur-mesure per-module path is deferred (trip-wire b).
+enum OrgTier {
+  FREE
+  PRO
+}
+
+// Pricing ladder (AgDR-LOCAL-0007): orthogonal to tier — same access, different
+// invoice. tier ⟂ discount split is deliberate (change for different reasons).
+enum OrgDiscount {
+  STANDARD
+  EDUCATION
+  BETA
+}
+
+model Organization {
+  id          BigInt            @id @default(autoincrement())
+  name        String            @db.VarChar(255)
+  description String?           @db.Text
+  type        OrganizationType?
+  website     String?           @db.VarChar(500)
+  createdById BigInt
+  seatsTotal  Int?
+  tier        OrgTier           @default(FREE)
+  discount    OrgDiscount       @default(STANDARD)
+  paidUntil   DateTime?         @db.Timestamptz() // paid-through date (AgDR-LOCAL-0042); null = never paid
+  createdAt   DateTime          @default(now()) @db.Timestamptz()
+  updatedAt   DateTime          @updatedAt @db.Timestamptz()
+
+  memberships        OrganizationMembership[]
+  supervisions       SupervisionRelationship[]
+  signatureManifests SignatureManifest[]
+
+  @@index([createdById])
+  @@map("organizations")
+}
+
+model OrganizationMembership {
+  id             BigInt           @id @default(autoincrement())
+  organizationId BigInt
+  userId         BigInt
+  role           OrganizationRole @default(MEMBER)
+  status         MembershipStatus @default(INVITED)
+  joinedAt       DateTime         @default(now()) @db.Timestamptz()
+  updatedAt      DateTime         @updatedAt @db.Timestamptz()
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@index([status])
+  @@map("organization_memberships")
+}
+
+model SupervisionRelationship {
+  id             BigInt   @id @default(autoincrement())
+  supervisorId   BigInt
+  superviseeId   BigInt
+  organizationId BigInt
+  createdAt      DateTime @default(now()) @db.Timestamptz()
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  // Supervision is org-scoped (organizationId is required), so the same
+  // supervisor↔supervisee pair must be recordable in two different orgs — e.g. a
+  // researcher who follows their supervisor from lab A to lab B (AgDR-LOCAL-0006
+  // trip-wire (a): the org-less constraint was a real schema bug).
+  @@unique([supervisorId, superviseeId, organizationId])
+  @@map("supervision_relationships")
+}
+
+// ──────────────────────────────────────────────
+// Support module
+// ──────────────────────────────────────────────
+
+enum TicketCategory {
+  BUG
+  FEATURE_REQUEST
+  QUESTION
+  BILLING
+  OTHER
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REOPENED
+}
+
+model SupportTicket {
+  id          BigInt          @id @default(autoincrement())
+  subject     String          @db.VarChar(500)
+  description String?         @db.Text
+  category    TicketCategory?
+  priority    TicketPriority  @default(MEDIUM)
+  status      TicketStatus    @default(OPEN)
+  ownerId     BigInt
+  deletedAt   DateTime?       @db.Timestamptz()
+  createdAt   DateTime        @default(now()) @db.Timestamptz()
+  updatedAt   DateTime        @updatedAt @db.Timestamptz()
+
+  messages TicketMessage[]
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([ownerId, deletedAt])
+  @@map("support_tickets")
+}
+
+model TicketMessage {
+  id            BigInt   @id @default(autoincrement())
+  ticketId      BigInt
+  authorId      BigInt
+  content       String   @db.Text
+  isFromSupport Boolean  @default(false)
+  createdAt     DateTime @default(now()) @db.Timestamptz()
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@map("ticket_messages")
+}
+
+// ──────────────────────────────────────────────
+// Budget module
+// ──────────────────────────────────────────────
+
+model Budget {
+  id                 BigInt    @id @default(autoincrement())
+  name               String    @db.VarChar(255)
+  totalAmount        Decimal   @db.Decimal(12, 2)
+  currency           String    @default("EUR") @db.VarChar(10)
+  period             String?   @db.VarChar(50)
+  description        String?   @db.Text
+  linkedProjectId    BigInt?
+  categoryBudgetCaps Json      @default("{}")
+  collectionId       BigInt?
+  organizationId     BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById        BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt          DateTime? @db.Timestamptz()
+  createdAt          DateTime  @default(now()) @db.Timestamptz()
+  updatedAt          DateTime  @updatedAt @db.Timestamptz()
+
+  expenses BudgetExpense[]
+
+  @@index([organizationId])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("budgets")
+}
+
+model BudgetExpense {
+  id             BigInt    @id @default(autoincrement())
+  budgetId       BigInt
+  amount         Decimal   @db.Decimal(12, 2)
+  category       String    @db.VarChar(100)
+  description    String    @db.VarChar(500)
+  date           DateTime  @db.Timestamptz()
+  linkedItemId   BigInt?
+  notes          String?   @db.Text
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt      DateTime? @db.Timestamptz()
+  createdAt      DateTime  @default(now()) @db.Timestamptz()
+  updatedAt      DateTime  @updatedAt @db.Timestamptz()
+
+  budget Budget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+
+  @@index([createdById])
+  @@map("budget_expenses")
+}
+
+// ──────────────────────────────────────────────
+// Microplate module
+// ──────────────────────────────────────────────
+
+model MicroPlate {
+  id             BigInt    @id @default(autoincrement())
+  name           String    @db.VarChar(255)
+  format         String    @db.VarChar(20)
+  description    String?   @db.Text
+  collectionId   BigInt?
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt      DateTime? @db.Timestamptz()
+  createdAt      DateTime  @default(now()) @db.Timestamptz()
+  updatedAt      DateTime  @updatedAt @db.Timestamptz()
+
+  wells Well[]
+
+  @@index([organizationId])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("micro_plates")
+}
+
+model Well {
+  id             BigInt   @id @default(autoincrement())
+  plateId        BigInt
+  row            String   @db.VarChar(5)
+  column         Int
+  sampleType     String?  @db.VarChar(100)
+  sampleId       String?  @db.VarChar(100)
+  content        String?  @db.VarChar(255)
+  concentration  Float?
+  volume         Float?
+  viability      Float?
+  condition      String?  @db.VarChar(255)
+  notes          String?  @db.Text
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt      DateTime @default(now()) @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @db.Timestamptz()
+
+  plate    MicroPlate    @relation(fields: [plateId], references: [id], onDelete: Cascade)
+  contents WellContent[]
+  results  WellResult[]
+
+  @@index([createdById])
+  @@map("wells")
+}
+
+// A single element placed in a well. A well may hold MANY contents (a reagent +
+// a sample + a control, etc.); the plate grid blends their `color`s additively
+// so an overlapped well renders the mix (user requirement: "les couleurs des
+// éléments fusionnent"). Cascade-deleted with the well.
+model WellContent {
+  id             BigInt   @id @default(autoincrement())
+  wellId         BigInt
+  kind           String   @db.VarChar(100) // category, e.g. "sample", "reagent", "control"
+  label          String   @db.VarChar(255) // display name of the element
+  color          String?  @db.VarChar(9) // hex "#RRGGBB"/"#RRGGBBAA"; merged at render
+  concentration  Float?
+  volume         Float?
+  notes          String?  @db.Text
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt      DateTime @default(now()) @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @db.Timestamptz()
+
+  well Well @relation(fields: [wellId], references: [id], onDelete: Cascade)
+
+  @@index([wellId])
+  @@index([createdById])
+  @@map("well_contents")
+}
+
+// A free-form result recorded against a well (name + value + optional unit) —
+// distinct from the fixed physico-chemical fields on Well. Cascade-deleted.
+model WellResult {
+  id             BigInt   @id @default(autoincrement())
+  wellId         BigInt
+  name           String   @db.VarChar(255)
+  value          String   @db.VarChar(255) // numeric or text value, kept as string
+  unit           String?  @db.VarChar(50)
+  recordedAt     DateTime @default(now()) @db.Timestamptz()
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt      DateTime @default(now()) @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @db.Timestamptz()
+
+  well Well @relation(fields: [wellId], references: [id], onDelete: Cascade)
+
+  @@index([wellId])
+  @@index([createdById])
+  @@map("well_results")
+}
+
+// A reusable plate layout saved from a plate (or authored directly). `layout` is
+// a JSON array of positioned contents [{ row, column, contents:[{kind,label,
+// color,concentration,volume}] }] — experimental data (results) is NOT stored.
+model PlateTemplate {
+  id             BigInt    @id @default(autoincrement())
+  name           String    @db.VarChar(255)
+  description    String?   @db.Text
+  format         String    @db.VarChar(20)
+  layout         Json
+  collectionId   BigInt?
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt      DateTime? @db.Timestamptz()
+  createdAt      DateTime  @default(now()) @db.Timestamptz()
+  updatedAt      DateTime  @updatedAt @db.Timestamptz()
+
+  @@index([organizationId])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("plate_templates")
+}
+
+// ──────────────────────────────────────────────
+// Notebook module
+// ──────────────────────────────────────────────
+
+enum NotebookEntryTemplate {
+  PROTOCOL
+  OBSERVATION
+  RESULT
+  BLANK
+}
+
+enum NotebookEntryStatus {
+  DRAFT
+  IN_REVIEW
+  SIGNED
+}
+
+enum AlertPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model Notebook {
+  id             BigInt    @id @default(autoincrement())
+  name           String    @db.VarChar(255)
+  description    String?   @db.Text
+  collectionId   BigInt?
+  organizationId BigInt // OWNING lab — survives author departure (AgDR-LOCAL-0038; ALCOA+ Enduring/Available)
+  createdById    BigInt? // ATTRIBUTION only — authoring user; nullable for GDPR Art.17 erasure (SetNull at app layer)
+  deletedAt      DateTime? @db.Timestamptz()
+  createdAt      DateTime  @default(now()) @db.Timestamptz()
+  updatedAt      DateTime  @updatedAt @db.Timestamptz()
+
+  entries NotebookEntry[]
+
+  @@index([organizationId])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("notebooks")
+}
+
+model NotebookEntry {
+  id                 BigInt                @id @default(autoincrement())
+  notebookId         BigInt
+  title              String                @db.VarChar(255)
+  content            String?               @db.Text
+  entryDate          DateTime              @db.Timestamptz()
+  tags               String?               @db.VarChar(500)
+  template           NotebookEntryTemplate @default(BLANK)
+  status             NotebookEntryStatus   @default(DRAFT)
+  signedBy           BigInt?
+  signedAt           DateTime?             @db.Timestamptz()
+  counterSignedBy    BigInt?
+  counterSignedAt    DateTime?             @db.Timestamptz()
+  projectId          BigInt?
+  assigneeId         BigInt?
+  alertPriority      AlertPriority?
+  dueDate            DateTime?             @db.Timestamptz()
+  linkedEquipmentIds Json?
+  sopId              BigInt?
+  organizationId     BigInt
+  createdById        BigInt?
+  deletedAt          DateTime?             @db.Timestamptz()
+  createdAt          DateTime              @default(now()) @db.Timestamptz()
+  updatedAt          DateTime              @updatedAt @db.Timestamptz()
+
+  notebook   Notebook            @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+  blocks     NotebookBlock[]
+  blockLinks NotebookBlockLink[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("notebook_entries")
+}
+
+// The denomination of a notebook canvas block (user requirement: an open,
+// Stitch-AI-style canvas of typed, linkable blocks per entry).
+enum NotebookBlockType {
+  PROJECT
+  MISSION
+  MANIP
+  OBJECTIVE
+  PRINCIPLE
+  MATERIAL
+  RESULT
+  DISCUSSION
+  CONCLUSION
+}
+
+// A draggable / resizable / numbered block on an entry's canvas. Position + size
+// are persisted so the canvas survives reloads. Cascade-deleted with the entry.
+model NotebookBlock {
+  id             BigInt            @id @default(autoincrement())
+  entryId        BigInt
+  type           NotebookBlockType
+  number         Int               @default(0)
+  label          String?           @db.VarChar(255)
+  content        String?           @db.Text
+  x              Float             @default(0)
+  y              Float             @default(0)
+  width          Float             @default(320)
+  height         Float             @default(200)
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt      DateTime          @default(now()) @db.Timestamptz()
+  updatedAt      DateTime          @updatedAt @db.Timestamptz()
+
+  entry    NotebookEntry           @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  usages   NotebookMaterialUsage[]
+  outgoing NotebookBlockLink[]     @relation("BlockLinkSource")
+  incoming NotebookBlockLink[]     @relation("BlockLinkTarget")
+
+  @@index([entryId])
+  @@index([createdById])
+  @@map("notebook_blocks")
+}
+
+// A visual link (edge) between two blocks on the same entry's canvas.
+model NotebookBlockLink {
+  id             BigInt   @id @default(autoincrement())
+  entryId        BigInt
+  sourceBlockId  BigInt
+  targetBlockId  BigInt
+  label          String?  @db.VarChar(255)
+  organizationId BigInt
+  createdById    BigInt?
+  createdAt      DateTime @default(now()) @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @db.Timestamptz()
+
+  entry  NotebookEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  source NotebookBlock @relation("BlockLinkSource", fields: [sourceBlockId], references: [id], onDelete: Cascade)
+  target NotebookBlock @relation("BlockLinkTarget", fields: [targetBlockId], references: [id], onDelete: Cascade)
+
+  @@index([entryId])
+  @@map("notebook_block_links")
+}
+
+// Consumption of an inventory item declared in a MATERIAL block. Recording one
+// decrements the linked InventoryItem's quantity (user requirement). Kept as a
+// plain `inventoryItemId` (no FK relation) so the SPI boundary stays loose and a
+// soft-deleted item does not cascade the usage history away.
+model NotebookMaterialUsage {
+  id              BigInt   @id @default(autoincrement())
+  blockId         BigInt
+  inventoryItemId BigInt
+  itemName        String   @db.VarChar(255)
+  quantity        Float
+  unit            String?  @db.VarChar(50)
+  organizationId  BigInt
+  createdById     BigInt?
+  createdAt       DateTime @default(now()) @db.Timestamptz()
+
+  block NotebookBlock @relation(fields: [blockId], references: [id], onDelete: Cascade)
+
+  @@index([blockId])
+  @@index([inventoryItemId])
+  @@map("notebook_material_usages")
+}
+
+// ──────────────────────────────────────────────
+// Supplier module
+// ──────────────────────────────────────────────
+
+model Supplier {
+  id             BigInt    @id @default(autoincrement())
+  name           String    @db.VarChar(255)
+  siret          String?   @db.VarChar(50)
+  website        String?   @db.VarChar(500)
+  address        String?   @db.Text
+  phone          String?   @db.VarChar(30)
+  email          String?   @db.VarChar(255)
+  paymentTerms   String?   @db.VarChar(255)
+  deliveryDelay  String?   @db.VarChar(100)
+  notes          String?   @db.Text
+  collectionId   BigInt?
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt      DateTime? @db.Timestamptz()
+  createdAt      DateTime  @default(now()) @db.Timestamptz()
+  updatedAt      DateTime  @updatedAt @db.Timestamptz()
+
+  contacts SupplierContact[]
+
+  @@index([organizationId])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("suppliers")
+}
+
+model SupplierContact {
+  id             BigInt   @id @default(autoincrement())
+  supplierId     BigInt
+  name           String?  @db.VarChar(255)
+  email          String?  @db.VarChar(255)
+  phone          String?  @db.VarChar(30)
+  role           String?  @db.VarChar(100)
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt      DateTime @default(now()) @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @db.Timestamptz()
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([createdById])
+  @@map("supplier_contacts")
+}
+
+// ──────────────────────────────────────────────
+// Reference (Bibliographic) module
+// ──────────────────────────────────────────────
+
+model BiblioReference {
+  id           BigInt    @id @default(autoincrement())
+  title        String    @db.VarChar(500)
+  authors      String?   @db.Text
+  journal      String?   @db.VarChar(255)
+  year         Int?
+  doi          String?   @db.VarChar(100)
+  abstractText String?   @map("abstract_text") @db.Text
+  type         String?   @db.VarChar(50)
+  tags         String?   @db.VarChar(500)
+  pdfUrl       String?   @db.VarChar(500)
+  notes        String?   @db.Text
+  collectionId BigInt?
+  ownerId      BigInt
+  deletedAt    DateTime? @db.Timestamptz()
+  createdAt    DateTime  @default(now()) @db.Timestamptz()
+  updatedAt    DateTime  @updatedAt @db.Timestamptz()
+
+  collectionItems ReferenceCollectionItem[]
+
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@map("biblio_references")
+}
+
+model ReferenceCollection {
+  id        BigInt    @id @default(autoincrement())
+  name      String    @db.VarChar(255)
+  ownerId   BigInt
+  deletedAt DateTime? @db.Timestamptz()
+
+  items ReferenceCollectionItem[]
+
+  @@index([ownerId, deletedAt])
+  @@map("reference_collections")
+}
+
+model ReferenceCollectionItem {
+  id           BigInt   @id @default(autoincrement())
+  collectionId BigInt
+  referenceId  BigInt
+  addedAt      DateTime @default(now()) @db.Timestamptz()
+
+  collection ReferenceCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  reference  BiblioReference     @relation(fields: [referenceId], references: [id], onDelete: Cascade)
+
+  @@map("reference_collection_items")
+}
+
+// ──────────────────────────────────────────────
+// Meeting module
+// ──────────────────────────────────────────────
+
+enum MeetingStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Meeting {
+  id             BigInt        @id @default(autoincrement())
+  title          String        @db.VarChar(255)
+  description    String?       @db.Text
+  date           DateTime      @db.Timestamptz()
+  startTime      DateTime      @db.Timestamptz()
+  endTime        DateTime?     @db.Timestamptz()
+  duration       Int?
+  location       String?       @db.VarChar(255)
+  organizerId    BigInt
+  participantIds BigInt[]      @default([])
+  status         MeetingStatus @default(SCHEDULED)
+  notes          String?       @db.Text
+  collectionId   BigInt?
+  ownerId        BigInt
+  deletedAt      DateTime?     @db.Timestamptz()
+  createdAt      DateTime      @default(now()) @db.Timestamptz()
+  updatedAt      DateTime      @updatedAt @db.Timestamptz()
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([ownerId, deletedAt])
+  @@map("meetings")
+}
+
+// ──────────────────────────────────────────────
+// Reservation module
+// ──────────────────────────────────────────────
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model Reservation {
+  id           BigInt            @id @default(autoincrement())
+  equipmentId  BigInt
+  startDate    DateTime          @db.Timestamptz()
+  endDate      DateTime          @db.Timestamptz()
+  status       ReservationStatus @default(PENDING)
+  purpose      String?           @db.VarChar(500)
+  notes        String?           @db.Text
+  collectionId BigInt?
+  ownerId      BigInt
+  deletedAt    DateTime?         @db.Timestamptz()
+  createdAt    DateTime          @default(now()) @db.Timestamptz()
+  updatedAt    DateTime          @updatedAt @db.Timestamptz()
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([ownerId, deletedAt])
+  @@index([equipmentId, startDate, endDate])
+  @@map("reservations")
+}
+
+// ──────────────────────────────────────────────
+// Notes module
+// ──────────────────────────────────────────────
+
+enum NoteColor {
+  BLUE
+  RED
+  GREEN
+  YELLOW
+  PURPLE
+  ORANGE
+}
+
+model Note {
+  id                BigInt     @id @default(autoincrement())
+  title             String     @db.VarChar(255)
+  content           String?    @db.Text
+  color             NoteColor?
+  pinned            Boolean    @default(false)
+  tags              String?    @db.VarChar(500)
+  imageFilename     String?    @db.VarChar(255)
+  imageOriginalName String?    @db.VarChar(255)
+  imageContentType  String?    @db.VarChar(100)
+  collectionId      BigInt?
+  ownerId           BigInt
+  deletedAt         DateTime?  @db.Timestamptz()
+  createdAt         DateTime   @default(now()) @db.Timestamptz()
+  updatedAt         DateTime   @updatedAt @db.Timestamptz()
+
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@map("notes")
+}
+
+// ──────────────────────────────────────────────
+// QuickShare module
+// ──────────────────────────────────────────────
+
+enum ShareType {
+  TEXT
+  FILE
+}
+
+model SharedItem {
+  id             BigInt    @id @default(autoincrement())
+  shareCode      String    @unique @db.VarChar(12)
+  title          String?   @db.VarChar(255)
+  type           ShareType
+  textContent    String?   @db.Text
+  downloadCount  Int       @default(0)
+  maxDownloads   Int?
+  expiresAt      DateTime? @db.Timestamptz()
+  recipientEmail String?   @db.VarChar(255)
+  ownerId        BigInt
+  deletedAt      DateTime? @db.Timestamptz()
+  createdAt      DateTime  @default(now()) @db.Timestamptz()
+  updatedAt      DateTime  @updatedAt @db.Timestamptz()
+
+  files SharedFile[]
+
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@map("shared_items")
+}
+
+model SharedFile {
+  id               BigInt  @id @default(autoincrement())
+  sharedItemId     BigInt
+  originalFilename String  @db.VarChar(500)
+  storedFilename   String  @db.VarChar(500)
+  contentType      String? @db.VarChar(255)
+  fileSize         BigInt?
+
+  sharedItem SharedItem @relation(fields: [sharedItemId], references: [id], onDelete: Cascade)
+
+  @@map("shared_files")
+}
+
+// ──────────────────────────────────────────────
+// Projects module
+// ──────────────────────────────────────────────
+
+enum KanbanStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum ProjectStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum MemberRole {
+  OWNER
+  LEAD
+  CONTRIBUTOR
+  OBSERVER
+}
+
+model Project {
+  id             BigInt        @id @default(autoincrement())
+  name           String        @db.VarChar(255)
+  description    String?       @db.Text
+  status         ProjectStatus @default(DRAFT)
+  startDate      DateTime?     @db.Timestamptz()
+  endDate        DateTime?     @db.Timestamptz()
+  collectionId   BigInt?
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt      DateTime?     @db.Timestamptz()
+  createdAt      DateTime      @default(now()) @db.Timestamptz()
+  updatedAt      DateTime      @updatedAt @db.Timestamptz()
+
+  milestones  Milestone[]
+  experiments Experiment[]
+  members     ProjectMember[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("projects")
+}
+
+model Milestone {
+  id             BigInt        @id @default(autoincrement())
+  projectId      BigInt
+  name           String        @db.VarChar(255)
+  dueDate        DateTime?     @db.Timestamptz()
+  status         ProjectStatus @default(DRAFT)
+  description    String?       @db.Text
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt      DateTime      @default(now()) @db.Timestamptz()
+  updatedAt      DateTime      @updatedAt @db.Timestamptz()
+
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  experiments Experiment[]
+
+  @@index([createdById])
+  @@map("project_milestones")
+}
+
+model Experiment {
+  id             BigInt        @id @default(autoincrement())
+  projectId      BigInt
+  milestoneId    BigInt?
+  name           String        @db.VarChar(255)
+  protocol       String?       @db.Text
+  status         ProjectStatus @default(DRAFT)
+  kanbanStatus   KanbanStatus  @default(TODO)
+  assigneeId     BigInt?
+  startDate      DateTime?     @db.Timestamptz()
+  endDate        DateTime?     @db.Timestamptz()
+  notes          String?       @db.Text
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt      DateTime      @default(now()) @db.Timestamptz()
+  updatedAt      DateTime      @updatedAt @db.Timestamptz()
+
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestone Milestone? @relation(fields: [milestoneId], references: [id])
+
+  @@index([createdById])
+  @@map("project_experiments")
+}
+
+model ProjectMember {
+  id        BigInt     @id @default(autoincrement())
+  projectId BigInt
+  userId    BigInt
+  role      MemberRole @default(CONTRIBUTOR)
+  createdAt DateTime   @default(now()) @db.Timestamptz()
+  updatedAt DateTime   @updatedAt @db.Timestamptz()
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@map("project_members")
+}
+
+// ──────────────────────────────────────────────
+// Cell Culture module
+// ──────────────────────────────────────────────
+
+enum CultureStatus {
+  ACTIVE
+  ARCHIVED
+  CONTAMINATED
+}
+
+model CellCulture {
+  id                BigInt        @id @default(autoincrement())
+  name              String        @db.VarChar(255)
+  species           String?       @db.VarChar(255)
+  strain            String?       @db.VarChar(255)
+  status            CultureStatus @default(ACTIVE)
+  passageNumber     Int           @default(0)
+  origin            String?       @db.VarChar(255)
+  notes             String?       @db.Text
+  confluencePercent Float?
+  nextPassageDate   DateTime?     @db.Timestamptz()
+  flaskCount        Int?
+  incubatorId       BigInt?
+  collectionId      BigInt?
+  organizationId    BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById       BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt         DateTime?     @db.Timestamptz()
+  createdAt         DateTime      @default(now()) @db.Timestamptz()
+  updatedAt         DateTime      @updatedAt @db.Timestamptz()
+
+  cryoSamples   CryoSample[]
+  passages      Passage[]
+  mediumChanges MediumChange[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("cell_cultures")
+}
+
+model CryoSample {
+  id                BigInt   @id @default(autoincrement())
+  cultureId         BigInt
+  storageLocationId BigInt?
+  frozenAt          DateTime @db.Timestamptz()
+  frozenBy          String?  @db.VarChar(255)
+  cellCount         BigInt?
+  viability         Float?
+  notes             String?  @db.Text
+  organizationId    BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById       BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt         DateTime @default(now()) @db.Timestamptz()
+  updatedAt         DateTime @updatedAt @db.Timestamptz()
+
+  culture CellCulture @relation(fields: [cultureId], references: [id], onDelete: Cascade)
+
+  @@index([createdById])
+  @@map("cell_culture_cryo_samples")
+}
+
+model Passage {
+  id             BigInt   @id @default(autoincrement())
+  cultureId      BigInt
+  passageNumber  Int
+  date           DateTime @db.Timestamptz()
+  mediumItemId   BigInt?
+  splitRatio     String?  @db.VarChar(50)
+  notes          String?  @db.Text
+  performedBy    String?  @db.VarChar(255)
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt      DateTime @default(now()) @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @db.Timestamptz()
+
+  culture CellCulture @relation(fields: [cultureId], references: [id], onDelete: Cascade)
+
+  @@index([createdById])
+  @@map("cell_culture_passages")
+}
+
+model MediumChange {
+  id             BigInt   @id @default(autoincrement())
+  cultureId      BigInt
+  changedAt      DateTime @db.Timestamptz()
+  mediumType     String?  @db.VarChar(255)
+  volume         Float?
+  performedBy    String?  @db.VarChar(255)
+  notes          String?  @db.Text
+  organizationId BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById    BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt      DateTime @default(now()) @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @db.Timestamptz()
+
+  culture CellCulture @relation(fields: [cultureId], references: [id], onDelete: Cascade)
+
+  @@index([createdById])
+  @@map("medium_changes")
+}
+
+// ────────────────────── Storage Locations ──────────────────────
+
+model StorageLocation {
+  id               BigInt    @id @default(autoincrement())
+  name             String    @db.VarChar(255)
+  code             String    @db.VarChar(30)
+  type             String    @db.VarChar(50)
+  parentLocationId BigInt?
+  temperature      Float?
+  description      String?   @db.Text
+  organizationId   BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById      BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  createdAt        DateTime  @default(now()) @db.Timestamptz()
+  updatedAt        DateTime  @updatedAt @db.Timestamptz()
+  deletedAt        DateTime? @db.Timestamptz() // soft-delete (LOCAL-0032 / BaseCollectionService)
+
+  parent   StorageLocation?  @relation("StorageLocationHierarchy", fields: [parentLocationId], references: [id])
+  children StorageLocation[] @relation("StorageLocationHierarchy")
+
+  // Top-level org-owned entity; primary list/lookup predicate is organizationId
+  // (foundations re-verify) — mirrors every peer org-owned model (cell_counts…).
+  // `code` is a per-org counter (generateCode), so it is unique PER ORG, not
+  // globally — a global unique made every lab's first "R-1" collide (#244). The
+  // unique deliberately spans soft-deleted rows: a deleted code is never reused
+  // (generateCode scans all rows), so a restore can never collide.
+  @@unique([organizationId, code])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("storage_locations")
+}
+
+// ────────────────────── File Storage ──────────────────────
+
+model StoredFile {
+  id               BigInt    @id @default(autoincrement())
+  name             String    @db.VarChar(255)
+  originalFilename String    @db.VarChar(255)
+  storedFilename   String    @db.VarChar(255)
+  path             String?   @db.VarChar(500)
+  size             BigInt
+  mimeType         String?   @db.VarChar(100)
+  description      String?   @db.Text
+  ownerId          BigInt
+  deletedAt        DateTime? @db.Timestamptz()
+  createdAt        DateTime  @default(now()) @db.Timestamptz()
+  updatedAt        DateTime  @updatedAt @db.Timestamptz()
+
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@map("stored_files")
+}
+
+// ────────────────────── PDF toolkit ──────────────────────
+
+/// pdf-toolkit module — owned PDF document library (AgDR-LOCAL-0047).
+model PdfDocument {
+  id             BigInt    @id @default(autoincrement())
+  name           String    @db.VarChar(255)
+  storedFilename String    @db.VarChar(255)
+  size           BigInt
+  pageCount      Int
+  ownerId        BigInt
+  deletedAt      DateTime? @db.Timestamptz()
+  createdAt      DateTime  @default(now()) @db.Timestamptz()
+  updatedAt      DateTime  @updatedAt @db.Timestamptz()
+
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@map("pdf_documents")
+}
+
+// ────────────────────── Equipment ──────────────────────
+
+enum EquipmentStatus {
+  OPERATIONAL
+  MAINTENANCE
+  OUT_OF_SERVICE
+}
+
+model Equipment {
+  id                  BigInt          @id @default(autoincrement())
+  name                String          @db.VarChar(255)
+  type                String?         @db.VarChar(255)
+  brand               String?         @db.VarChar(255)
+  model               String?         @map("equipment_model") @db.VarChar(255)
+  serialNumber        String?         @db.VarChar(100)
+  status              EquipmentStatus @default(OPERATIONAL)
+  nextMaintenanceDate DateTime?       @db.Timestamptz()
+  locationId          BigInt?
+  notes               String?         @db.Text
+  collectionId        BigInt?
+  organizationId      BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById         BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt           DateTime?       @db.Timestamptz()
+  createdAt           DateTime        @default(now()) @db.Timestamptz()
+  updatedAt           DateTime        @updatedAt @db.Timestamptz()
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("equipment")
+}
+
+// ────────────────────── Inventory ──────────────────────
+
+model InventoryItem {
+  id                BigInt    @id @default(autoincrement())
+  name              String    @db.VarChar(255)
+  type              String    @db.VarChar(100)
+  quantity          Float     @default(0)
+  unit              String?   @db.VarChar(50)
+  minQuantity       Float?
+  lotNumber         String?   @db.VarChar(100)
+  supplier          String?   @db.VarChar(255)
+  expirationDate    DateTime? @db.Timestamptz()
+  storageLocationId BigInt?
+  notes             String?   @db.Text
+  collectionId      BigInt?
+  organizationId    BigInt // OWNING lab (AgDR-LOCAL-0038)
+  createdById       BigInt? // ATTRIBUTION only — nullable for GDPR Art.17 erasure
+  deletedAt         DateTime? @db.Timestamptz()
+  createdAt         DateTime  @default(now()) @db.Timestamptz()
+  updatedAt         DateTime  @updatedAt @db.Timestamptz()
+
+  @@index([organizationId])
+  @@index([organizationId, deletedAt])
+  @@index([createdById])
+  @@map("inventory_items")
+}
+
+// ============================================================================
+// AUTH / USER
+// ============================================================================
+
+// Pure access-control roles (AgDR-LOCAL-0001): anonymous / registered / OLS staff.
+// Academic identity lives in UserAffiliation; module access lives in
+// Organization.tier (AgDR-LOCAL-0007) via effectiveAccessTier — NOT in this enum.
+enum UserRole {
+  GUEST
+  USER
+  SITE_ADMIN
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+  CAS_UNIV_LILLE
+}
+
+// ORCID-aligned affiliation types (AgDR-LOCAL-0001). The other 5 ORCID types
+// (DISTINCTION/MEMBERSHIP/SERVICE/INVITED_POSITION/QUALIFICATION) are added via
+// enum migration when use cases require (trip-wire d).
+enum AffiliationType {
+  EDUCATION
+  EMPLOYMENT
+}
+
+model User {
+  id                      BigInt                   @id @default(autoincrement())
+  email                   String                   @unique @db.VarChar(255)
+  password                String?                  @db.VarChar(255)
+  firstName               String                   @db.VarChar(255)
+  lastName                String                   @db.VarChar(255)
+  role                    UserRole                 @default(USER)
+  avatarId                String?                  @db.VarChar(100)
+  authProvider            AuthProvider             @default(LOCAL)
+  externalId              String?                  @db.VarChar(255)
+  emailVerified           Boolean                  @default(false)
+  mustChangePassword      Boolean                  @default(false)
+  mfaEnabled              Boolean                  @default(false)
+  mfaSecret               String?                  @db.VarChar(255)
+  createdAt               DateTime                 @default(now()) @db.Timestamptz()
+  updatedAt               DateTime                 @updatedAt @db.Timestamptz()
+  sessions                UserSession[]
+  mfaRecoveryCodes        MfaRecoveryCode[]
+  preferences             UserPreferences?
+  emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens     PasswordResetToken[]
+  conversationMembers     ConversationMember[]     @relation("ConversationMembers")
+  sentMessages            Message[]                @relation("MessageSender")
+  messageMentions         MessageMention[]         @relation("MessageMentionedUser")
+  messageReactions        MessageReaction[]        @relation("MessageReactions")
+  blocking                UserBlock[]              @relation("BlockingUser")
+  blockedBy               UserBlock[]              @relation("BlockedUser")
+  favorites               UserFavorite[]
+  progress                UserProgress?
+  presence                UserPresence?
+  sentInternalMails       InternalMail[]           @relation("InternalMailSender")
+  receivedInternalMails   InternalMailRecipient[]  @relation("InternalMailRecipient")
+  projectMembers          ProjectMember[]
+  affiliations            UserAffiliation[]
+  signatureManifests      SignatureManifest[]
+
+  @@map("users")
+}
+
+// ORCID-aligned affiliations (AgDR-LOCAL-0001). Multi-row, temporal (start/end),
+// ROR-referenced. v1: self-declared (verifiedAt null); ORCID-OAuth / .edu / manual
+// verification are trip-wire (b). Current academic status is derived, not stored.
+model UserAffiliation {
+  id               BigInt          @id @default(autoincrement())
+  userId           BigInt
+  type             AffiliationType
+  organizationName String          @db.VarChar(500)
+  rorId            String?         @db.VarChar(50)
+  roleTitle        String?         @db.VarChar(255)
+  departmentName   String?         @db.VarChar(500)
+  startDate        DateTime?       @db.Date
+  endDate          DateTime?       @db.Date
+  url              String?         @db.VarChar(500)
+  verifiedAt       DateTime?       @db.Timestamptz()
+  createdAt        DateTime        @default(now()) @db.Timestamptz()
+  updatedAt        DateTime        @updatedAt @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
+  @@index([rorId])
+  @@map("user_affiliations")
+}
+
+model MfaRecoveryCode {
+  id        BigInt    @id @default(autoincrement())
+  userId    BigInt
+  codeHash  String    @db.VarChar(255)
+  usedAt    DateTime? @db.Timestamptz()
+  createdAt DateTime  @default(now()) @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("mfa_recovery_codes")
+}
+
+// ──────────────────────────────────────────────
+// Messaging module
+// ──────────────────────────────────────────────
+
+enum ConversationType {
+  DIRECT
+  GROUP
+  CHANNEL
+}
+
+enum ConversationMemberRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum MessageStatus {
+  SENT
+  DELIVERED
+  READ
+  DELETED
+}
+
+model Conversation {
+  id          BigInt           @id @default(autoincrement())
+  type        ConversationType
+  name        String?          @db.VarChar(255)
+  color       String?          @db.VarChar(50)
+  description String?          @db.Text
+  isPublic    Boolean          @default(true)
+  createdAt   DateTime         @default(now()) @db.Timestamptz()
+  updatedAt   DateTime         @updatedAt @db.Timestamptz()
+
+  members  ConversationMember[]
+  messages Message[]
+
+  @@map("conversations")
+}
+
+model ConversationMember {
+  id              BigInt                 @id @default(autoincrement())
+  conversationId  BigInt
+  conversation    Conversation           @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId          BigInt
+  user            User                   @relation("ConversationMembers", fields: [userId], references: [id], onDelete: Cascade)
+  role            ConversationMemberRole @default(MEMBER)
+  joinedAt        DateTime               @default(now()) @db.Timestamptz()
+  lastReadAt      DateTime?              @db.Timestamptz()
+  mutedMessagesAt DateTime?              @db.Timestamptz()
+  mutedMentionsAt DateTime?              @db.Timestamptz()
+  leftAt          DateTime?              @db.Timestamptz()
+
+  @@unique([conversationId, userId])
+  @@map("conversation_members")
+}
+
+model Message {
+  id             BigInt        @id @default(autoincrement())
+  conversationId BigInt
+  conversation   Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       BigInt?
+  sender         User?         @relation("MessageSender", fields: [senderId], references: [id], onDelete: SetNull)
+  content        String        @db.Text
+  status         MessageStatus @default(SENT)
+  replyToId      BigInt?
+  replyTo        Message?      @relation("MessageReplies", fields: [replyToId], references: [id])
+  replies        Message[]     @relation("MessageReplies")
+  editedAt       DateTime?     @db.Timestamptz()
+  // Soft-delete marker (AgDR-0205): set on delete; the original `content` is
+  // preserved for the audit trail (the "[deleted]" label is a render concern).
+  deletedAt      DateTime?     @db.Timestamptz()
+  createdAt      DateTime      @default(now()) @db.Timestamptz()
+
+  edits       MessageEdit[]
+  mentions    MessageMention[]
+  reactions   MessageReaction[]
+  attachments MessageAttachment[]
+
+  @@map("messages")
+}
+
+model MessageAttachment {
+  id        BigInt   @id @default(autoincrement())
+  messageId BigInt
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  minioKey  String   @db.VarChar(512)
+  filename  String   @db.VarChar(255)
+  mimeType  String   @db.VarChar(127)
+  size      Int
+  createdAt DateTime @default(now()) @db.Timestamptz()
+
+  @@unique([minioKey])
+  @@index([messageId])
+  @@map("message_attachments")
+}
+
+model MessageEdit {
+  id              BigInt   @id @default(autoincrement())
+  messageId       BigInt
+  message         Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  previousContent String   @db.Text
+  editedAt        DateTime @default(now()) @db.Timestamptz()
+
+  @@map("message_edits")
+}
+
+model MessageMention {
+  id              BigInt   @id @default(autoincrement())
+  messageId       BigInt
+  message         Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  mentionedUserId BigInt
+  mentionedUser   User     @relation("MessageMentionedUser", fields: [mentionedUserId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now()) @db.Timestamptz()
+
+  @@map("message_mentions")
+}
+
+model MessageReaction {
+  id        BigInt   @id @default(autoincrement())
+  messageId BigInt
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    BigInt
+  user      User     @relation("MessageReactions", fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String   @db.VarChar(50)
+  createdAt DateTime @default(now()) @db.Timestamptz()
+
+  @@unique([messageId, userId, emoji])
+  @@map("message_reactions")
+}
+
+model UserBlock {
+  id        BigInt   @id @default(autoincrement())
+  blockerId BigInt
+  blocker   User     @relation("BlockingUser", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId BigInt
+  blocked   User     @relation("BlockedUser", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz()
+
+  @@unique([blockerId, blockedId])
+  @@map("user_blocks")
+}
+
+model EmailVerificationToken {
+  id        BigInt   @id @default(autoincrement())
+  tokenHash String   @db.VarChar(64)
+  userId    BigInt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz()
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz()
+
+  @@index([tokenHash])
+  @@index([userId])
+  @@map("email_verification_tokens")
+}
+
+model PasswordResetToken {
+  id              BigInt   @id @default(autoincrement())
+  tokenHash       String   @db.VarChar(64)
+  userId          BigInt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt       DateTime @db.Timestamptz()
+  used            Boolean  @default(false)
+  requestedFromIp String?  @db.VarChar(50)
+  createdAt       DateTime @default(now()) @db.Timestamptz()
+
+  @@index([tokenHash])
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model UserSession {
+  id                String    @id @default(uuid())
+  userId            BigInt
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash  String    @db.VarChar(255)
+  deviceInfo        String    @db.VarChar(255)
+  ipAddress         String    @db.VarChar(50)
+  deviceFingerprint String?   @db.VarChar(64)
+  lastActiveAt      DateTime  @default(now()) @db.Timestamptz()
+  createdAt         DateTime  @default(now()) @db.Timestamptz()
+  expiresAt         DateTime  @db.Timestamptz()
+  // Soft-delete on logout / rotation — required by AgDR-0186 replay
+  // detection (a refresh presented against a revoked row signals compromise
+  // and triggers revokeAll for the user).
+  revokedAt         DateTime? @db.Timestamptz()
+
+  @@index([userId, revokedAt])
+  @@index([refreshTokenHash])
+  @@map("user_sessions")
+}
+
+model UserPreferences {
+  id              BigInt   @id @default(autoincrement())
+  userId          BigInt   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  preferencesJson String   @db.Text
+  lastModified    DateTime @updatedAt @db.Timestamptz()
+  version         Int      @default(0)
+
+  @@map("user_preferences")
+}
+
+model UserFavorite {
+  id         BigInt    @id @default(autoincrement())
+  userId     BigInt
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entityType String    @db.VarChar(100)
+  entityId   BigInt
+  createdAt  DateTime  @default(now()) @db.Timestamptz()
+  // Soft-delete tombstone for the metadata-vacuum job (#110, AgDR-LOCAL-0008
+  // trip-wire b). The @@unique below stays safe because the TARGET entityId is
+  // never reused (every morph-map target model is autoincrement), so the
+  // (userId, entityType, entityId) tuple is never re-formed after the hard-delete
+  // that caused the tombstone.
+  deletedAt  DateTime? @db.Timestamptz()
+
+  @@unique([userId, entityType, entityId])
+  @@index([userId])
+  @@map("user_favorites")
+}
+
+model UserProgress {
+  id                 BigInt    @id @default(autoincrement())
+  userId             BigInt    @unique
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  streak             Int       @default(0)
+  lastVisitDate      DateTime? @db.Timestamptz()
+  entitiesCreated    Int       @default(0)
+  identificationsRun Int       @default(0)
+  entitiesByModule   Json      @default("{}")
+  modulesVisited     Json      @default("[]")
+  unlockedBadges     Json      @default("[]")
+  updatedAt          DateTime  @updatedAt @db.Timestamptz()
+
+  @@map("user_progress")
+}
+
+model UserPresence {
+  id       BigInt   @id @default(autoincrement())
+  userId   BigInt   @unique
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastSeen DateTime @default(now()) @db.Timestamptz()
+
+  @@map("user_presence")
+}
+
+// ──────────────────────────────────────────────
+// Biblio Watch module
+// ──────────────────────────────────────────────
+
+enum WatchFrequency {
+  DAILY
+  WEEKLY
+}
+
+model WatchAlert {
+  id           BigInt         @id @default(autoincrement())
+  name         String         @db.VarChar(255)
+  keywords     String[]
+  sources      String[]
+  frequency    WatchFrequency @default(WEEKLY)
+  lastRunAt    DateTime?      @db.Timestamptz()
+  collectionId BigInt?
+  ownerId      BigInt
+  deletedAt    DateTime?      @db.Timestamptz()
+  createdAt    DateTime       @default(now()) @db.Timestamptz()
+  updatedAt    DateTime       @updatedAt @db.Timestamptz()
+
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@map("watch_alerts")
+}
+
+// ──────────────────────────────────────────────
+// Internal Mail module
+// ──────────────────────────────────────────────
+
+model InternalMailThread {
+  id        BigInt         @id @default(autoincrement())
+  subject   String         @db.VarChar(500)
+  createdAt DateTime       @default(now()) @db.Timestamptz()
+  updatedAt DateTime       @updatedAt @db.Timestamptz()
+  mails     InternalMail[]
+
+  @@map("internal_mail_threads")
+}
+
+model InternalMail {
+  id              BigInt                   @id @default(autoincrement())
+  threadId        BigInt
+  thread          InternalMailThread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  senderId        BigInt
+  sender          User                     @relation("InternalMailSender", fields: [senderId], references: [id])
+  body            String                   @db.Text
+  replyToId       BigInt?
+  replyTo         InternalMail?            @relation("MailReplies", fields: [replyToId], references: [id])
+  replies         InternalMail[]           @relation("MailReplies")
+  senderDeletedAt DateTime?                @db.Timestamptz()
+  createdAt       DateTime                 @default(now()) @db.Timestamptz()
+  recipients      InternalMailRecipient[]
+  attachments     InternalMailAttachment[]
+
+  @@index([threadId])
+  @@index([senderId])
+  @@map("internal_mails")
+}
+
+model InternalMailRecipient {
+  id          BigInt       @id @default(autoincrement())
+  mailId      BigInt
+  mail        InternalMail @relation(fields: [mailId], references: [id], onDelete: Cascade)
+  recipientId BigInt
+  recipient   User         @relation("InternalMailRecipient", fields: [recipientId], references: [id])
+  readAt      DateTime?    @db.Timestamptz()
+  deletedAt   DateTime?    @db.Timestamptz()
+  createdAt   DateTime     @default(now()) @db.Timestamptz()
+
+  @@unique([mailId, recipientId])
+  @@index([recipientId])
+  @@index([recipientId, deletedAt])
+  @@map("internal_mail_recipients")
+}
+
+model InternalMailAttachment {
+  id               BigInt       @id @default(autoincrement())
+  mailId           BigInt
+  mail             InternalMail @relation(fields: [mailId], references: [id], onDelete: Cascade)
+  originalFilename String       @db.VarChar(500)
+  storedFilename   String       @db.VarChar(500)
+  mimeType         String       @db.VarChar(255)
+  size             BigInt
+  createdAt        DateTime     @default(now()) @db.Timestamptz()
+
+  @@index([mailId])
+  @@map("internal_mail_attachments")
+}
+
+// ──────────────────────────────────────────────
+// Labels module
+// ──────────────────────────────────────────────
+
+model Label {
+  id        BigInt   @id @default(autoincrement())
+  module    String   @db.VarChar(100)
+  category  String   @db.VarChar(100)
+  value     String   @db.VarChar(255)
+  color     String?  @db.VarChar(20)
+  isSystem  Boolean  @default(false)
+  sortOrder Int      @default(0)
+  ownerId   BigInt?
+  createdAt DateTime @default(now()) @db.Timestamptz()
+  updatedAt DateTime @updatedAt @db.Timestamptz()
+
+  // AgDR-0204: a value is unique within a (module, category) namespace per owner
+  // (#228). ownerId is part of the key so distinct users may reuse the same value
+  // in the same namespace; Postgres NULLS-DISTINCT lets seeded system rows
+  // (ownerId NULL) coexist — system vocabulary is deduped by the seed, not users.
+  @@unique([module, category, ownerId, value])
+  @@index([module, category])
+  @@index([ownerId])
+  @@map("labels")
+}
+
+// ──────────────────────────────────────────────
+// Immutable audit log (AgDR-0136) — append-only, tamper-evident.
+// Append-only is enforced by a DB trigger (see the add_immutable_audit_log
+// migration) so UPDATE/DELETE are rejected regardless of role. Each row is
+// chained to the previous via prev_hash/row_hash (sha256) so any deletion or
+// modification breaks the chain and is detectable. Written by AuditService
+// (invoked from AuditLogInterceptor) for mutating requests.
+// ──────────────────────────────────────────────
+model AuditLog {
+  id             BigInt   @id @default(autoincrement())
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz()
+  actorId        BigInt?  @map("actor_id")
+  actorType      String   @map("actor_type") @db.VarChar(20)
+  action         String   @db.VarChar(255)
+  targetType     String?  @map("target_type") @db.VarChar(100)
+  targetId       String?  @map("target_id") @db.VarChar(255)
+  payload        Json     @default("{}")
+  ipAddress      String?  @map("ip_address") @db.VarChar(64)
+  userAgent      String?  @map("user_agent")
+  // Owning lab (AgDR-LOCAL-0038 key) — the scope for the org-wide inspection
+  // audit-review (AgDR-LOCAL-0040). A PROJECTION attribute, intentionally NOT in
+  // the AgDR-0136 hash-chain canonical() (adding it would re-baseline every row
+  // hash); the event content stays tamper-evident, org scoping is metadata.
+  // Tamper-protecting org via a versioned canonical is a documented follow-up.
+  organizationId BigInt?  @map("organization_id")
+  prevHash       String   @map("prev_hash") @db.VarChar(64)
+  rowHash        String   @unique @map("row_hash") @db.VarChar(64)
+
+  @@index([occurredAt])
+  @@index([actorId, action])
+  @@index([organizationId, occurredAt])
+  @@map("audit_log")
+}
+
+// §11.50(a)(3) meaning of the signature — closed vocabulary (AgDR-LOCAL-0039):
+// authored (the signer), reviewed (counter-signature), approved (SOP/validation).
+enum SignatureMeaning {
+  AUTHORED
+  REVIEWED
+  APPROVED
+}
+
+// AgDR-LOCAL-0039 (applies AgDR-0235) — a regulated electronic signature: an
+// identity-bound, re-authenticated, immutable manifest hash-linked to a signed
+// record (21 CFR Part 11 §11.50/§11.100/§11.200, eIDAS Art. 26, GMP Annex 11 §14).
+// Polymorphic (recordType, recordId) — no FK, per the LOCAL-0008/0010 opaque-ref
+// pattern. The signing event is also journaled into the AgDR-0136 immutable log.
+// The printed name + meaning + UTC time are captured AT sign time (tombstone-safe
+// against later signer erasure). The content hash makes any later change detectable.
+model SignatureManifest {
+  id                BigInt           @id @default(autoincrement())
+  organizationId    BigInt           @map("organization_id")
+  signerUserId      BigInt?          @map("signer_user_id")
+  printedName       String           @map("printed_name") @db.VarChar(511)
+  signedAtUtc       DateTime         @map("signed_at_utc") @db.Timestamptz()
+  meaning           SignatureMeaning
+  recordType        String           @map("record_type") @db.VarChar(64)
+  recordId          BigInt           @map("record_id")
+  recordContentHash Bytes            @map("record_content_hash")
+  reauthMethod      String           @map("reauth_method") @db.VarChar(16)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  signer       User?        @relation(fields: [signerUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([recordType, recordId])
+  @@map("signature_manifest")
+}
+
+// Product-analytics event store — AgDR-0149 (Metabase + Postgres domain events
+// as product analytics). Append-only log of domain events, written via the
+// transactional-outbox emitter (AnalyticsService.emit) inside the same
+// transaction as the domain mutation it describes, so the event is consistent
+// with (and replayable against) that mutation. Metabase reads this table
+// directly for funnels / cohorts / retention — no third-party analytics JS.
+// OLS is single-tenant, so the paved-road `tenant_id` column is intentionally
+// omitted (no AgDR-0135 tenancy yet). Unlike audit_log (AgDR-0136) this is not
+// hash-chained/immutable: analytics events carry no tamper-evidence requirement.
+model EventLog {
+  id         BigInt   @id @default(autoincrement())
+  name       String   @db.VarChar(120)
+  actorId    BigInt?  @map("actor_id")
+  payload    Json     @default("{}")
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz()
+
+  @@index([name, occurredAt])
+  @@index([occurredAt])
+  @@map("event_log")
+}
+
+// ──────────────────────────────────────────────
+// Idempotency keys (AgDR-0078) — Idempotency-Key header dedup for side-effecting
+// POSTs annotated with @Idempotent. Scoped per user (OLS single-tenant adaptation
+// of the paved-road per-account scope). A completed row replays its stored response
+// within the TTL window; expired rows are purged nightly (IdempotencyCleanupScheduler)
+// and reset on reuse past TTL (Stripe sunset pattern). Postgres-backed (not Valkey) so
+// the dedup record rides the same connection as the business write.
+// ──────────────────────────────────────────────
+model IdempotencyKey {
+  userId         BigInt    @map("user_id")
+  key            String    @db.VarChar(255)
+  requestHash    String    @map("request_hash") @db.VarChar(64)
+  responseStatus Int?      @map("response_status")
+  responseBody   Json?     @map("response_body")
+  lockedAt       DateTime  @map("locked_at") @db.Timestamptz()
+  completedAt    DateTime? @map("completed_at") @db.Timestamptz()
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz()
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@id([userId, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}

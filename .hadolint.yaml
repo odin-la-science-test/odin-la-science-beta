@@ -1,0 +1,11 @@
+# Hadolint config — AgDR-0028 (hadolint/actionlint/zizmor as config-linting
+# fitness functions).
+#
+# DL3018 (pin apk package versions) and DL3008 (pin apt package versions) are
+# ignored: pinning every OS package version in Alpine/Debian base images is
+# high-maintenance churn (upstream repos drop old point releases, breaking the
+# build) for little real gain here — the package-CVE surface is covered by base
+# image digests + Renovate (AgDR-0110) + Trivy image scanning (AgDR-0140) instead.
+ignored:
+  - DL3018
+  - DL3008

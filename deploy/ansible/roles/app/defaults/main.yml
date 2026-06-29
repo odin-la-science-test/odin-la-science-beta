@@ -1,0 +1,27 @@
+---
+# Defaults for the `app` role (AgDR-0100: render .env + compose up).
+
+# Deployment root on the VPS (matches deploy/README.md: /opt/ols).
+app_deploy_dir: /opt/ols
+app_owner: deploy
+app_group: deploy
+
+# Source repository (checked out on the host so compose files + scripts are present).
+app_repo_url: https://forgejo.odinlascience.fr/Odin-La-Science/OLS.git
+app_repo_version: main
+
+# Compose file used in prod (lives in the repo under deploy/compose/).
+app_compose_file: '{{ app_deploy_dir }}/deploy/compose/docker-compose.yml'
+app_compose_project: ols
+
+# Forgejo container registry the prod images are pulled from.
+app_registry: forgejo.odinlascience.fr
+
+# Environment rendered to {{ app_deploy_dir }}/.env. Inject real values via
+# Ansible Vault / -e overrides (AgDR-0102 Vault; AgDR-0105 runtime secrets).
+# Keys are intentionally empty here — never commit secret values (AgDR-0163).
+app_env: {}
+
+# Registry credentials (override at run time; empty = skip docker login).
+app_registry_user: ''
+app_registry_password: ''

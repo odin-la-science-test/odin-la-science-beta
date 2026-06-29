@@ -1,0 +1,48 @@
+# OLS — Bacteriology API (Science — lecture seule pour users, écriture admin)
+# Prérequis : être authentifié
+
+@baseUrl = http://localhost:8081/api/v1
+@contentType = application/json
+@bacteriumId = 1
+
+# ─── Lecture ───────────────────────────────────────────────────────────────────
+
+### Lister toutes les bactéries
+GET {{baseUrl}}/bacteria
+
+### Lister paginé avec filtres
+GET {{baseUrl}}/bacteria/paged?page=0&size=20&gram=POSITIVE
+
+### Récupérer une bactérie
+GET {{baseUrl}}/bacteria/{{bacteriumId}}
+
+### Rechercher
+GET {{baseUrl}}/bacteria/search?query=staphylococcus
+
+### Identifier par profil biochimique
+POST {{baseUrl}}/bacteria/identify
+Content-Type: {{contentType}}
+
+{
+  "gram": "POSITIVE",
+  "morpho": "COCCI",
+  "catalase": true,
+  "coagulase": true,
+  "oxydase": false
+}
+
+# ─── Écriture (ADMIN uniquement) ──────────────────────────────────────────────
+
+### Créer une bactérie
+POST {{baseUrl}}/bacteria
+Content-Type: {{contentType}}
+
+{
+  "species": "Staphylococcus epidermidis",
+  "strain": "ATCC 12228",
+  "gram": "POSITIVE",
+  "morpho": "COCCI",
+  "catalase": true,
+  "oxydase": false,
+  "coagulase": false
+}

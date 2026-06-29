@@ -1,0 +1,24 @@
+# Trivy vulnerability-gate suppressions (AgDR-0140). One vuln ID per line; Trivy
+# auto-reads this file from the scan cwd (the api-deploy build-and-push checkout root).
+#
+# ── c2pa-node@0.5.26 bundled Rust crates (rust-openssl / rustls-webpki) ──
+# c2pa-node@0.5.26 (the LATEST release, 2025-08-16) ships a prebuilt native addon whose
+# dist/Cargo.lock pins rust-openssl 0.10.72 + rustls-webpki 0.103.1. The advisories
+# below were published in 2026-06, AFTER the latest c2pa-node release, so NO upstream
+# fix exists yet, and the crates are NOT OLS-controllable: they are compiled into the
+# prebuilt binary, not resolvable via pnpm overrides.
+#
+# Exploitability for OLS: LOW. Every listed advisory is in the certificate PARSE/VERIFY
+# path of rust-openssl / rustls-webpki (incl. CVE-2026-42327, RCE via a crafted cert).
+# OLS uses c2pa-node SIGN-ONLY (apps/api/src/modules/inspection/inspection-c2pa.ts —
+# createC2pa().sign() / ManifestBuilder with OLS's own signing key); it never .read()s
+# or verifies an untrusted external certificate, so the vulnerable path is not reached.
+#
+# Tracking c2pa-node upstream for a release that bumps rust-openssl >=0.10.79 and
+# rustls-webpki >=0.103.13. REMOVE this file (or the relevant lines) once bumped.
+CVE-2026-41676
+CVE-2026-41678
+CVE-2026-41681
+CVE-2026-41898
+CVE-2026-42327
+GHSA-82j2-j2ch-gfr8

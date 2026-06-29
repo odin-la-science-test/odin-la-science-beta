@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Agent",
+      "TodoWrite",
+      "WebFetch",
+      "WebSearch",
+      "Bash",
+      "Edit",
+      "Write"
+    ],
+    "ask": [
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(opencode.json)",
+      "Write(opencode.json)",
+      "Edit(AGENTS.md)",
+      "Write(AGENTS.md)",
+      "Edit(docs/agdr/**)",
+      "Write(docs/agdr/**)",
+      "Edit(**/sensa-paved-road/docs/agdr/**)",
+      "Write(**/sensa-paved-road/docs/agdr/**)",
+      "Edit(.opencode/agents/**)",
+      "Write(.opencode/agents/**)",
+      "Edit(.opencode/skills/**)",
+      "Write(.opencode/skills/**)",
+      "Edit(**/.claude/projects/**/memory/**)",
+      "Write(**/.claude/projects/**/memory/**)"
+    ],
+    "deny": [
+      "Bash(rm -rf*)",
+      "Bash(rm -fr*)",
+      "Bash(sudo *)",
+      "Bash(curl * | sh*)",
+      "Bash(curl * | bash*)",
+      "Bash(wget * | sh*)",
+      "Bash(curl * -X DELETE*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f *)",
+      "Bash(git push *--no-verify*)",
+      "Bash(npm publish*)",
+      "Bash(pnpm publish*)",
+      "Bash(docker system prune*)",
+      "Bash(kubectl delete *)",
+      "Bash(psql * -c *DROP*)",
+      "Bash(psql * -c *TRUNCATE*)",
+      "Bash(chmod 777*)",
+      "Bash(shutdown*)",
+      "Bash(reboot*)",
+      "Bash(kill -9 -1*)",
+      "Bash(ssh * rm*)",
+      "Bash(ssh *\"rm*)",
+      "Bash(ssh *'rm*)",
+      "Bash(ssh * DROP*)",
+      "Bash(ssh *\"DROP*)",
+      "Bash(ssh *'DROP*)",
+      "Bash(ssh * TRUNCATE*)",
+      "Bash(ssh *\"TRUNCATE*)",
+      "Bash(ssh *'TRUNCATE*)",
+      "Bash(ssh * docker system prune*)",
+      "Bash(ssh *\"docker system prune*)",
+      "Bash(ssh *'docker system prune*)",
+      "Bash(ssh * shutdown*)",
+      "Bash(ssh *\"shutdown*)",
+      "Bash(ssh *'shutdown*)",
+      "Bash(ssh * reboot*)",
+      "Bash(ssh *\"reboot*)",
+      "Bash(ssh *'reboot*)",
+      "Edit(.git/**)",
+      "Write(.git/**)",
+      "Edit(.codex/**)",
+      "Write(.codex/**)",
+      "Edit(**/.env)",
+      "Write(**/.env)",
+      "Edit(**/.env.local)",
+      "Write(**/.env.local)",
+      "Edit(**/.env.production)",
+      "Write(**/.env.production)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/autonomous-autoapprove.sh\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/ntfy-env.sh\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/ntfy-post.sh\" 'claude-code: done' 'finished responding - tap to review' 'default'"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/autonomous-continue.sh\""
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/ntfy-post.sh\" 'claude-code: session error' 'agent loop ended with API error' 'high'"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/ntfy-post.sh\" 'claude-code: permission needed' 'tap to open piloting session' 'high'"
+          }
+        ]
+      },
+      {
+        "matcher": "idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/ntfy-post.sh\" 'claude-code: task idle' 'session is waiting for input' 'default'"
+          }
+        ]
+      }
+    ]
+  }
+}

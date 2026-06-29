@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Force a full JS emit. The shared base sets incremental:true + declaration:true;
+    // combined with nest-cli deleteOutDir that is a footgun — deleteOutDir wipes the
+    // emitted .js while .tsbuildinfo persists, so tsc thinks outputs are up-to-date and
+    // skips re-emitting JS (only .d.ts remain), leaving `node dist/main` with no module
+    // to run. Disabling incremental + declarations for the build mirrors the apps/web
+    // tsconfig fix and keeps `nest build` reliable locally and in CI.
+    "incremental": false,
+    "declaration": false,
+    "declarationMap": false
+  },
+  "exclude": ["node_modules", "test", "dist", "**/*spec.ts"]
+}

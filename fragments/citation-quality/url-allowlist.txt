@@ -1,0 +1,20 @@
+# R38 URL allowlist (AgDR-0176) — hosts SKIPPED in the link-rot HEAD check.
+#
+# The link-rot gate HEAD-checks every external citation URL and BLOCKs on 404 /
+# DNS_NOTFOUND. Some legitimately-non-resolving hosts are indistinguishable from
+# link-rot to an anonymous HEAD and must be exempted here:
+#   - the consumer's OWN forge / git host: private repos return 404 to anonymous
+#     HEAD (Forgejo/GitLab hide existence), which is not link-rot.
+#   - other known-good hosts that block/deny HEAD in a way that yields 404.
+#
+# Format: one host per line; '#' comments and blank lines ignored. A bare host
+# matches that exact host AND any subdomain (e.g. `example.org` also covers
+# `git.example.org`). Loopback and single-label docker-service hostnames are
+# already skipped by the gate and need not be listed.
+
+# OLS's own Forgejo (private repos → 404 to anonymous HEAD, not link-rot):
+# own infra: forge, errors, any odinlascience.fr subdomain (auth-gated/internal)
+odinlascience.fr
+
+# OVH KMS secret-manager API base (AgDR-0105) — API endpoint, not a citation:
+okms.ovh.net

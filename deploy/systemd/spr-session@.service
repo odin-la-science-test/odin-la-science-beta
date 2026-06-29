@@ -1,0 +1,46 @@
+# spr-session@.service — detached per-slug agent server (AgDR-0168/0169/0171 Phase B refonte).
+#
+# Instance arg %i = session slug (e.g. `spr-session@refactor-auth.service`).
+# WorkingDirectory = the worktree spawned by `just work <slug>`.
+# Dispatch on $AI_AGENT (read from EnvironmentFile).
+#
+# This is a USER service (runs as the operator, not root). Install on VPS:
+#   1. Enable lingering once : `sudo loginctl enable-linger debian`
+#   2. Copy this file        : `install -m 644 spr-session@.service ~/.config/systemd/user/`
+#   3. Reload                : `systemctl --user daemon-reload`
+#   4. Provide env           : `~/spr-pilot.env` (chmod 600) with at minimum:
+#        AI_AGENT=claude-code | opencode
+#        PATH=/home/debian/.local/bin:/home/debian/.bun/bin:/usr/local/bin:/usr/bin:/bin
+#        LITELLM_BASE_URL=http://127.0.0.1:4000
+#        LITELLM_VIRTUAL_KEY=<vkey>
+#
+# Lifecycle:
+#   start  : `systemctl --user start spr-session@<slug>.service` (called by `just work`)
+#   stop   : `systemctl --user stop spr-session@<slug>.service`  (called by `just work-stop`)
+#   status : `systemctl --user status spr-session@<slug>.service`
+#   logs   : `journalctl --user -u spr-session@<slug>.service -f`
+
+[Unit]
+Description=SPR session %i (agent on VPS, controlled remotely)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/OLS-%i
+EnvironmentFile=%h/spr-pilot.env
+# Dispatch on AI_AGENT. Per AgDR-0168/0169/0171 Phase B revised design — the
+# sentinel-restart wrapper (`spr run`) was dropped as too brittle for VPS-
+# detached sessions (agent output goes through CC relay / opencode server API,
+# not local stdout). State continuity is via `.agent-session/` files read at
+# session start (AGENTS.md bullet 7); a fresh process is obtained by user
+# typing /clear + "continue" inside the session (rare, ~1-2× per multi-hour
+# task), notified via ntfy push on the CC Stop/Notification hooks.
+ExecStart=/bin/bash -c 'case "$${AI_AGENT}" in \
+  opencode) exec opencode serve --port 4096 --hostname 127.0.0.1 ;; \
+  claude-code) exec claude remote-control --spawn=session --name="%i" --permission-mode auto ;; \
+  *) echo "FAIL: AI_AGENT unset or unknown ($${AI_AGENT})" >&2; exit 1 ;; \
+esac'
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

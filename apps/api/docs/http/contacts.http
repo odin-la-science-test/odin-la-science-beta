@@ -1,0 +1,55 @@
+# OLS — Contacts API
+# Prérequis : être authentifié (cookie httpOnly après POST /auth/login)
+
+@baseUrl = http://localhost:8081/api/v1
+@contentType = application/json
+@contactId = 1
+
+# ─── Lecture ───────────────────────────────────────────────────────────────────
+
+### Lister tous les contacts
+GET {{baseUrl}}/contacts
+
+### Lister paginé (page 0, taille 20)
+GET {{baseUrl}}/contacts/paged?page=0&size=20
+
+### Récupérer un contact par ID
+GET {{baseUrl}}/contacts/{{contactId}}
+
+### Rechercher
+GET {{baseUrl}}/contacts/search?query=dupont
+
+### Rechercher paginé
+GET {{baseUrl}}/contacts/search/paged?query=dupont&page=0&size=20
+
+# ─── Écriture ─────────────────────────────────────────────────────────────────
+
+### Créer un contact
+POST {{baseUrl}}/contacts
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Alice",
+  "lastName": "Dupont",
+  "email": "alice@cnrs.fr",
+  "phone": "0601020304",
+  "organization": "CNRS",
+  "jobTitle": "Chercheuse"
+}
+
+### Modifier un contact
+PUT {{baseUrl}}/contacts/{{contactId}}
+Content-Type: {{contentType}}
+
+{
+  "jobTitle": "Directrice de recherche"
+}
+
+### Toggler favori
+PATCH {{baseUrl}}/contacts/{{contactId}}/favorite
+
+### Supprimer (soft delete)
+DELETE {{baseUrl}}/contacts/{{contactId}}
+
+### Restaurer
+PATCH {{baseUrl}}/contacts/{{contactId}}/restore

@@ -1,0 +1,69 @@
+name: Deployment conformance — Layer 3 live-VPS (AgDR-0156 §4)
+
+# Layer 3 of AgDR-0156 §4 deployment conformance: declared engine vs the images
+# REALLY running on the VPS. The self-hosted runner sits on the VPS with the host
+# docker socket automounted (same as the deploy workflows), so it reads `docker ps`
+# locally — NO SSH key / secret needed. Catches repo-vs-prod drift Layer 2 cannot see.
+#
+# This is a SEPARATE workflow from deploy-conformance.yml (Layer 2, push/PR) on
+# purpose: it triggers ONLY on schedule + manual dispatch, never on pull_request,
+# so a live-VPS snapshot — which is orthogonal to a PR's content — can never gate a
+# PR. (A job-level `if: github.event_name == 'schedule'` guard inside the PR-triggered
+# workflow was not honoured reliably by Forgejo Actions, so Layer 3 surfaced as a
+# spurious red on every AgDR/deploy PR.)
+#
+# Engine-level invariant only (redis-vs-Valkey, MinIO-vs-SeaweedFS); exact version /
+# digest pinning is AgDR-0134's concern. See scripts/fitness/check-deployed-image.ts.
+
+on:
+  schedule:
+    - cron: '17 4 * * *' # daily 04:17 UTC — Layer 3 prod-drift sweep
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-conformance-vps-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  layer3-vps:
+    name: Layer 3 — declared engine vs running VPS images
+    runs-on: self-hosted
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Clean workspace
+        run: |
+          (sudo rm -rf "${GITHUB_WORKSPACE:?}" || rm -rf "${GITHUB_WORKSPACE:?}" || find "${GITHUB_WORKSPACE:?}" -mindepth 1 -delete) 2>/dev/null || true
+          mkdir -p "${GITHUB_WORKSPACE:?}"
+        working-directory: .
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+      - name: Install docker CLI (host socket is automounted on the self-hosted runner)
+        run: |
+          if ! command -v docker >/dev/null 2>&1; then
+            apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          fi
+      - name: Snapshot images actually running on the VPS
+        # Restrict to DEPLOYED compose services (com.docker.compose.project=ols*:
+        # ols, ols-docs, ols-metabase, …). The self-hosted runner shares the host
+        # docker socket, so concurrent CI jobs' ephemeral Testcontainers
+        # (postgres/redis/minio — org.testcontainers=true, NO compose-project
+        # label) and FORGEJO-ACTIONS-TASK-* containers otherwise enter the
+        # snapshot and trip the engine invariant (redis-vs-Valkey,
+        # MinIO-vs-SeaweedFS) even though they are not deployed services (#495).
+        # The `|` delimiter keeps the empty-project case from shifting the image
+        # into $1.
+        run: |
+          docker ps -q \
+            | xargs -r docker inspect \
+                --format '{{ index .Config.Labels "com.docker.compose.project" }}|{{ .Config.Image }}' \
+            | awk -F'|' '$1 ~ /^ols/ { print $2 }' > live-images.txt
+      - name: Declared engine vs running VPS images
+        run: node scripts/fitness/check-deployed-image.ts --live live-images.txt
+      - name: Supply-chain image pinning on running VPS images (AgDR-0134)
+        # Catches live `:latest`/untagged third-party images that the engine-only
+        # check above passes (image_contains matches `metabase/metabase:latest`).
+        run: node scripts/fitness/check-image-pinning.ts --live live-images.txt

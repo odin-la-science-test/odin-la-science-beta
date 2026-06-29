@@ -1,0 +1,5 @@
+# Per AgDR-0013 (Husky 9 + lint-staged).
+# --concurrent 1: type-aware ESLint loads the whole TS program per process;
+# concurrent chunks on large change-sets exceed RAM and die by SIGKILL
+# (see AGENTS.md "Committing large diffs").
+pnpm exec lint-staged --concurrent 1

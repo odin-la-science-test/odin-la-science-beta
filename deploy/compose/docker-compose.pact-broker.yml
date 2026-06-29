@@ -1,0 +1,37 @@
+# Pact Broker — per AgDR-0119 (Pact + self-hosted broker + can-i-deploy gate).
+# Separate compose project (like the LiteLLM stack) attached to the
+# external ols_app_net, so it resolves the main `ols-postgres` (a dedicated
+# `pact_broker` database on the same instance — AgDR-0083) and is reachable by CI
+# on the network at http://ols-pact-broker:9292. Secrets (DB URL + basic auth)
+# live in /opt/ols/pact-broker.env on the host (root 0600, never committed).
+#
+# Deploy:  docker compose -f docker-compose.pact-broker.yml -p ols-pact-broker up -d
+name: ols-pact-broker
+
+services:
+  pact-broker:
+    image: pactfoundation/pact-broker@sha256:d1ca96be41222f2b6d668f126ca7bace9a5fd07e8bb658e9e384f6d5d2e95ac1 # pinned digest (AgDR-0134), was latest
+    container_name: ols-pact-broker
+    restart: unless-stopped
+    env_file:
+      - pact-broker.env
+    ports:
+      # Localhost-only publish; cross-service CI traffic stays on the compose
+      # network. Caddy can front it at pact.odinlascience.fr later if a UI is wanted.
+      - '127.0.0.1:9292:9292'
+    healthcheck:
+      # 127.0.0.1 (not localhost): BusyBox wget resolves `localhost` to the IPv6
+      # ::1, but Puma binds 0.0.0.0 (IPv4 only) → connection refused. Forcing IPv4
+      # hits the listener.
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:9292/diagnostic/status/heartbeat >/dev/null 2>&1 || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+networks:
+  default:
+    name: ols_app_net
+    external: true

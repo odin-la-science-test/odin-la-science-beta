@@ -1,0 +1,76 @@
+name: Web — CodeScan (deep Semgrep)
+
+# Workspace-scoped to apps/web. AgDR-0107 §Workflow scoping primitive #1.
+# Semgrep runs in its own container — no pnpm setup needed (primitive #4 N/A).
+#
+# CodeQL (github/codeql-action) is GitHub-specific and not available on Forgejo.
+# Replacement: Semgrep with an extended ruleset (typescript + security-audit + react + owasp).
+# Results as a SARIF-compatible artifact (semgrep --sarif).
+#
+# VIEWING THE RESULTS:
+# 1. Go to https://forgejo.odinlascience.fr/Odin-La-Science/OLS/actions
+# 2. Open the web-codescan run
+# 3. "Artifacts" section → download "web-codescan-sarif"
+# 4. Open in VS Code with the "SARIF Viewer" extension (Microsoft)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - '.forgejo/workflows/web-codescan.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - '.forgejo/workflows/web-codescan.yml'
+  schedule:
+    - cron: '37 0 * * 1'
+
+concurrency:
+  group: web-codescan-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+permissions: {}
+
+jobs:
+  analyze:
+    name: Semgrep deep scan
+    runs-on: self-hosted
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    # No `container: semgrep/semgrep`: that image has no Node, so the JS-based
+    # actions/checkout + upload-artifact fail with `exec: "node": not found` on
+    # the act runner. Run on the default node:24-bookworm label instead and
+    # install Semgrep into a venv (PEP-668 externally-managed env). A `docker run`
+    # of the official image would hit the DinD bind-mount path mismatch via the
+    # automounted host socket, so the pip install is the reliable path.
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      # semgrep is pre-installed in the ci-runner image (AgDR-0107 §5b) — the old
+      # apt+venv+pip install fails on the restricted-egress runner pods.
+      # AgDR-0138: minimal ruleset — `p/owasp-top-ten` only (p/typescript, p/react,
+      # p/security-audit REJECTED as overlapping/high-FP). `p/secrets` kept: it is
+      # secret-detection (complements AgDR-0139), not one of the rejected language packs.
+      - name: Semgrep deep scan (SARIF output)
+        run: |
+          semgrep scan \
+            --config p/owasp-top-ten \
+            --config p/secrets \
+            --sarif \
+            --output semgrep-results.sarif \
+            apps/web/src/
+        working-directory: .
+        continue-on-error: true
+
+      - name: Upload SARIF as artifact
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        if: always()
+        with:
+          name: web-codescan-sarif
+          path: semgrep-results.sarif
+          retention-days: 90

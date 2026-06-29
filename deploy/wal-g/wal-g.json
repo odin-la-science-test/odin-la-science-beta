@@ -1,0 +1,17 @@
+{
+  "_comment": "Canonical WAL-G config — AgDR-0087 (physical backup + PITR). Targets OVH S3-compatible object storage. PG_BACK runs the logical companion (AgDR-0088).",
+  "WALG_S3_PREFIX": "s3://${OVH_BACKUP_BUCKET}/wal-g",
+  "AWS_ENDPOINT": "https://s3.${OVH_REGION}.io.cloud.ovh.net",
+  "AWS_REGION": "${OVH_REGION}",
+  "AWS_S3_FORCE_PATH_STYLE": "true",
+  "WALG_COMPRESSION_METHOD": "brotli",
+  "WALG_DELTA_MAX_STEPS": "6",
+  "WALG_DELTA_ORIGIN": "LATEST_FULL",
+  "WALG_UPLOAD_CONCURRENCY": "4",
+  "WALG_UPLOAD_DISK_CONCURRENCY": "2",
+  "WALG_DOWNLOAD_CONCURRENCY": "8",
+  "PGHOST": "/var/run/postgresql",
+  "PGUSER": "postgres",
+  "PGDATABASE": "postgres",
+  "_retention_policy": "keep last 14 base backups (~2 weeks PITR window). Daily base via cron at 02:00; WAL streaming continuous via archive_command."
+}

@@ -1,0 +1,9 @@
+# Nuclei suppressions / config — AgDR-0120 §4 (acknowledged-findings registry).
+#
+# Consumed by the DAST workflow via `nuclei -config apps/api/.nuclei/suppressions.yaml`.
+# Nuclei config keys mirror the CLI long flags. To acknowledge (suppress) a
+# finding, add its template ID to `exclude-id` WITH a justification comment:
+#   - CVE-XXXX-YYYYY  # <YYYY-MM-DD> <reviewer> — <risk justification>
+#
+# Empty list = nothing acknowledged yet (every critical/high finding surfaces).
+exclude-id: []

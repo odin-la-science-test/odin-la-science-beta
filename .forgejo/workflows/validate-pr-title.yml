@@ -1,0 +1,41 @@
+name: Validate PR Title
+
+# amannn/action-semantic-pull-request uses the GitHub API — not available on Forgejo.
+# Replacement: shell validation of github.event.pull_request.title (supported by Forgejo Actions).
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+
+concurrency:
+  group: validate-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  validate:
+    runs-on: self-hosted
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Validate conventional commit format
+        # Pass the title via env (NOT inline ${{ }} interpolation) so a malicious
+        # PR title cannot inject shell — script-injection mitigation, OWASP /
+        # GitHub secure-use (surfaced by actionlint).
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # Type list kept in sync with commitlint.config.js type-enum (AgDR-0014).
+          PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9/_-]+\))?: .+$'
+          if echo "$TITLE" | grep -qE "$PATTERN"; then
+            echo "Valid PR title: $TITLE"
+          else
+            echo "Invalid PR title: $TITLE"
+            echo ""
+            echo "Expected format: type(scope): description"
+            echo "Valid types    : feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert"
+            echo "Example        : feat(chat): add file upload"
+            exit 1
+          fi

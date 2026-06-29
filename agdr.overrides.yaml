@@ -1,0 +1,24 @@
+# agdr.overrides.yaml — paved-road AgDR disables for OLS.
+#
+# This file lists paved-road AgDRs that OLS has *considered and rejected* for
+# its v1 scope. Per AgDR-0006 §"Mechanism specification" point 1, use this
+# mechanism ONLY for trivial disables ("this decision doesn't apply on OLS
+# because…"). Substantive replacements / amendments / net-new go in
+# docs/agdr/local/AgDR-LOCAL-NNNN-*.md instead.
+#
+# Methodological gate (per ALIGNMENT.local.md §Méthodologie — généralisabilité
+# SaaS): engineering patterns generalizable to any SaaS belong in the paved
+# road via options 1/2/3 (adopt / rewrite-over paved-road / new AgDR), NOT as
+# local disables. Locals are reserved for OLS-domain non-generalizable choices
+# (e.g., academic-domain role taxonomy → see docs/agdr/local/AgDR-LOCAL-0001-
+# user-role-academic-enum.md).
+#
+# Format:
+#   disabled:
+#     - AgDR-NNNN  # one-line rationale why this AgDR doesn't apply on OLS
+#
+# Currently empty: under the "généralisabilité SaaS" methodology, no paved-road
+# AgDR has been identified as a legitimate disable (the candidates AgDR-0097
+# Stripe + AgDR-0098 SMS are not disables — Stripe is adopt-when-needed
+# deferred, AgDR-0098 already rejects SMS, OLS conformant by default).
+disabled: []

@@ -1,0 +1,31 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# Docker volumes
+docker-data/
+
+# Misc
+*.swp
+*.swo
+*~
+.claude/
+
+# WAL-G credentials (fichier reel sur le VPS — commiter uniquement wal-g.env.example)
+postgres/wal-g.env
+
+# Secrets prometheus (generes sur le VPS, jamais commites)
+monitoring/secrets/

@@ -1,0 +1,11 @@
+-- Drop the orphaned generic activity-log table.
+--
+-- Undo/redo + history is now a client-side command log (AgDR-0197): the log is
+-- built in the browser (Zustand, optionally IndexedDB-backed), so this
+-- server-side `history_entries` table has no remaining reader. Tier-C durable
+-- server snapshots are deferred to their own future AgDR and will use a
+-- snapshot/diff model, not this generic who-did-what log (which also overlapped
+-- the immutable audit log, AgDR-0136).
+--
+-- Contract-phase drop only — no other statements — per AgDR-0085 expand/contract.
+DROP TABLE "history_entries";

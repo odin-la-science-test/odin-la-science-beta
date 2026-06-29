@@ -1,0 +1,950 @@
+services:
+  # ─── PostgreSQL avec WAL-G (WAL archiving → MinIO, RPO ≤ 60s) ───
+  # Image custom (./postgres/Dockerfile) : postgres:17-alpine + binaire wal-g.
+  # EXCEPTION CONVENTIONS : build: autorise ici car WAL-G requiert un binaire
+  # qui ne peut pas etre injecte via env vars. Image buildee localement sur le VPS.
+  postgres:
+    build: ./postgres
+    image: ols-postgres:latest
+    container_name: ols-postgres
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+          cpus: '2.0'
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ols}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      # #666 / AgDR-0105: Docker secret file-mount (was POSTGRES_PASSWORD env, which
+      # leaks via `docker inspect` / `/proc/<pid>/environ`). The official postgres
+      # entrypoint reads `*_FILE` and strips the trailing newline (`$(< file)`).
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      # Co-located service DBs auto-created on fresh init (self-healing after a
+      # volume recreate — the 2026-05-29 incident). See init-multiple-databases.sh.
+      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_MULTIPLE_DATABASES:-forgejo,glitchtip,metabase}
+      LANG: fr_FR.utf8
+      LC_ALL: fr_FR.utf8
+      POSTGRES_INITDB_ARGS: '--encoding=UTF-8 --lc-collate=fr_FR.utf8 --lc-ctype=fr_FR.utf8'
+      # Variables WAL-G — injectees depuis le .env du VPS via MINIO_ROOT_USER/PASSWORD
+      WALG_S3_PREFIX: s3://ols-wal-archive/
+      AWS_ENDPOINT: http://seaweedfs-s3:8333
+      AWS_S3_FORCE_PATH_STYLE: 'true'
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: ${S3_BACKUP_ACCESS_KEY:-${MINIO_ROOT_USER}}
+      AWS_SECRET_ACCESS_KEY: ${S3_BACKUP_SECRET_KEY:-${MINIO_ROOT_PASSWORD}}
+      WALG_COMPRESSION_METHOD: brotli
+      WALG_DELTA_MAX_STEPS: '6'
+      PGHOST: /var/run/postgresql
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgres/init-multiple-databases.sh:/docker-entrypoint-initdb.d/init-multiple-databases.sh:ro
+    secrets:
+      - postgres_password
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-postgres}']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    stop_grace_period: 30s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  # Valkey — the BSD-3 / Linux-Foundation OSS Redis fork (AgDR-0091). RESP-compatible
+  # drop-in; service name kept as `redis` so REDIS_URL / app config are unchanged.
+  redis:
+    image: valkey/valkey:8-alpine@sha256:77643d152547b446fc15cbafaff22004545663fcd40c6b28038ad283837baa75
+    container_name: ols-redis
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+          cpus: '1.0'
+    # #666 / AgDR-0105: requirepass from a Docker secret file (valkey has no native
+    # `*_FILE` env). The inner `$$(cat …)` is evaluated by the container shell —
+    # `$$` escapes Compose interpolation — and valkey scrubs `--requirepass` from
+    # its argv after reading, so the value never lands in `docker inspect` /
+    # `/proc/<pid>/cmdline`. `exec` makes valkey PID 1 so it receives SIGTERM.
+    command: >
+      /bin/sh -c 'exec valkey-server
+      --requirepass "$$(cat /run/secrets/redis_password)"
+      --appendonly yes --save "" --maxmemory 512mb --maxmemory-policy allkeys-lru'
+    volumes:
+      - redis_data:/data
+    secrets:
+      - redis_password
+    healthcheck:
+      test: ['CMD-SHELL', 'valkey-cli -a "$$(cat /run/secrets/redis_password)" ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    stop_grace_period: 30s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  frontend:
+    image: forgejo.odinlascience.fr/odin-la-science/ols-frontend:${FRONTEND_IMAGE_TAG:-latest}
+    container_name: ols-frontend
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+          cpus: '0.5'
+    environment:
+      BACKEND_HOST: backend
+    ports:
+      - '127.0.0.1:8081:80'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:80/ || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    stop_grace_period: 10s
+    depends_on:
+      backend:
+        condition: service_healthy
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  # ─── Backend ───
+
+  backend:
+    image: forgejo.odinlascience.fr/odin-la-science/ols-backend:${BACKEND_IMAGE_TAG:-latest}
+    container_name: ols-backend
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+          cpus: '2.0'
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-ols}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      COOKIE_SECURE: 'true'
+      CORS_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://odinlascience.fr}
+      FRONTEND_URL: ${FRONTEND_URL:-https://odinlascience.fr}
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      SMTP_HOST: ${MAIL_HOST:-}
+      SMTP_PORT: ${MAIL_PORT:-587}
+      SMTP_USER: ${MAIL_USERNAME:-}
+      SMTP_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM:-noreply@odinlascience.fr}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      CAS_SERVER_URL: ${CAS_SERVER_URL:-https://cas.univ-lille.fr/cas}
+      CAS_SERVICE_URL: ${CAS_SERVICE_URL:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: production
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: ols-backend
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?TOTP_ENCRYPTION_KEY is required}
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      MINIO_ENDPOINT: http://seaweedfs-s3:8333
+      # AgDR-0090 §IAM (#403): the backend authenticates to S3 as the least-privilege
+      # `ols-app` identity (Read/Write/List/Tagging, NO Admin). Falls back to the admin
+      # root key only where the scoped key is unminted (local/CI), so prod is least-priv.
+      MINIO_ROOT_USER: ${S3_APP_ACCESS_KEY:-${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}}
+      MINIO_ROOT_PASSWORD: ${S3_APP_SECRET_KEY:-${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}}
+      # OVHcloud Secret Manager over mTLS (AgDR-0105). The boot loader is a
+      # NO-OP unless OVH_SECRET_MANAGER_ADDR is set in .env — a single
+      # activation switch. CERT/KEY/CA default to the read-only okms volume
+      # mounted below; when ADDR is set the API fetches its secrets over mTLS
+      # at boot, before zod env validation, and merges them into the env.
+      OVH_SECRET_MANAGER_ADDR: ${OVH_SECRET_MANAGER_ADDR:-}
+      OVH_SECRET_MANAGER_CERT: ${OVH_SECRET_MANAGER_CERT:-/etc/ols/okms/client.crt}
+      OVH_SECRET_MANAGER_KEY: ${OVH_SECRET_MANAGER_KEY:-/etc/ols/okms/client.key}
+      OVH_SECRET_MANAGER_CA: ${OVH_SECRET_MANAGER_CA:-/etc/ols/okms/ca.crt}
+      # #635 coturn TURN relay (AgDR-LOCAL-0014): the backend mints ephemeral HMAC
+      # creds for the SPA; SAME shared secret as coturn (use-auth-secret), so it
+      # reuses the COTURN_STATIC_AUTH_SECRET .env value. Both optional — the SPA
+      # falls back to STUN-only when unset.
+      TURN_STATIC_AUTH_SECRET: ${COTURN_STATIC_AUTH_SECRET:-}
+      TURN_URLS: ${TURN_URLS:-}
+    volumes:
+      # OVH Secret Manager access certificate (client cert + key) + OKMS CA,
+      # read-only (AgDR-0105). Resolves to /opt/ols/okms on the server. The
+      # loader stays inert while OVH_SECRET_MANAGER_ADDR is unset, so this is
+      # safe to ship before the cutover.
+      - ./okms:/etc/ols/okms:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:8080/api/v1/health/live || exit 1']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    stop_signal: SIGTERM
+    stop_grace_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+      - monitoring_net
+    restart: unless-stopped
+
+  # ─── Backup PostgreSQL niveau 1 — pg_dump horaire vers MinIO ───
+  # Complement du WAL archiving (niveau 2). pg_dump = snapshot logique complet,
+  # utile pour restauration selective table/schema. RPO nominal ~1h.
+  # Image custom : postgres:16 (même version que le serveur) + mc depuis l'image
+  # minio/mc SHA-pinstée (même SHA que le service minio-setup — cohérence).
+  # Remplace eeshugerman/postgres-backup-s3:16 (repo archivé juin 2025).
+
+  postgres-backup:
+    build:
+      context: ./postgres
+      dockerfile: backup-pg.Dockerfile
+    image: ols-postgres-backup:latest
+    container_name: ols-postgres-backup
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+          cpus: '0.25'
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_BACKUP_ACCESS_KEY:-${MINIO_ROOT_USER}}
+      S3_SECRET_ACCESS_KEY: ${S3_BACKUP_SECRET_KEY:-${MINIO_ROOT_PASSWORD}}
+      S3_BUCKET: ${POSTGRES_BACKUP_BUCKET:-ols-db-backups}
+      S3_ENDPOINT: http://seaweedfs-s3:8333
+      S3_PREFIX: postgres
+      POSTGRES_HOST: postgres
+      POSTGRES_DATABASE: ${POSTGRES_DB:-ols}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    stop_grace_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  # ─── Backup PostgreSQL niveau 2 — WAL-G base backup quotidien vers MinIO ───
+  # Complement du WAL archiving continu. Un base backup par jour permet a WAL-G
+  # de limiter le volume de WAL a rejouer lors d'une restauration PITR.
+  # Retention : 7 base backups (7 jours). WALG_DELTA_MAX_STEPS=6 limite la chaine
+  # de deltas entre deux full backups.
+  # PGDATA monte en :ro — ce conteneur ne modifie jamais les fichiers de donnees.
+
+  wal-g-basebackup:
+    build: ./postgres
+    image: ols-postgres:latest
+    container_name: ols-wal-g-basebackup
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+          cpus: '0.25'
+    command: >
+      sh -c "while true; do
+        echo \"[WAL-G] Debut base backup $$(date -u)\";
+        wal-g backup-push /var/lib/postgresql/data &&
+        wal-g delete retain FULL 7 --confirm;
+        echo \"[WAL-G] Base backup termine $$(date -u)\";
+        sleep 86400;
+      done"
+    environment:
+      WALG_S3_PREFIX: s3://ols-wal-archive/
+      AWS_ENDPOINT: http://seaweedfs-s3:8333
+      AWS_S3_FORCE_PATH_STYLE: 'true'
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: ${S3_BACKUP_ACCESS_KEY:-${MINIO_ROOT_USER}}
+      AWS_SECRET_ACCESS_KEY: ${S3_BACKUP_SECRET_KEY:-${MINIO_ROOT_PASSWORD}}
+      WALG_COMPRESSION_METHOD: brotli
+      WALG_DELTA_MAX_STEPS: '6'
+      # TCP vers le conteneur postgres (pas de socket Unix partagee entre conteneurs)
+      PGHOST: postgres
+      PGPORT: '5432'
+      PGUSER: ${POSTGRES_USER:-postgres}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-ols}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data:ro
+    stop_grace_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  # ─── GlitchTip (error tracking, compatible Sentry SDK) ───
+
+  glitchtip-redis:
+    image: valkey/valkey:8-alpine@sha256:77643d152547b446fc15cbafaff22004545663fcd40c6b28038ad283837baa75
+    container_name: ols-glitchtip-redis
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+          cpus: '0.5'
+    # #666 / AgDR-0105: requirepass from a Docker secret file (see the `redis`
+    # service above for the rationale — valkey scrubs the value from its argv).
+    command: >
+      /bin/sh -c 'exec valkey-server
+      --requirepass "$$(cat /run/secrets/glitchtip_redis_password)"
+      --maxmemory 128mb --maxmemory-policy allkeys-lru'
+    secrets:
+      - glitchtip_redis_password
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'valkey-cli -a "$$(cat /run/secrets/glitchtip_redis_password)" ping | grep -q PONG',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    stop_grace_period: 30s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  glitchtip:
+    image: glitchtip/glitchtip:6.1.6@sha256:f45485d296697531464b4484ee9bb40a51a774df820f74128a2b2ae0c5a0b00f
+    container_name: ols-glitchtip
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+          cpus: '2.0'
+    environment:
+      # #666 / AgDR-0105: GlitchTip (django-environ FileAwareEnv) reads `*_FILE` and
+      # the file holds the WHOLE value (URL or key). django-environ does NOT strip,
+      # so the secret files are written with `printf %s` (no trailing newline) — see
+      # secrets/gen-secrets.sh. Was DATABASE_URL / REDIS_URL / SECRET_KEY plain env
+      # (the DB / Redis password was URL-embedded → leaked via `docker inspect`).
+      DATABASE_URL_FILE: /run/secrets/glitchtip_database_url
+      REDIS_URL_FILE: /run/secrets/glitchtip_redis_url
+      SECRET_KEY_FILE: /run/secrets/glitchtip_secret_key
+      PORT: 8000
+      GLITCHTIP_DOMAIN: https://glitchtip.odinlascience.fr
+      DEFAULT_FROM_EMAIL: ${MAIL_FROM:-noreply@odinlascience.fr}
+      EMAIL_URL: smtp://${MAIL_USERNAME:-}:${MAIL_PASSWORD:-}@${MAIL_HOST:-mail.infomaniak.com}:${MAIL_PORT:-587}/?tls=True
+      ENABLE_USER_REGISTRATION: 'false'
+      CORS_ORIGINS: ${GLITCHTIP_CORS_ORIGINS:-https://odinlascience.fr,http://137.74.16.99}
+    secrets:
+      - glitchtip_database_url
+      - glitchtip_redis_url
+      - glitchtip_secret_key
+    ports:
+      - '127.0.0.1:8000:8000'
+    healthcheck:
+      # GlitchTip 6.1+ : /-/health/ supprimé, wget absent → python3 sur /api/0/
+      test:
+        [
+          'CMD',
+          'python3',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/0/')",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      glitchtip-redis:
+        condition: service_healthy
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  glitchtip-worker:
+    image: glitchtip/glitchtip:6.1.6@sha256:f45485d296697531464b4484ee9bb40a51a774df820f74128a2b2ae0c5a0b00f
+    container_name: ols-glitchtip-worker
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+          cpus: '1.0'
+    environment:
+      DATABASE_URL_FILE: /run/secrets/glitchtip_database_url
+      REDIS_URL_FILE: /run/secrets/glitchtip_redis_url
+      SECRET_KEY_FILE: /run/secrets/glitchtip_secret_key
+      SERVER_ROLE: worker
+    secrets:
+      - glitchtip_database_url
+      - glitchtip_redis_url
+      - glitchtip_secret_key
+    stop_grace_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      glitchtip-redis:
+        condition: service_healthy
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  # ─── Monitoring (Prometheus, Grafana, cAdvisor, exporters) ───
+
+  # ─── Init container : substitue les variables SMTP dans alertmanager.yml ───
+  # prom/alertmanager est distroless (pas de shell ni envsubst). Ce conteneur
+  # alpine lit le template, substitue les variables, écrit dans un volume partagé.
+  alertmanager-config:
+    image: alpine:3.21@sha256:48b0309ca019d89d40f670aa1bc06e426dc0931948452e8491e3d65087abc07d
+    container_name: ols-alertmanager-config
+    environment:
+      SMTP_USERNAME: ${MAIL_USERNAME:-}
+      SMTP_PASSWORD: ${MAIL_PASSWORD:-}
+      ADMIN_EMAIL: ${ALERT_ADMIN_EMAIL:-gabriel.nicolas.mille@gmail.com}
+    command:
+      - /bin/sh
+      - -c
+      - apk add --no-cache gettext && envsubst < /tmpl/alertmanager.yml > /cfg/alertmanager.yml
+    volumes:
+      - ./monitoring/alertmanager.yml:/tmpl/alertmanager.yml:ro
+      - alertmanager_config:/cfg
+    networks:
+      - monitoring_net
+    restart: 'no'
+
+  alertmanager:
+    image: prom/alertmanager:v0.32.1@sha256:51a825c2a40acc3e338fdd00d622e01ec090f72be2b3ea46be0839cd47a4d286
+    container_name: ols-alertmanager
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+          cpus: '0.10'
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+    depends_on:
+      alertmanager-config:
+        condition: service_completed_successfully
+    volumes:
+      - alertmanager_config:/etc/alertmanager:ro
+      - alertmanager_data:/alertmanager
+    ports:
+      - '127.0.0.1:9093:9093'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://localhost:9093/-/healthy || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    stop_grace_period: 10s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '5m'
+        max-file: '2'
+    networks:
+      - monitoring_net
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.3.1@sha256:e2b8aa62b64855956e3ec1e18b4f9387fb6203174a4471936f4662f437f04405
+    container_name: ols-prometheus
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+          cpus: '0.5'
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--storage.tsdb.retention.size=20GB'
+    # Note: Prometheus 3.x removed `--config.expand-env=true` (was a 2.30+
+    # feature flag). To add basic auth to scrape configs, use `password_file:`
+    # in prometheus.yml + mount the secret as a volume.
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts:/etc/prometheus/alerts:ro
+      - ./monitoring/secrets/minio_prometheus_token:/etc/prometheus/secrets/minio_prometheus_token:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:9090/-/healthy || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    stop_grace_period: 10s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - monitoring_net
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.0.1-security-01@sha256:2d1f9ae67c1778d33e291d4c3c759cd8b650e67491f02533499eb950e075eeb5
+    container_name: ols-grafana
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          cpus: '0.5'
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      # #666 / AgDR-0105: Grafana reads any GF_* var from a file when suffixed
+      # `__FILE` (it trims surrounding whitespace). Was GF_SECURITY_ADMIN_PASSWORD
+      # plain env (leaked via `docker inspect`).
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_SERVER_ROOT_URL: https://grafana.odinlascience.fr
+      GF_SECURITY_COOKIE_SECURE: 'true'
+      GF_LOG_LEVEL: warn
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    secrets:
+      - grafana_admin_password
+    ports:
+      - '127.0.0.1:3100:3000'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:3000/api/health || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    stop_grace_period: 10s
+    depends_on:
+      - prometheus
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - monitoring_net
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.7.2@sha256:191d4fdfb7264f16989f0a57f320872620a5a7c2ceeec6229212c4190ec49b86
+    container_name: ols-loki
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          cpus: '0.5'
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./monitoring/loki/loki.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    stop_grace_period: 10s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - monitoring_net
+    restart: unless-stopped
+
+  # ─── Alloy (log collector → Loki, AgDR-0125) ───
+  # The collector AgDR-0125 mandates. Without it Loki ingested nothing (every
+  # service uses the json-file driver) — so Loki was an empty store. Ships every
+  # container's stdout/stderr (via the Docker socket) + the host systemd journal
+  # to Loki. Runs as the image-default root to read the read-only Docker socket
+  # and /var/log/journal, mirroring cAdvisor's socket access — no --privileged.
+  alloy:
+    image: grafana/alloy:v1.17.0@sha256:41c41849989b7e054ccbadc17938ee1e5592fe26bfbc56ef3ffc109c0b0b2739
+    container_name: ols-alloy
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          cpus: '0.5'
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/log/journal:/var/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+      - alloy_data:/var/lib/alloy/data
+    stop_grace_period: 10s
+    depends_on:
+      - loki
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - monitoring_net
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:2.10.5@sha256:ee21727732c7a7199cb71c3eee9153bbf23f9b0b87619f0555a0cf21a67f1a33
+    container_name: ols-tempo
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          cpus: '0.5'
+    command: -config.file=/etc/tempo/tempo.yml
+    volumes:
+      - ./monitoring/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo_data:/var/tempo
+    stop_grace_period: 10s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - monitoring_net
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor@sha256:3de2bd5203120b866d74a9b283b2ffb8ec382fbf9dc321814700c6ea6f44ec57
+    container_name: ols-cadvisor
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+          cpus: '0.5'
+    command:
+      - -docker_only=true
+      - -housekeeping_interval=30s
+      - -disable_metrics=disk,diskIO
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    stop_grace_period: 10s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - monitoring_net
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:v1.11.1@sha256:e9cff4fc67b1818f8c97adb115b9f12c9a54b533de86765d4a0effc01b357205
+    container_name: ols-node-exporter
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+          cpus: '0.1'
+    command:
+      - --web.listen-address=:9101
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      # restic backup metrics (AgDR-0089) — the host textfile dir is visible via the
+      # read-only /rootfs mount below, so no extra volume is needed.
+      - --collector.textfile.directory=/rootfs/var/lib/node_exporter/textfile_collector
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    stop_grace_period: 10s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - monitoring_net
+    restart: unless-stopped
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.82.0@sha256:6a97d4dd743b533e1f950c677b87d880e44df363c61af3f406fc9e53ed65ee03
+    container_name: ols-redis-exporter
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+          cpus: '0.1'
+    environment:
+      REDIS_ADDR: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    stop_grace_period: 10s
+    depends_on:
+      redis:
+        condition: service_healthy
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+      - monitoring_net
+    restart: unless-stopped
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.19.1@sha256:e96064f876226d94bb6ce48a4c4b3dd76edba91168ec1ab024e5c4b959310b0f
+    container_name: ols-postgres-exporter
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+          cpus: '0.1'
+    environment:
+      # #666 / AgDR-0105: split DSN so the password comes from a Docker secret file
+      # (postgres_exporter honours the `*_FILE` suffix on its data-source vars). Was
+      # DATA_SOURCE_NAME with the password URL-embedded (leaked via `docker inspect`).
+      DATA_SOURCE_URI: postgres:5432/${POSTGRES_DB:-ols}?sslmode=disable
+      DATA_SOURCE_USER: ${POSTGRES_USER:-postgres}
+      DATA_SOURCE_PASS_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    stop_grace_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+      - monitoring_net
+    restart: unless-stopped
+
+  # ─── Forgejo (VCS self-hosted — AgDR-0005) ───────────────────────────────
+  forgejo:
+    # v15.0.2: the prod DB is at Forgejo migration version 305, which only v15+ can
+    # run (v9.0.3 expects 303 and refuses-to-start to protect the DB). The prior `:9`
+    # pin was stale drift — the running container had long been v15. Pin matches reality.
+    image: codeberg.org/forgejo/forgejo:15.0.2@sha256:db04c7114b656f896e206ba3873fe8d3a7adf2daa44907037f0274f4ba653fb9
+    container_name: ols-forgejo
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+          cpus: '1.0'
+    environment:
+      USER_UID: '1000'
+      USER_GID: '1000'
+      FORGEJO__database__DB_TYPE: postgres
+      FORGEJO__database__HOST: postgres:5432
+      FORGEJO__database__NAME: forgejo
+      FORGEJO__database__USER: ${POSTGRES_USER:-postgres}
+      # #666 / AgDR-0105: Forgejo's environment-to-ini translator reads any setting
+      # from a file when the env var is suffixed `__FILE`. Was FORGEJO__database__PASSWD
+      # plain env (leaked via `docker inspect`).
+      FORGEJO__database__PASSWD__FILE: /run/secrets/postgres_password
+      FORGEJO__server__DOMAIN: forgejo.odinlascience.fr
+      FORGEJO__server__ROOT_URL: https://forgejo.odinlascience.fr/
+      FORGEJO__server__SSH_DOMAIN: forgejo.odinlascience.fr
+      FORGEJO__server__SSH_PORT: '2222'
+      FORGEJO__server__HTTP_PORT: '3000'
+      FORGEJO__service__REGISTER_EMAIL_CONFIRM: 'false'
+      FORGEJO__service__DISABLE_REGISTRATION: 'true'
+      FORGEJO__repository__ENABLE_PUSH_CREATE_USER: 'false'
+      FORGEJO__repository__ENABLE_PUSH_CREATE_ORG: 'false'
+      FORGEJO__packages__ENABLED: 'true'
+      FORGEJO__actions__ENABLED: 'true'
+      FORGEJO__webhook__ALLOWED_HOST_LIST: 'external'
+      FORGEJO__log__LEVEL: warn
+    secrets:
+      - postgres_password
+    volumes:
+      - forgejo_data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - '127.0.0.1:3300:3000'
+      - '2222:22'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:3000/ || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    stop_grace_period: 30s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  # forgejo-runner service supprimé 2026-05-18 (AgDR-0107 §Autoscaler final mandate).
+  # Le runner canonique vit désormais dans k3s + KEDA (ScaledJob spawning
+  # ephemeral `forgejo-runner:12 one-job --wait` pods on queue depth). Voir
+  # deploy/keda/ (si adopté) et ALIGNMENT.local.md pour le détail migration.
+  # Le Compose runner pool (3 replicas one-job) précédent était un stop-gap
+  # rejeté définitivement par paved-road `4b0fe27`.
+
+  # coturn TURN relay for the WebRTC mesh (#635 / AgDR-LOCAL-0014 trip-wire a).
+  # network_mode: host — the relay needs the full UDP relay range + correct NAT
+  # external-ip mapping. The shared HMAC secret (use-auth-secret / REST scheme) and
+  # the public IP are injected on the command line at start-up: coturn's static
+  # turnserver.conf cannot shell-substitute, so the secret is read from its Docker
+  # secret file the same way redis takes its requirepass — never baked into the
+  # committed conf, never a plain env that leaks via `docker inspect`.
+  coturn:
+    image: coturn/coturn:latest@sha256:6a1d1a281b8f64ca1a343429bb0232fa70c5f0eae3c8424ba0859b696e880974 # pinned 2026-06-18
+    container_name: ols-coturn
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - sh
+      - -c
+      # NB: NO `-n` (that flag tells coturn to IGNORE the config file → no
+      # use-auth-secret → every cred 401s). `--relay-ip` pins relay sockets to the
+      # public IP (host-network coturn otherwise spreads relays across every docker
+      # bridge and the round-trip never completes).
+      - 'exec turnserver -c /etc/coturn/turnserver.conf --static-auth-secret="$$(cat /run/secrets/coturn_static_auth_secret)" --external-ip="$${COTURN_EXTERNAL_IP}" --relay-ip="$${COTURN_EXTERNAL_IP}"'
+    environment:
+      # Optional (`:-`), NOT `:?`: coturn is a prod-only relay and shares this
+      # compose file with co-tenant staging (a `:?` would fail compose-parse for
+      # EVERY command — incl. `up -d backend` — when .env.staging lacks the var).
+      # Prod .env sets it; coturn is only ever started where the value is present.
+      COTURN_EXTERNAL_IP: ${COTURN_EXTERNAL_IP:-}
+    volumes:
+      - ./coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    secrets:
+      - coturn_static_auth_secret
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+# Production load-bearing volumes carry the `paved-road.keep=true` label so the
+# weekly `docker-prune.timer` (AgDR-0195) skips them. Without this label, the
+# timer's `docker volume prune -af --filter "label!=paved-road.keep=true"` would
+# delete these volumes on next run (data loss).
+#
+# Note (Docker 29.4.1): `docker volume update` only supports cluster volumes;
+# labels on local volumes are immutable post-creation. Existing prod volumes
+# created without the label remain unlabeled until recreated — the timer must
+# stay disabled until those volumes are migrated. Tracked in ALIGNMENT.local.md.
+volumes:
+  postgres_data:
+    labels:
+      paved-road.keep: 'true'
+  redis_data:
+    labels:
+      paved-road.keep: 'true'
+  minio_data:
+    labels:
+      paved-road.keep: 'true'
+  prometheus_data:
+    labels:
+      paved-road.keep: 'true'
+  grafana_data:
+    labels:
+      paved-road.keep: 'true'
+  loki_data:
+    labels:
+      paved-road.keep: 'true'
+  alloy_data:
+    labels:
+      paved-road.keep: 'true'
+  tempo_data:
+    labels:
+      paved-road.keep: 'true'
+  alertmanager_config:
+    labels:
+      paved-road.keep: 'true'
+  alertmanager_data:
+    labels:
+      paved-road.keep: 'true'
+  forgejo_data:
+    labels:
+      paved-road.keep: 'true'
+
+# ─── Container secrets (#666 / AgDR-0105) ────────────────────────────────────
+# File-mounts read-only at /run/secrets/<name>, preferred over plain env which
+# leaks via `docker inspect` / `/proc/<pid>/environ`. Source files live in
+# `./secrets/` (= /opt/ols/secrets/ on the server), 0600 root-only, generated from
+# the env by `secrets/gen-secrets.sh` and NEVER committed (see secrets/.gitignore).
+# Off-the-shelf images with no file-secret mechanism (redis-exporter, wal-g /
+# postgres-backup S3 keys, litellm, pact-broker) keep env-injection via OVH Secret
+# Manager (AgDR-0105) — see secrets/README.md. S3 credentials coordinate with #403.
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password
+  redis_password:
+    file: ./secrets/redis_password
+  glitchtip_redis_password:
+    file: ./secrets/glitchtip_redis_password
+  glitchtip_database_url:
+    file: ./secrets/glitchtip_database_url
+  glitchtip_redis_url:
+    file: ./secrets/glitchtip_redis_url
+  glitchtip_secret_key:
+    file: ./secrets/glitchtip_secret_key
+  grafana_admin_password:
+    file: ./secrets/grafana_admin_password
+  # #635 coturn shared HMAC secret (use-auth-secret). Materialised from
+  # COTURN_STATIC_AUTH_SECRET in .env by secrets/gen-secrets.sh; identical value
+  # given to the backend via env (TURN_STATIC_AUTH_SECRET) so both sides agree.
+  coturn_static_auth_secret:
+    file: ./secrets/coturn_static_auth_secret
+
+networks:
+  app_net:
+    driver: bridge
+  monitoring_net:
+    driver: bridge

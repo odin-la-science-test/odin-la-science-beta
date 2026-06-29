@@ -1,0 +1,36 @@
+# Unleash feature-flag server — per AgDR-0148 (Unleash + OpenFeature SDK).
+# Separate compose project on the external ols_app_net (like the LiteLLM/Pact
+# stacks), reusing the main ols-postgres (dedicated `unleash` database, AgDR-0083)
+# and reachable by the API at http://ols-unleash:4242. Secrets (DB URL + INIT
+# admin/client API tokens) live in /opt/ols/unleash.env (debian:debian 0600,
+# never committed, generated server-side).
+#
+# Unleash Edge (frontend evaluation) + the backend unleash-client SDK / frontend
+# OpenFeature provider are wired in a later integration chunk — this stack is the
+# server infra.
+#
+# Deploy:  docker compose -f docker-compose.unleash.yml -p ols-unleash up -d
+name: ols-unleash
+
+services:
+  unleash:
+    image: unleashorg/unleash-server@sha256:3e2174d80efc7dad5999bdd7cc7042d8ef7ad93cf5dd4e87914179a4ca83954d # pinned digest (AgDR-0134), was latest
+    container_name: ols-unleash
+    restart: unless-stopped
+    env_file:
+      - unleash.env
+    ports:
+      - '127.0.0.1:4242:4242'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://localhost:4242/health >/dev/null 2>&1 || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+networks:
+  default:
+    name: ols_app_net
+    external: true

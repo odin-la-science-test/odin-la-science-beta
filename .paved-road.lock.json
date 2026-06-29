@@ -1,0 +1,1978 @@
+{
+  "version": 1,
+  "emittedAt": "2026-06-21T20:42:15.687Z",
+  "pavedRoadCommit": "fec97d182adb3376e84f7ededdab31728976c3bd",
+  "variables": {
+    "PROJECT_NAME": "ols",
+    "PROJECT_DESCRIPTION": "OLS — paved-road consumer",
+    "ORG_SCOPE": "ols",
+    "DOMAIN": "odinlascience.fr",
+    "ADMIN_EMAIL": "admin@odinlascience.fr",
+    "ONCALL_EMAIL": "oncall@odinlascience.fr",
+    "LOGO_LETTER": "O",
+    "SMTP_HOST": "",
+    "SMTP_USER": "",
+    "SMTP_PASSWORD": "",
+    "PROD_VPS_IP": "",
+    "STAGING_VPS_IP": "",
+    "TOFU_STATE_BUCKET": "",
+    "OVH_REGION": "GRA",
+    "TITLE": "",
+    "BACKEND_URL": "http://localhost:8081",
+    "FRONTEND_URL": "http://localhost:3000",
+    "BACKEND_REPO": "apps/api",
+    "FRONTEND_REPO": "apps/web",
+    "GLITCHTIP_URL": "https://errors.odinlascience.fr",
+    "GLITCHTIP_TOKEN": "",
+    "GRAFANA_URL": "https://grafana.odinlascience.fr",
+    "GRAFANA_TOKEN": "",
+    "SONAR_URL": "https://sonar.odinlascience.fr",
+    "SONAR_TOKEN": "",
+    "MODULE_REGISTRY": "src/lib/module-registry/registry.ts",
+    "ORG": "ols",
+    "PROJECT_DOCS": "",
+    "REPO": "ols",
+    "REPOS": "apps/api apps/web",
+    "ROUTER_FILE": "src/router/index.tsx",
+    "SSH_HOST": "",
+    "STAGING_BRANCH": "staging",
+    "FORGE_ORG_SLUG": "odin-la-science",
+    "FORGE_ORG": "Odin-La-Science",
+    "FORGE_REPO": "OLS",
+    "GITHUB_ORG": "Odin-La-Science",
+    "LLM_MODEL": "claude-opus-4-7",
+    "LLM_GATEWAY_URL": "http://litellm:4000",
+    "OPENAPI_SPEC_URL": "http://localhost:8081/swagger-json",
+    "ROLES": "admin,student,professional,guest"
+  },
+  "clusters": [
+    "backend",
+    "ci",
+    "deploy",
+    "frontend",
+    "monorepo-base",
+    "tests"
+  ],
+  "files": {
+    ".dependency-cruiser.cjs": {
+      "templatePath": "templates/monorepo-base/.dependency-cruiser.cjs",
+      "agdrId": "AgDR-0067",
+      "templateSha256AtEmit": "f1f7e4ab7499b719599d07c7618a4ba3c83bb8966dddc19931b32437f96e540a",
+      "emittedSha256": "f1f7e4ab7499b719599d07c7618a4ba3c83bb8966dddc19931b32437f96e540a"
+    },
+    ".editorconfig": {
+      "templatePath": "templates/monorepo-base/.editorconfig",
+      "templateSha256AtEmit": "27c37a6730485b87db1fe4cb35c866f77f04f1cc7136f0e54840424aaaa06427",
+      "emittedSha256": "27c37a6730485b87db1fe4cb35c866f77f04f1cc7136f0e54840424aaaa06427",
+      "mode": "managed"
+    },
+    ".forgejo/actions/setup/action.yml": {
+      "templatePath": "templates/ci/.forgejo/actions/setup/action.yml",
+      "templateSha256AtEmit": "2d34ed9f24c78ed327c3da3eeb964927e62c206c0d0887c3defc1277cd7cf321",
+      "emittedSha256": "718d3a99a7059e1ea88a7da783af9bbc84968d4968d1a9ad64e19454ad8fc893",
+      "mode": "scaffold-once"
+    },
+    ".forgejo/workflows/ci.yml": {
+      "templatePath": "templates/ci/.forgejo/workflows/ci.yml",
+      "agdrId": "AgDR-0107",
+      "templateSha256AtEmit": "d26ec36fd6fd54e6fbf041ab0183ef700f242814140b332854d5c18b2e177c04",
+      "emittedSha256": "c5eef840b3db0986c64e6587896e9f0a394d2192d1b03e45b7822b25b3ff664f"
+    },
+    ".forgejo/workflows/release.yml": {
+      "templatePath": "templates/ci/.forgejo/workflows/release.yml",
+      "templateSha256AtEmit": "5768cf70fa3ba5ef34dc326d5468df6709c76ce91c6234e0cd7b1f82d5a585ff",
+      "emittedSha256": "5768cf70fa3ba5ef34dc326d5468df6709c76ce91c6234e0cd7b1f82d5a585ff"
+    },
+    ".forgejo/workflows/security.yml": {
+      "templatePath": "templates/ci/.forgejo/workflows/security.yml",
+      "agdrId": "AgDR-0140",
+      "templateSha256AtEmit": "14552b93957c5ea5d33d3bf218cad33d24dd719ae5ee05c76826d9a73fa6fab0",
+      "emittedSha256": "14552b93957c5ea5d33d3bf218cad33d24dd719ae5ee05c76826d9a73fa6fab0"
+    },
+    ".gitattributes": {
+      "templatePath": "templates/monorepo-base/.gitattributes",
+      "templateSha256AtEmit": "2f60938e4dddc1266457bcf5f728f10d7458e0b0089acab8970658e0fc30b099",
+      "emittedSha256": "2f60938e4dddc1266457bcf5f728f10d7458e0b0089acab8970658e0fc30b099",
+      "mode": "managed"
+    },
+    ".gitignore": {
+      "templatePath": "templates/monorepo-base/.gitignore",
+      "templateSha256AtEmit": "2815049f646de37831cb2d6070c901414aad95db990f48993f8b0156ba7db068",
+      "emittedSha256": "2815049f646de37831cb2d6070c901414aad95db990f48993f8b0156ba7db068"
+    },
+    ".husky/commit-msg": {
+      "templatePath": "templates/tests/.husky/commit-msg",
+      "templateSha256AtEmit": "afca3e3ee6a34f5009b2508af9e2a8c3fe8fddaa314d22f644142b066157c79d",
+      "emittedSha256": "afca3e3ee6a34f5009b2508af9e2a8c3fe8fddaa314d22f644142b066157c79d",
+      "mode": "managed"
+    },
+    ".husky/pre-commit": {
+      "templatePath": "templates/tests/.husky/pre-commit",
+      "templateSha256AtEmit": "80b3bd131e829a51ace247320abfdd684e1e1aa1e1faa7729bff54cdfc649e03",
+      "emittedSha256": "80b3bd131e829a51ace247320abfdd684e1e1aa1e1faa7729bff54cdfc649e03"
+    },
+    ".husky/pre-push": {
+      "templatePath": "templates/tests/.husky/pre-push",
+      "templateSha256AtEmit": "680eac987987528577debe9565d65b02814f3e0151f05bb9820028e9409db7dc",
+      "emittedSha256": "680eac987987528577debe9565d65b02814f3e0151f05bb9820028e9409db7dc"
+    },
+    ".lighthouserc.json": {
+      "templatePath": "templates/frontend/.lighthouserc.json",
+      "agdrId": "AgDR-0142",
+      "templateSha256AtEmit": "7861260a85793546b79d01d4944d65d6f242f3f30b5fb05c98724c58cdd727f8",
+      "emittedSha256": "7861260a85793546b79d01d4944d65d6f242f3f30b5fb05c98724c58cdd727f8",
+      "mode": "managed"
+    },
+    ".lintstagedrc.json": {
+      "templatePath": "templates/tests/.lintstagedrc.json",
+      "agdrId": "AgDR-0013",
+      "templateSha256AtEmit": "1344d50a936d517c4b0c8210b5e19f5372548b8f60875395fd2b17440952fed7",
+      "emittedSha256": "4772ff0ebf9dd8957a791808075c4a3ed1785fac0565a6d857c2ab5a2ec5fa1f",
+      "localOverride": "AgDR-0013 *.prisma task: spr template assumes prisma-at-root (single-package); OLS is a monorepo with prisma in apps/api, so a bare `prisma format` is unresolvable from the repo root. Routed through `pnpm --filter @ols/api exec prisma format --schema <file>`. spr-side follow-up: monorepo prisma resolution in lint-staged (AgDR-0013).",
+      "mode": "scaffold-once"
+    },
+    ".npmrc": {
+      "templatePath": "templates/monorepo-base/.npmrc",
+      "templateSha256AtEmit": "f36d739d08ad066937951e8cc6aae4f8982bf0c18c4944c93580882173de72c9",
+      "emittedSha256": "f36d739d08ad066937951e8cc6aae4f8982bf0c18c4944c93580882173de72c9",
+      "mode": "managed"
+    },
+    ".nvmrc": {
+      "templatePath": "templates/monorepo-base/.nvmrc",
+      "templateSha256AtEmit": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53",
+      "emittedSha256": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53",
+      "mode": "managed"
+    },
+    ".opencode/agents/.gitkeep": {
+      "templatePath": "templates/.opencode/agents/.gitkeep",
+      "templateSha256AtEmit": "595e73d0975e434ed80817bd87137ebc9e3f5a390ca859c576b82897c9945f31",
+      "emittedSha256": "595e73d0975e434ed80817bd87137ebc9e3f5a390ca859c576b82897c9945f31",
+      "mode": "managed"
+    },
+    ".opencode/commands/agdr-override-disable.md": {
+      "templatePath": "templates/.opencode/commands/agdr-override-disable.md",
+      "templateSha256AtEmit": "aea36a90faab3fff1b7542f5b401f7af5e0b2e8955b08939306ebb8945f9db2a",
+      "emittedSha256": "aea36a90faab3fff1b7542f5b401f7af5e0b2e8955b08939306ebb8945f9db2a",
+      "mode": "managed"
+    },
+    ".opencode/commands/agdr-override-list.md": {
+      "templatePath": "templates/.opencode/commands/agdr-override-list.md",
+      "templateSha256AtEmit": "4a45eb957bc0306f3c91b71f24c2c88b3758d60adb51e227dedc7339f23cb8d3",
+      "emittedSha256": "4a45eb957bc0306f3c91b71f24c2c88b3758d60adb51e227dedc7339f23cb8d3",
+      "mode": "managed"
+    },
+    ".opencode/commands/agdr-override-local-new.md": {
+      "templatePath": "templates/.opencode/commands/agdr-override-local-new.md",
+      "templateSha256AtEmit": "7620030850c428c07ce8850e6bc0ffafa754a0e6a42aa7ffb1d3621130c42f1e",
+      "emittedSha256": "7620030850c428c07ce8850e6bc0ffafa754a0e6a42aa7ffb1d3621130c42f1e",
+      "mode": "managed"
+    },
+    ".opencode/commands/agent-override-clear.md": {
+      "templatePath": "templates/.opencode/commands/agent-override-clear.md",
+      "templateSha256AtEmit": "64ea439e252bb827db9a20f9241b72a2ccfa870b907d0e9a6681b86f47a960a7",
+      "emittedSha256": "64ea439e252bb827db9a20f9241b72a2ccfa870b907d0e9a6681b86f47a960a7",
+      "mode": "managed"
+    },
+    ".opencode/commands/agent-override.md": {
+      "templatePath": "templates/.opencode/commands/agent-override.md",
+      "templateSha256AtEmit": "2eb2081037aa1fa217eac1337d723a361fe8429aee6884fd9e0983c08e743667",
+      "emittedSha256": "2eb2081037aa1fa217eac1337d723a361fe8429aee6884fd9e0983c08e743667",
+      "mode": "managed"
+    },
+    ".opencode/commands/api-test.md": {
+      "templatePath": "templates/.opencode/commands/api-test.md",
+      "templateSha256AtEmit": "4bb62bd2afd75d582df53078770832609b415d43387148cfc53a9ae846e810b0",
+      "emittedSha256": "21bcf00dbfb7f3d7bdb206e5616b669719fd240c05509e7f5792b72aee635ae9"
+    },
+    ".opencode/commands/autofix.md": {
+      "templatePath": "templates/.opencode/commands/autofix.md",
+      "templateSha256AtEmit": "443a2ef5568908ce5f6cfbbfcf9d0d310be1310f22766e93539d40b00c0055e9",
+      "emittedSha256": "fc8357437d20ca30e41a72e58a30c74a58b6e5cebf42a794e484e31d925be9b9"
+    },
+    ".opencode/commands/browser-test.md": {
+      "templatePath": "templates/.opencode/commands/browser-test.md",
+      "templateSha256AtEmit": "b8b1b55dd324dda8f8bc7268d3d7a07fd1f6c8be373310cad009392330a67a64",
+      "emittedSha256": "c4f225616d0f4347d3108253896114d151e145c6fe7a95b708eb5d1c88062226"
+    },
+    ".opencode/commands/decide.md": {
+      "templatePath": "templates/.opencode/commands/decide.md",
+      "templateSha256AtEmit": "3ac37ff81dc32d2093ea65a9645793952308e4af0ce3fffc5fb2f20ad1357048",
+      "emittedSha256": "3ac37ff81dc32d2093ea65a9645793952308e4af0ce3fffc5fb2f20ad1357048"
+    },
+    ".opencode/commands/full-audit.md": {
+      "templatePath": "templates/.opencode/commands/full-audit.md",
+      "templateSha256AtEmit": "9dc3225ceb751befa9737087234de4fbc8889b1d56b594353f170e0126219bcb",
+      "emittedSha256": "48d3a19fcc574487ca5d2a4c24fe7f0b3fe815881dc90d1cffa1911b67b458d2"
+    },
+    ".opencode/commands/handoff.md": {
+      "templatePath": "templates/.opencode/commands/handoff.md",
+      "templateSha256AtEmit": "509d644a33a0dacba1bb8e729615b6d408ed3e5eba1f914bc7084b47d13f9f3c",
+      "emittedSha256": "509d644a33a0dacba1bb8e729615b6d408ed3e5eba1f914bc7084b47d13f9f3c"
+    },
+    ".opencode/commands/sweep.md": {
+      "templatePath": "templates/.opencode/commands/sweep.md",
+      "templateSha256AtEmit": "e8bf65d3b2daa1e1c5b94cd2aa3c2466a4c1aa8d91edb22e388175d3ee40fc3e",
+      "emittedSha256": "d3f18552c6480e2551bd0ff7867d7b9000b566960f89eeba4353b6bfcdee3197"
+    },
+    ".opencode/plugins/ntfy-notify.ts": {
+      "templatePath": "templates/.opencode/plugins/ntfy-notify.ts",
+      "templateSha256AtEmit": "e05df0bfd2b725a93fd4f681a1afaad2df530473b152770e1087429dd07e4e5a",
+      "emittedSha256": "e05df0bfd2b725a93fd4f681a1afaad2df530473b152770e1087429dd07e4e5a",
+      "mode": "managed"
+    },
+    ".opencode/skills/api-test/SKILL.md": {
+      "templatePath": "templates/.opencode/skills/api-test/SKILL.md",
+      "templateSha256AtEmit": "8e9de4fe30a70d94355f01732e17bc21ac00c1c540937a13581f072f7f68998a",
+      "emittedSha256": "10eb3fb6b3f95686d3a81603e8fbb3502f4598504b9d901de3d7d34a3fb3bb53"
+    },
+    ".opencode/skills/autofix/SKILL.md": {
+      "templatePath": "templates/.opencode/skills/autofix/SKILL.md",
+      "templateSha256AtEmit": "5168fc763d6ee72abb868fc75a25fef97a589bee2fe3d707db55ffa29ebd1290",
+      "emittedSha256": "5168fc763d6ee72abb868fc75a25fef97a589bee2fe3d707db55ffa29ebd1290"
+    },
+    ".opencode/skills/browser-test/SKILL.md": {
+      "templatePath": "templates/.opencode/skills/browser-test/SKILL.md",
+      "templateSha256AtEmit": "ac1975ff90523114456d1eac9bef75ebb730260cc3de64c74573d7195f043eb1",
+      "emittedSha256": "ac1975ff90523114456d1eac9bef75ebb730260cc3de64c74573d7195f043eb1"
+    },
+    ".opencode/skills/decide/SKILL.md": {
+      "templatePath": "templates/.opencode/skills/decide/SKILL.md",
+      "templateSha256AtEmit": "f5e2ad4eb1a3ca7f06c869dfc58f532057f8c2c2c9c290d2ec9ec523d9b5f2f9",
+      "emittedSha256": "f5e2ad4eb1a3ca7f06c869dfc58f532057f8c2c2c9c290d2ec9ec523d9b5f2f9"
+    },
+    ".opencode/skills/full-audit/SKILL.md": {
+      "templatePath": "templates/.opencode/skills/full-audit/SKILL.md",
+      "templateSha256AtEmit": "fec875585e22d5272c7679a64ef10d67c4d46fd7744019ec4decf95b7ddb8c1c",
+      "emittedSha256": "a720d6669bd1abb4255789b0c873b40dd7b79b98b2a1f9f48a0b06b064084996"
+    },
+    ".opencode/skills/paved-road-issue-from-finding/SKILL.md": {
+      "templatePath": "templates/.opencode/skills/paved-road-issue-from-finding/SKILL.md",
+      "templateSha256AtEmit": "1cac24fef16e2b2b4819669f8e52a2a5f716002b93a4746f1f459f6f64830fac",
+      "emittedSha256": "a12c205d4ca72cc915894cf5277d420aefb197c891d73c9790c7c9f03bb43608"
+    },
+    ".opencode/skills/sweep/SKILL.md": {
+      "templatePath": "templates/.opencode/skills/sweep/SKILL.md",
+      "templateSha256AtEmit": "ae87cc2e20ade864ed1ba3833996ecf097584b9c9a980133f4bf09ced555f7d6",
+      "emittedSha256": "ae87cc2e20ade864ed1ba3833996ecf097584b9c9a980133f4bf09ced555f7d6"
+    },
+    ".prettierignore": {
+      "templatePath": "templates/monorepo-base/.prettierignore",
+      "templateSha256AtEmit": "e8e18825f54913561bf71f55820c8b174fde132d60a01deb0c1f840d1504d6e2",
+      "emittedSha256": "c8811d09fab1c3e7fc723585f96796930c0e6f89fe5bbfca942a7abb1d119a1f",
+      "mode": "scaffold-once"
+    },
+    ".prettierrc": {
+      "templatePath": "templates/monorepo-base/.prettierrc",
+      "agdrId": "AgDR-0026",
+      "templateSha256AtEmit": "5df795caedfb7e19368763f8d80f0d35075176f7abc73fae78db3c035dbecef3",
+      "emittedSha256": "5df795caedfb7e19368763f8d80f0d35075176f7abc73fae78db3c035dbecef3",
+      "mode": "managed"
+    },
+    "AGENTS.md": {
+      "templatePath": "templates/AGENTS.md",
+      "agdrId": "AgDR-0158",
+      "templateSha256AtEmit": "9e547bdffa7527928c33447ca146db138bd654a5e1dfe6c1f83b8c0f1d416d4e",
+      "emittedSha256": "71120cd55957548b0c3e09633a0f36d40350699443e2875a8694cf06ea31b06d"
+    },
+    "CODEOWNERS": {
+      "templatePath": "templates/ci/CODEOWNERS",
+      "agdrId": "AgDR-0018",
+      "templateSha256AtEmit": "32776496065126c11f2e9a91117f80e6be50ae31b167644aeecd5110ef82f181",
+      "emittedSha256": "b8855d0509628cbc28d13f4ab0d9b17c89f500d721ee20c40c8cfa7a8e2b2cc1",
+      "mode": "managed"
+    },
+    "README.md": {
+      "templatePath": "templates/monorepo-base/README.md",
+      "templateSha256AtEmit": "d0fe7f827bb2d12c4114dbba1f8a8d3213af52740896ca1490f0e559e59ddea4",
+      "emittedSha256": "952a38b599ee0ea73217e46761b1d7a920434727612907092db82418475ba5ee"
+    },
+    "SECURITY.md": {
+      "templatePath": "templates/monorepo-base/SECURITY.md",
+      "agdrId": "AgDR-0131",
+      "templateSha256AtEmit": "ccf9e01baec4de554c24cf86544ce956cb2f4ccdadf824a44f63e29b6db90e8c",
+      "emittedSha256": "a9a28001fe68eb75f6072bc38f35cef9e4ac2fbedbf35db0353b9b57d2e33ab0"
+    },
+    "apps/api/.env.example": {
+      "templatePath": "templates/backend/apps/api/.env.example",
+      "templateSha256AtEmit": "d801f8597356a3e2e96042c2ad7bab148e7ba0a24805fbba9f891f32c293d195",
+      "emittedSha256": "028df6678f066208b70881fee68e18eb1aff86b66dc2456be3c941102f3dc0ce",
+      "mode": "scaffold-once"
+    },
+    "apps/api/nest-cli.json": {
+      "templatePath": "templates/backend/apps/api/nest-cli.json",
+      "templateSha256AtEmit": "8f96d123e8369b50e2a9d2fad06c94f710d45c0162ad4ef5904da14f43d32151",
+      "emittedSha256": "8f96d123e8369b50e2a9d2fad06c94f710d45c0162ad4ef5904da14f43d32151"
+    },
+    "apps/api/package.json": {
+      "templatePath": "templates/backend/apps/api/package.json",
+      "agdrId": "AgDR-0096",
+      "templateSha256AtEmit": "11e0bac0f1b69f4cb1307ee1ec428da1381ba3065a02c1202b54c3c640e856d5",
+      "emittedSha256": "3972cfb36f43957f8b57905db2b2d6c79b9dd372cfb54fb388ac11547778a6a1",
+      "mode": "scaffold-once"
+    },
+    "apps/api/prisma/schema.prisma": {
+      "templatePath": "templates/backend/apps/api/prisma/schema.prisma",
+      "agdrId": "AgDR-0084",
+      "templateSha256AtEmit": "2b4fe2f89cdff85c4c5a5e79a2b0dcf8fd34afb54d8b5c2b5884dca3812518aa",
+      "emittedSha256": "baabc99d64869fcb19eda5e7eb58bc97cf81c2e10702c307fc30d40c67f661a2",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/app.module.ts": {
+      "templatePath": "templates/backend/apps/api/src/app.module.ts",
+      "templateSha256AtEmit": "ba51593b05e7a91428a8f9c93b6a7e37ebac8c0cb45508d35e3522c7f446901d",
+      "emittedSha256": "f4f0b3575099e914f813cc0be16354f4ecfdb20dce049d2d1ccb4e4c41506da8",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/auth/auth.module.ts": {
+      "templatePath": "templates/backend/apps/api/src/auth/auth.module.ts",
+      "agdrId": "AgDR-0188",
+      "templateSha256AtEmit": "8c6c0b96f65c9c2c19857f3d3b4dfe4632804d9ca02de3c05d26482004eec051",
+      "emittedSha256": "bfa6a3d7d8b0468c9b56ad5d919d6c353d2a87c9e30a1c25f5469d61071721cf",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/auth/auth.service.ts": {
+      "templatePath": "templates/backend/apps/api/src/auth/auth.service.ts",
+      "agdrId": "AgDR-0184",
+      "templateSha256AtEmit": "bc934ce556b4cb0410194502d6ed2209c613426084b7c20d8099655f81ebd61b",
+      "emittedSha256": "3d9f0e4fb66c51198bf00e07a9c387b418b5a8f5fe32268d67aafefc88a84efc",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/auth/casl/casl-ability.factory.ts": {
+      "templatePath": "templates/backend/apps/api/src/auth/casl/casl-ability.factory.ts",
+      "templateSha256AtEmit": "0731b2c8701344be45a27f10295dbfb80e56bb72d687720ab8a5ea7a52239726",
+      "emittedSha256": "aec0a347b28a76a70d305411b1071908dc074008f6929e9c3583a81ae0661ba4",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/auth/email-verification.service.ts": {
+      "templatePath": "templates/backend/apps/api/src/auth/email-verification.service.ts",
+      "templateSha256AtEmit": "e7d8dee905deaa32d8fa7eeff3ac8660a53e0edc780a28f5c49eef9667b88abc",
+      "emittedSha256": "5d195498adf7fc988f60b057cb56d3739d7fb7f0e7c2fcdaf1dd5569b805e010",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/auth/password-reset.service.ts": {
+      "templatePath": "templates/backend/apps/api/src/auth/password-reset.service.ts",
+      "templateSha256AtEmit": "5b2c416385339bbe58be8cf0f82ede21b885ca354038b78b49c07ca6b6277d58",
+      "emittedSha256": "b3a6a55478a16d2ac282a002dd22e8f9c783d870483d8d2ea90deba43336d3cb",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/auth/session.controller.ts": {
+      "templatePath": "templates/backend/apps/api/src/auth/session.controller.ts",
+      "templateSha256AtEmit": "ac7a4119882724f2b9438e2b9fe3819eb4b684ad3f9d881c7751b519a5033a6a",
+      "emittedSha256": "b52baabb49faca55a2cd7d62d6760ff5ad6a1bd9c8e52660a2cbfb11af8dc866",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/common/erasure/erasure.service.ts": {
+      "templatePath": "templates/backend/apps/api/src/common/erasure/erasure.service.ts",
+      "agdrId": "AgDR-0133",
+      "templateSha256AtEmit": "ee140f8ee109b70ffa172128291781756aa0f846751bf752c4b4ae5143f70111",
+      "emittedSha256": "6932a31aac1b3651644fa334d8fde8af21a33ffbaf0ae9a1d013d9916c28f400",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/common/errors/error-codes.ts": {
+      "templatePath": "templates/backend/apps/api/src/common/errors/error-codes.ts",
+      "templateSha256AtEmit": "e6c78c8477d9589ec11c745a72278d3ddabd01eb4d0ec558c539a600afd2e8e5",
+      "emittedSha256": "db48a66fd3c8cb414fbb59c0eaf2e1c0ac6e5fa9bc17fbbc5a202f465ec1c10c",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/common/errors/prisma-error-map.ts": {
+      "templatePath": "templates/backend/apps/api/src/common/errors/prisma-error-map.ts",
+      "templateSha256AtEmit": "edbed95d6f33f16c7e0c60b6419232c8e27438136da7b0a96132ef1b2e939bca",
+      "emittedSha256": "8d11038d60b50b0941bc51db6aa05774a0fed9375092f6158ecfa39fff3f44b9",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/common/filters/global-exception.filter.ts": {
+      "templatePath": "templates/backend/apps/api/src/common/filters/global-exception.filter.ts",
+      "agdrId": "AgDR-0079",
+      "templateSha256AtEmit": "3f34b0f972ca6666d668c03980dc9285f68c8b3b806ba8a61af0dbc999c90967",
+      "emittedSha256": "0e8183ac58dcec402c74d762555012c78373c36320c6f584ddee4a6dc2de31be",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/main.ts": {
+      "templatePath": "templates/backend/apps/api/src/main.ts",
+      "agdrId": "AgDR-0077",
+      "templateSha256AtEmit": "dc5666a4d9f3090fa7840eaff3246c7d8a0197bc262cd05927864c587f241482",
+      "emittedSha256": "e30ee238ba462401c85d45c20cc31eeca3a23793f5e71f5d3bb5ba2ba9840ea9",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/modules/analytics/analytics.module.ts": {
+      "templatePath": "templates/backend/apps/api/src/modules/analytics/analytics.module.ts",
+      "agdrId": "AgDR-0149",
+      "templateSha256AtEmit": "3e3c7030c0689c31fed55208649cae85a8fc98208283d33f95be62ea7123442c",
+      "emittedSha256": "5ace7623d2ce2bf868d4a0755aa82f760d9ad6c16ce28fc55312557fe8aa1e10",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/modules/analytics/analytics.service.ts": {
+      "templatePath": "templates/backend/apps/api/src/modules/analytics/analytics.service.ts",
+      "templateSha256AtEmit": "8dc20a64e81221dc6236c90a0a9bd453d670eab9f5e34477968ba898b84de820",
+      "emittedSha256": "27fb7dc9aa7388bdc1ef499228a214d6a8e4deff89f7987f08a86c78186aae6c",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/modules/feature-flags/feature-flags.module.ts": {
+      "templatePath": "templates/backend/apps/api/src/modules/feature-flags/feature-flags.module.ts",
+      "agdrId": "AgDR-0148",
+      "templateSha256AtEmit": "e203c49d7643f3f2d0f82e20b5d94690b6904c4ed896686c3aaf9c9233ad32be",
+      "emittedSha256": "9a2bfd561f22c956c1fe08068b33db73fb8e6e07f219fc05ebf86303b59b4325",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/modules/feature-flags/feature-flags.service.ts": {
+      "templatePath": "templates/backend/apps/api/src/modules/feature-flags/feature-flags.service.ts",
+      "templateSha256AtEmit": "7159822954bde10c69d7812183bcb7fb5741e7785b1b4ab153907f40440c2e2b",
+      "emittedSha256": "efec3c500706687cbfb3906351e787a3b5a4619cb764bb4cdd6cbcad6bd70549",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/modules/idempotency/idempotency.interceptor.ts": {
+      "templatePath": "templates/backend/apps/api/src/modules/idempotency/idempotency.interceptor.ts",
+      "templateSha256AtEmit": "bb6beb65d9958ae8c32610caeba3a18bc73a5d50f8add32c3f92e5fdc458bd25",
+      "emittedSha256": "5b4f1cac0f0539c3f8ad1d9be4ebee662525e11fe0df0a7f37d2f06d71af6dee",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/modules/idempotency/idempotency.module.ts": {
+      "templatePath": "templates/backend/apps/api/src/modules/idempotency/idempotency.module.ts",
+      "agdrId": "AgDR-0078",
+      "templateSha256AtEmit": "8d52f673463bab1c3b3b1f32f9feea59abcebdf7989dc358d130d0c587a52c24",
+      "emittedSha256": "17e2041baf4cfe1358ac2fc4b1d4e6dc7353bf4e0d4f361c8ad5e14bd38c8a44",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/modules/idempotency/idempotency.store.ts": {
+      "templatePath": "templates/backend/apps/api/src/modules/idempotency/idempotency.store.ts",
+      "templateSha256AtEmit": "bbd1259d29cea5695b18b3ece9ea52cf16dc3a3e62ebca672404f1477667984c",
+      "emittedSha256": "c7d2801fc9b007c69e53c9892c397ac6bea7973206b32487f0c1075b045f4818",
+      "mode": "scaffold-once"
+    },
+    "apps/api/src/types/express.d.ts": {
+      "templatePath": "templates/backend/apps/api/src/types/express.d.ts",
+      "templateSha256AtEmit": "7bdc643e5f22f70127eb88b479939c7ed0bf5eb4b3097bbbc6b32ea054e7e1d0",
+      "emittedSha256": "6908e48fd7952f5fd8879e5a7d96fe9d3540368273f1cde2e0e4ae0f5ee2218a",
+      "mode": "scaffold-once"
+    },
+    "apps/api/tsconfig.json": {
+      "templatePath": "templates/backend/apps/api/tsconfig.json",
+      "agdrId": "AgDR-0193",
+      "templateSha256AtEmit": "9021f67b1000a3a347392c3dcd5837e89b02ab6c5903c708bbc067bdc5d09607",
+      "emittedSha256": "52f58421e01375db689a8295c8335e02ca64240b8502d4727e6139a5a1c94b18",
+      "mode": "scaffold-once"
+    },
+    "apps/web/.env.example": {
+      "templatePath": "templates/frontend/apps/web/.env.example",
+      "templateSha256AtEmit": "478d72e35e1872b54807141bd65d8235a55871dc610a7b65116bb541c0d83f7e",
+      "emittedSha256": "2428b842c57a512ae0d2b34d5c14e42c3cf6f3ba8da487a5eb9bd86defef717d",
+      "mode": "scaffold-once"
+    },
+    "apps/web/components.json": {
+      "templatePath": "templates/frontend/apps/web/components.json",
+      "agdrId": "AgDR-0047",
+      "templateSha256AtEmit": "2869a7c432bedb4f586ce1652e98db28f80db0ed420eb2f06544474c538a312f",
+      "emittedSha256": "b2014c48af3a3ee18a0b5ae979298aa11214904755b6ac67d8dd0844ae65e6e1",
+      "mode": "scaffold-once"
+    },
+    "apps/web/index.html": {
+      "templatePath": "templates/frontend/apps/web/index.html",
+      "templateSha256AtEmit": "4a8d15392ca49587f146c95724216ebeff83d1454249bba5d6577676127e3212",
+      "emittedSha256": "650f36c763fb4a853d09be0dfd30dd9e5d3f5f10d1947e71d170520a4cd2aa8f",
+      "mode": "scaffold-once"
+    },
+    "apps/web/package.json": {
+      "templatePath": "templates/frontend/apps/web/package.json",
+      "agdrId": "AgDR-0146",
+      "templateSha256AtEmit": "ed162f5f06e1b07333c50a9cb82c76d9c1b17f1ce04bc950702e81de4e800d33",
+      "emittedSha256": "1abf810b524d2b430e873af9bee7d03a4eef592d95ee38c6ad519b19801eb96f"
+    },
+    "apps/web/public/favicon.svg": {
+      "templatePath": "templates/frontend/apps/web/public/favicon.svg",
+      "templateSha256AtEmit": "4e1dd8958006c8cc31cefe00219a3b4b6b27e0ea2214ed2fd88901fb3b5e0786",
+      "emittedSha256": "f1147c4eac25d23ed52ffda7249a7dd345ae668b9dd067be8693fed74faddacb",
+      "mode": "managed"
+    },
+    "apps/web/public/locales/en/common.json": {
+      "templatePath": "templates/frontend/apps/web/public/locales/en/common.json",
+      "templateSha256AtEmit": "d25fd47fd773b0c7b3861d4770b58c691eb61524d0b8df5894bcc08db7f05432",
+      "emittedSha256": "6df902ced87b2c813f7906aa577e25e6e335c93ed5f40275b345ddbc44f6c41e",
+      "mode": "scaffold-once"
+    },
+    "apps/web/public/locales/fr/common.json": {
+      "templatePath": "templates/frontend/apps/web/public/locales/fr/common.json",
+      "templateSha256AtEmit": "f3d672af9cd405f53a2a2bcf6ee4d98b9805f0f5c12de6549c5fc8b67b61eaf4",
+      "emittedSha256": "3b8157683a33a8e3bba9c6275a6968699a7bd20a7fc0139e81293c47a2fd454b",
+      "mode": "scaffold-once"
+    },
+    "apps/web/src/App.tsx": {
+      "templatePath": "templates/frontend/apps/web/src/App.tsx",
+      "templateSha256AtEmit": "f4f5fbad085c3e9c6ef0ef070333bbb909b125b8742fd18e04934b623f30f66c",
+      "emittedSha256": "cccf1747246d256a23e986370818fc6f9b14836443c18afd2be3f021fe001425",
+      "mode": "scaffold-once"
+    },
+    "apps/web/src/i18n.ts": {
+      "templatePath": "templates/frontend/apps/web/src/i18n.ts",
+      "agdrId": "AgDR-0051",
+      "templateSha256AtEmit": "fb7c81a020f22aa2e9fb8d099e69f7c87db6e8dcb45891ad7ec4734df76f80ae",
+      "emittedSha256": "d7c3e292b0e8e41121732ebc1d429003cb0213b5c5fbac1fb22232e0a2c9fd2a",
+      "mode": "scaffold-once"
+    },
+    "apps/web/src/index.css": {
+      "templatePath": "templates/frontend/apps/web/src/index.css",
+      "templateSha256AtEmit": "5c3164418b04c2071fc6096d4a2b3c592839c10b4d2c73fc949f9c97740daf0e",
+      "emittedSha256": "8d218ed4ef97384002a9135649a8be107f0f1da112f129155254a42fe45de5c9",
+      "mode": "scaffold-once"
+    },
+    "apps/web/src/main.tsx": {
+      "templatePath": "templates/frontend/apps/web/src/main.tsx",
+      "templateSha256AtEmit": "6b605158062f5b34ce4e1bec0f8632401ebfc325a70e5f569e9531549fca5fd9",
+      "emittedSha256": "38b5c41825fd227eb1d3840713b1c74203490405a8d35fd5576fffc4c2113792",
+      "mode": "scaffold-once"
+    },
+    "apps/web/src/test/setup.ts": {
+      "templatePath": "templates/frontend/apps/web/src/test/setup.ts",
+      "templateSha256AtEmit": "e696e3641a7e5ccf290230e22fd4e174a0e7705877c3bfafc22000c2092dea02",
+      "emittedSha256": "626c6caebdb8af71173840712d08ceef98f1acbfe033f392bbf92201b174debd",
+      "mode": "scaffold-once"
+    },
+    "apps/web/tsconfig.json": {
+      "templatePath": "templates/frontend/apps/web/tsconfig.json",
+      "templateSha256AtEmit": "4fe9cab28c040259616517b8b74cb4c711de5dc69af23f4630a4a1a5ef01a450",
+      "emittedSha256": "abe9ce2b4d72c43fb6979d21a1263910d0ff103e5d9639e4c5ce342b5fee8469",
+      "mode": "scaffold-once"
+    },
+    "apps/web/vite.config.ts": {
+      "templatePath": "templates/frontend/apps/web/vite.config.ts",
+      "agdrId": "AgDR-0045",
+      "templateSha256AtEmit": "0c0dae1233430253f3dea2ebbbab2486b431ac3f7bcd9f27a58a643441333f2b",
+      "emittedSha256": "f425baabc02c8bcc60187d9c0444e382bfabe98ef79c1e84d6b49b592c06566d",
+      "mode": "scaffold-once"
+    },
+    "commitlint.config.js": {
+      "templatePath": "templates/tests/commitlint.config.js",
+      "agdrId": "AgDR-0014",
+      "templateSha256AtEmit": "60a75ea02e82128c2a08b2bdc1f09abeee12c4b0e51f2d4d6258275653b87476",
+      "emittedSha256": "60a75ea02e82128c2a08b2bdc1f09abeee12c4b0e51f2d4d6258275653b87476",
+      "mode": "managed"
+    },
+    "deploy/alertmanager/alertmanager.yml": {
+      "templatePath": "templates/deploy/alertmanager/alertmanager.yml",
+      "templateSha256AtEmit": "91caf3a126f3dfc4d98b5b7fb7ca652b93904c6994c9129da093709540a2eacc",
+      "emittedSha256": "825c985ae29c43e6668ad8cfb0ac9e01dd60bebc8ed4f85d8dbbe0c37416c1da",
+      "mode": "scaffold-once"
+    },
+    "deploy/ansible/inventory.example.yml": {
+      "templatePath": "templates/deploy/ansible/inventory.example.yml",
+      "templateSha256AtEmit": "730b81d8ffd9e2fcc6a1086b85e0173b2a84b102c99b094ab27549bdcd0d1711",
+      "emittedSha256": "bfb6f1689bcef2ccb3e71aab95d4672a503f31e6549a6edf64e90e93b5439bee"
+    },
+    "deploy/ansible/playbook.yml": {
+      "templatePath": "templates/deploy/ansible/playbook.yml",
+      "agdrId": "AgDR-0102",
+      "templateSha256AtEmit": "975bac2c95ad57d1f70b5a5371f52790fdf1b8630802210b744893cb9504fcf6",
+      "emittedSha256": "975bac2c95ad57d1f70b5a5371f52790fdf1b8630802210b744893cb9504fcf6",
+      "mode": "managed"
+    },
+    "deploy/caddy/Caddyfile": {
+      "templatePath": "templates/deploy/caddy/Caddyfile",
+      "agdrId": "AgDR-0103",
+      "templateSha256AtEmit": "82714557a9beb8deb41dc655db295abeb4e4bbbb452aa13af872a5d455364634",
+      "emittedSha256": "8fd627c7fee56ea11f7c89890eb4b45758d43828207cf92d9da41271b56cb226"
+    },
+    "deploy/compose/.env.example": {
+      "templatePath": "templates/deploy/compose/.env.example",
+      "templateSha256AtEmit": "bd19461c37e5d5d1362166bb5512bc372b36c40eb769e37dc74740d167de615f",
+      "emittedSha256": "bd19461c37e5d5d1362166bb5512bc372b36c40eb769e37dc74740d167de615f",
+      "mode": "scaffold-once"
+    },
+    "deploy/compose/docker-compose.llm.yml": {
+      "templatePath": "templates/deploy/compose/docker-compose.llm.yml",
+      "templateSha256AtEmit": "e6c3d88d25f0651591d17320105a2cbd01c117953902557c58a4e399feec9aed",
+      "emittedSha256": "5d4aa944479129a556c4dafcdfab29a86b2877f1bbe5966e2bd0f1c9b371325a",
+      "mode": "scaffold-once"
+    },
+    "deploy/compose/docker-compose.ntfy.yml": {
+      "templatePath": "templates/deploy/compose/docker-compose.ntfy.yml",
+      "templateSha256AtEmit": "0f1ce652821163d093418234230c6d3be68b6c51bb897032643312c1a54d9ed7",
+      "emittedSha256": "3bee0b8296eed3c81e4867136dc311e31a3692f0b02f7b2aa803727dda34e818",
+      "mode": "scaffold-once"
+    },
+    "deploy/compose/docker-compose.observability.yml": {
+      "templatePath": "templates/deploy/compose/docker-compose.observability.yml",
+      "agdrId": "AgDR-0126",
+      "templateSha256AtEmit": "28dbc41e5dc317dfe6b94cd39762f08e533ee00bd4d2ed1d5ed47fee39ca396e",
+      "emittedSha256": "ee0b4c839b01f3bc6adecdbed3fb7825972cd7a4e143bd6c552be89b5b9548e6",
+      "mode": "scaffold-once"
+    },
+    "deploy/compose/docker-compose.yml": {
+      "templatePath": "templates/deploy/compose/docker-compose.yml",
+      "agdrId": "AgDR-0100",
+      "templateSha256AtEmit": "99d02787aa2b0487f15808504fdbad2a6e8540eb123b7d0fb50ab5ed8870ffa3",
+      "emittedSha256": "9383671b593e0e24f47a6c220916deef856cf9165f22046a0b4083b3db88e30e"
+    },
+    "deploy/config-drift/ansible-drift.cron": {
+      "templatePath": "templates/deploy/config-drift/ansible-drift.cron",
+      "agdrId": "AgDR-0181",
+      "templateSha256AtEmit": "e0d2b922148a27ead419c4b5dc20bc4767449b7ee336a521bb9e46709087b4fd",
+      "emittedSha256": "e0d2b922148a27ead419c4b5dc20bc4767449b7ee336a521bb9e46709087b4fd",
+      "mode": "managed"
+    },
+    "deploy/dockerfiles/api.Dockerfile": {
+      "templatePath": "templates/deploy/dockerfiles/api.Dockerfile",
+      "agdrId": "AgDR-0099",
+      "templateSha256AtEmit": "8bf55f03a43fa19f3b0dc97b2aac6dd97957fd5079fe30b4fd21a5aa10074b04",
+      "emittedSha256": "f0550d154f845391f13ae1757e59db8cae5759fdeb48e1f145fc8fc16d70263c"
+    },
+    "deploy/fail2ban/jail.local": {
+      "templatePath": "templates/deploy/fail2ban/jail.local",
+      "agdrId": "AgDR-0137",
+      "templateSha256AtEmit": "d0f44250945eb5fa80b7d35ea4f649ecf2ddf5aee7726311c71512f9cedec978",
+      "emittedSha256": "f1b3f403987affb86218ad75eef08ee1f1d8ea3b5a1c98de0e48e24ac5b4caff",
+      "mode": "managed"
+    },
+    "deploy/forgejo/compose.yml": {
+      "templatePath": "templates/deploy/forgejo/compose.yml",
+      "agdrId": "AgDR-0012",
+      "templateSha256AtEmit": "f8fb4501efcdf6bb2a8cf3a3c2ae8bb5077e5526b700264844eb7a8432b51449",
+      "emittedSha256": "ea13c494f9b469bc761cd61213f7b40fff787a6a7bcc12174221da159d848b8c"
+    },
+    "deploy/forgejo/repo-governance.tf": {
+      "templatePath": "templates/deploy/forgejo/repo-governance.tf",
+      "agdrId": "AgDR-0017",
+      "templateSha256AtEmit": "04802f7e2bf2f42d956dd41189018b9f5b606c1725ebf34874162baf57fa1d9b",
+      "emittedSha256": "04802f7e2bf2f42d956dd41189018b9f5b606c1725ebf34874162baf57fa1d9b",
+      "mode": "managed"
+    },
+    "deploy/grafana/provisioning/datasources/datasources.yml": {
+      "templatePath": "templates/deploy/grafana/provisioning/datasources/datasources.yml",
+      "agdrId": "AgDR-0124",
+      "templateSha256AtEmit": "74b777de9de11e0a27260b27a86f33a9023d3b6f42c4d865b35f0ccfe3d7c25d",
+      "emittedSha256": "74b777de9de11e0a27260b27a86f33a9023d3b6f42c4d865b35f0ccfe3d7c25d",
+      "mode": "managed"
+    },
+    "deploy/host-baseline/lynis.cron": {
+      "templatePath": "templates/deploy/host-baseline/lynis.cron",
+      "agdrId": "AgDR-0180",
+      "templateSha256AtEmit": "c46bd05f60c27daffac1a121873a62c29b915559ad5eb858050dc51eb0644ae1",
+      "emittedSha256": "c46bd05f60c27daffac1a121873a62c29b915559ad5eb858050dc51eb0644ae1",
+      "mode": "managed"
+    },
+    "deploy/host-cve/unattended-upgrades.conf": {
+      "templatePath": "templates/deploy/host-cve/unattended-upgrades.conf",
+      "agdrId": "AgDR-0179",
+      "templateSha256AtEmit": "b4433017d742655e790d6d834bff7746bf190cf57781055052fc85cd532d70d0",
+      "emittedSha256": "b4433017d742655e790d6d834bff7746bf190cf57781055052fc85cd532d70d0",
+      "mode": "managed"
+    },
+    "deploy/k3s/config.yaml": {
+      "templatePath": "templates/deploy/k3s/config.yaml",
+      "agdrId": "AgDR-0194",
+      "templateSha256AtEmit": "be1d562ad1f5bb94eaa476bf7ee2eae45c7a680b2110a4ddb6883d11eb74c541",
+      "emittedSha256": "be1d562ad1f5bb94eaa476bf7ee2eae45c7a680b2110a4ddb6883d11eb74c541",
+      "mode": "managed"
+    },
+    "deploy/keda/README.md": {
+      "templatePath": "templates/deploy/keda/README.md",
+      "templateSha256AtEmit": "41ed9b0a0d0ea689d1a626a26ab32bc7253c547a460f5e8758f6bd47f8b81b0a",
+      "emittedSha256": "44fcdfb923cb7b540cfa5bc5c19c6512a00fdb955f6e2a3a2363cad69d9a0271"
+    },
+    "deploy/keda/forgejo-scaled-job.yml": {
+      "templatePath": "templates/deploy/keda/forgejo-scaled-job.yml",
+      "templateSha256AtEmit": "e1ed2c9e2147516ea901ae11ea84b2983bef1e99279ae38d8ebace49af555228",
+      "emittedSha256": "4fb0c0da8f8f549f58caef70d01e0a15bb930ba819d7bfe613f886252c172593",
+      "mode": "scaffold-once"
+    },
+    "deploy/litellm/config.yaml": {
+      "templatePath": "templates/deploy/litellm/config.yaml",
+      "agdrId": "AgDR-0174",
+      "templateSha256AtEmit": "12cfaf684616bf1237e26991a60fa4629b91f810d2c6608d9a9088f241f0df08",
+      "emittedSha256": "9ecdaa53afb0428e5c25f10a9cb4e25a9ba8b4605eca6cb3c413904d52bfcaa3",
+      "mode": "scaffold-once"
+    },
+    "deploy/loki/loki.yml": {
+      "templatePath": "templates/deploy/loki/loki.yml",
+      "agdrId": "AgDR-0125",
+      "templateSha256AtEmit": "ca99cffb930ee8d680df4ddf08ae0d957b1b5f6aefbdbc1b786d48f984dbbb8a",
+      "emittedSha256": "ca99cffb930ee8d680df4ddf08ae0d957b1b5f6aefbdbc1b786d48f984dbbb8a",
+      "mode": "managed"
+    },
+    "deploy/nginx/web.conf": {
+      "templatePath": "templates/deploy/nginx/web.conf",
+      "agdrId": "AgDR-0104",
+      "templateSha256AtEmit": "6db3fd818137d9d44d89ea7ca049c73e6c60d598fc04eff8da6d4da4d44effe9",
+      "emittedSha256": "6db3fd818137d9d44d89ea7ca049c73e6c60d598fc04eff8da6d4da4d44effe9",
+      "mode": "managed"
+    },
+    "deploy/ntfy/server.yml": {
+      "templatePath": "templates/deploy/ntfy/server.yml",
+      "templateSha256AtEmit": "18d0d7a0ed9c611e98bbbd0bff83b1d6a634ff0f26b78da8e3546b96bc2f48be",
+      "emittedSha256": "8e8ab1853a59133df47f9bb1043e3e6a48ac8a769477779a2ae099142aed0a10",
+      "mode": "managed"
+    },
+    "deploy/pg-back/pg_back.conf": {
+      "templatePath": "templates/deploy/pg-back/pg_back.conf",
+      "agdrId": "AgDR-0088",
+      "templateSha256AtEmit": "a9ca5d8c40d94e03052af50bd6bcb7582b5497991f95f90e345dbc646d5c2f11",
+      "emittedSha256": "a9ca5d8c40d94e03052af50bd6bcb7582b5497991f95f90e345dbc646d5c2f11",
+      "mode": "managed"
+    },
+    "deploy/prometheus/prometheus.yml": {
+      "templatePath": "templates/deploy/prometheus/prometheus.yml",
+      "agdrId": "AgDR-0123",
+      "templateSha256AtEmit": "1ab278d3b6d957cbe15eb1be60dd47b1257f9c692a5c8b3dfb114e6997188aa3",
+      "emittedSha256": "36170758a33ae8b184ff90c79248d85012399485baade9b3ffb48f86668100dc"
+    },
+    "deploy/restic/backup.sh": {
+      "templatePath": "templates/deploy/restic/backup.sh",
+      "agdrId": "AgDR-0089",
+      "templateSha256AtEmit": "448bfc9e504af2e6c4f2a767024f02cab8d2b0cee7078d97185fa45c19430719",
+      "emittedSha256": "448bfc9e504af2e6c4f2a767024f02cab8d2b0cee7078d97185fa45c19430719",
+      "mode": "managed"
+    },
+    "deploy/seaweedfs/compose.yml": {
+      "templatePath": "templates/deploy/seaweedfs/compose.yml",
+      "agdrId": "AgDR-0090",
+      "templateSha256AtEmit": "bf501fe65cfd6e6689f46d61492fdf0aa22cfdb598d07e2456ab05399f518a21",
+      "emittedSha256": "bf501fe65cfd6e6689f46d61492fdf0aa22cfdb598d07e2456ab05399f518a21"
+    },
+    "deploy/systemd/docker-prune.service": {
+      "templatePath": "templates/deploy/systemd/docker-prune.service",
+      "templateSha256AtEmit": "e90c5ace2c2e591b330965db7bfc901515ae4f197f9b7e795e3c8e8043b9caed",
+      "emittedSha256": "74718647528ad95b417d7240db5d7dcd38ee86fa021a9390bf8d7aef62036c5e",
+      "mode": "managed"
+    },
+    "deploy/systemd/docker-prune.timer": {
+      "templatePath": "templates/deploy/systemd/docker-prune.timer",
+      "agdrId": "AgDR-0195",
+      "templateSha256AtEmit": "2669d6f0f35f6f1a760ad65f77c3eb5d4348a3c919c726ef35329039b968ddbb",
+      "emittedSha256": "2669d6f0f35f6f1a760ad65f77c3eb5d4348a3c919c726ef35329039b968ddbb",
+      "mode": "managed"
+    },
+    "deploy/tempo/tempo.yml": {
+      "templatePath": "templates/deploy/tempo/tempo.yml",
+      "agdrId": "AgDR-0127",
+      "templateSha256AtEmit": "cb372afa060ea93efd8d392b996fcf5d529ce37e7333693ba3fed9e2b461164c",
+      "emittedSha256": "cb372afa060ea93efd8d392b996fcf5d529ce37e7333693ba3fed9e2b461164c",
+      "mode": "managed"
+    },
+    "deploy/tofu/main.tf": {
+      "templatePath": "templates/deploy/tofu/main.tf",
+      "agdrId": "AgDR-0101",
+      "templateSha256AtEmit": "c28c4855238aa9d4d3987b287cfb30049a558136f58a570f2ed7a2626abf156a",
+      "emittedSha256": "96822527cdcb8c2eeaedc87407b089670455c204867ec356351ca600fdba6aa5",
+      "mode": "managed"
+    },
+    "deploy/tofu/variables.tf": {
+      "templatePath": "templates/deploy/tofu/variables.tf",
+      "templateSha256AtEmit": "9e55d61a0d9ddd978908ead46d38f9baef20f9562e021543127e144cce3c1d7f",
+      "emittedSha256": "9e55d61a0d9ddd978908ead46d38f9baef20f9562e021543127e144cce3c1d7f"
+    },
+    "deploy/valkey/valkey.conf": {
+      "templatePath": "templates/deploy/valkey/valkey.conf",
+      "agdrId": "AgDR-0091",
+      "templateSha256AtEmit": "02d53436bc396c8ef2d0d4391d34bfebc1840f577ee8351e47c0d0134cb7bb1e",
+      "emittedSha256": "02d53436bc396c8ef2d0d4391d34bfebc1840f577ee8351e47c0d0134cb7bb1e"
+    },
+    "deploy/wal-g/wal-g.json": {
+      "templatePath": "templates/deploy/wal-g/wal-g.json",
+      "agdrId": "AgDR-0087",
+      "templateSha256AtEmit": "744e51b72a9e2895f6aadeaf4931a4b2a8baeecf3848c67d301c8a9f9d7cea7b",
+      "emittedSha256": "744e51b72a9e2895f6aadeaf4931a4b2a8baeecf3848c67d301c8a9f9d7cea7b",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0001-adopt-extended-agdr.md": {
+      "templatePath": "docs/agdr/AgDR-0001-adopt-extended-agdr.md",
+      "templateSha256AtEmit": "66ef03d232d886d1ef04feac8c60fb7a9761feefc1d63043d049149c31174f68",
+      "emittedSha256": "66ef03d232d886d1ef04feac8c60fb7a9761feefc1d63043d049149c31174f68",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0002-english-as-canonical-language.md": {
+      "templatePath": "docs/agdr/AgDR-0002-english-as-canonical-language.md",
+      "templateSha256AtEmit": "552249ff3d5dd490e92912ba975bff9d38c95eff2d20d1d5655d93145b1827f1",
+      "emittedSha256": "552249ff3d5dd490e92912ba975bff9d38c95eff2d20d1d5655d93145b1827f1",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0003-license-cost-sources-conformance-extension.md": {
+      "templatePath": "docs/agdr/AgDR-0003-license-cost-sources-conformance-extension.md",
+      "templateSha256AtEmit": "eda839f7d7e3fd0af22d2216a6eace88449dce9ffc155cb7439933fa04853fb7",
+      "emittedSha256": "eda839f7d7e3fd0af22d2216a6eace88449dce9ffc155cb7439933fa04853fb7",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0004-boring-choice-conformance-extension.md": {
+      "templatePath": "docs/agdr/AgDR-0004-boring-choice-conformance-extension.md",
+      "templateSha256AtEmit": "88110434cccb7fc8f537b89c2b2914fb416afa9680af46221d2d430bfca8da13",
+      "emittedSha256": "88110434cccb7fc8f537b89c2b2914fb416afa9680af46221d2d430bfca8da13",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0005-baseline-alignment-and-deviations-extension.md": {
+      "templatePath": "docs/agdr/AgDR-0005-baseline-alignment-and-deviations-extension.md",
+      "templateSha256AtEmit": "fabc803b547f755f9338e08c93a2584dccb48788f7d4da262f3c79c03d54a13c",
+      "emittedSha256": "fabc803b547f755f9338e08c93a2584dccb48788f7d4da262f3c79c03d54a13c",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0006-paved-road-override-mechanism.md": {
+      "templatePath": "docs/agdr/AgDR-0006-paved-road-override-mechanism.md",
+      "templateSha256AtEmit": "d9e46685e118a2e97d58a5a12739eb7c393ac172ff64099500347949b98124ad",
+      "emittedSha256": "d9e46685e118a2e97d58a5a12739eb7c393ac172ff64099500347949b98124ad"
+    },
+    "docs/agdr/AgDR-0007-paved-road-lockfile-format-canonical-schema.md": {
+      "templatePath": "docs/agdr/AgDR-0007-paved-road-lockfile-format-canonical-schema.md",
+      "templateSha256AtEmit": "626278cd8479dd187a0a35d047e01a30bd69749bbfb213c6953d6f37dc1701bb",
+      "emittedSha256": "626278cd8479dd187a0a35d047e01a30bd69749bbfb213c6953d6f37dc1701bb"
+    },
+    "docs/agdr/AgDR-0008-typescript-strict-as-the-language.md": {
+      "templatePath": "docs/agdr/AgDR-0008-typescript-strict-as-the-language.md",
+      "templateSha256AtEmit": "3e4a2a2e2a9caf521348605c23973361b0c6191aa87af0baeb5e7b3bf30d3a4b",
+      "emittedSha256": "3e4a2a2e2a9caf521348605c23973361b0c6191aa87af0baeb5e7b3bf30d3a4b",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0009-nodejs-lts-as-canonical-runtime.md": {
+      "templatePath": "docs/agdr/AgDR-0009-nodejs-lts-as-canonical-runtime.md",
+      "templateSha256AtEmit": "eee2758d351c5d59ef4c3ebedad11aaaad97077d36836e4ec2bb8b50b07b4cad",
+      "emittedSha256": "eee2758d351c5d59ef4c3ebedad11aaaad97077d36836e4ec2bb8b50b07b4cad",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0010-scripting-language-by-context.md": {
+      "templatePath": "docs/agdr/AgDR-0010-scripting-language-by-context.md",
+      "templateSha256AtEmit": "be99aff954b662a05280de0ddc92827829b09435e07168ab6dfcf6cd516d786e",
+      "emittedSha256": "be99aff954b662a05280de0ddc92827829b09435e07168ab6dfcf6cd516d786e",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0011-git-as-version-control.md": {
+      "templatePath": "docs/agdr/AgDR-0011-git-as-version-control.md",
+      "templateSha256AtEmit": "c70c23f7abd94f60c2902a597c5fb45c96269fc18c3f7af26dda523b6e073fa4",
+      "emittedSha256": "c70c23f7abd94f60c2902a597c5fb45c96269fc18c3f7af26dda523b6e073fa4",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0012-forgejo-self-hosted-on-ovh-as-vcs-hosting.md": {
+      "templatePath": "docs/agdr/AgDR-0012-forgejo-self-hosted-on-ovh-as-vcs-hosting.md",
+      "templateSha256AtEmit": "c2a899f27930e821823c437be4bb4693ee98fc011285567f4b9047a1851be001",
+      "emittedSha256": "c2a899f27930e821823c437be4bb4693ee98fc011285567f4b9047a1851be001"
+    },
+    "docs/agdr/AgDR-0013-husky-lint-staged-as-git-hooks-stack.md": {
+      "templatePath": "docs/agdr/AgDR-0013-husky-lint-staged-as-git-hooks-stack.md",
+      "templateSha256AtEmit": "ad0753af1e8f5858157d8db6fcb073d81428fc9b0ccf66d9f2be16364722cec1",
+      "emittedSha256": "ad0753af1e8f5858157d8db6fcb073d81428fc9b0ccf66d9f2be16364722cec1"
+    },
+    "docs/agdr/AgDR-0014-conventional-commits-adoption.md": {
+      "templatePath": "docs/agdr/AgDR-0014-conventional-commits-adoption.md",
+      "templateSha256AtEmit": "d79206e77f7755893d63b8a6aabdb90a8754f94c8f7d89d99459552d69741028",
+      "emittedSha256": "d79206e77f7755893d63b8a6aabdb90a8754f94c8f7d89d99459552d69741028",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0015-semver-adoption.md": {
+      "templatePath": "docs/agdr/AgDR-0015-semver-adoption.md",
+      "templateSha256AtEmit": "e9b8cb3374e67f54af1829b7200f4c2d4981b654ac39ffacd13a35744b1fedc9",
+      "emittedSha256": "e9b8cb3374e67f54af1829b7200f4c2d4981b654ac39ffacd13a35744b1fedc9"
+    },
+    "docs/agdr/AgDR-0016-trunk-based-mainline-as-branching-strategy.md": {
+      "templatePath": "docs/agdr/AgDR-0016-trunk-based-mainline-as-branching-strategy.md",
+      "templateSha256AtEmit": "e53d03e5beb9b7730569b4f214fea71533fbd9d6ddd542e60bcb9d4b82a40e56",
+      "emittedSha256": "e53d03e5beb9b7730569b4f214fea71533fbd9d6ddd542e60bcb9d4b82a40e56"
+    },
+    "docs/agdr/AgDR-0017-ssh-commit-signing-as-canonical.md": {
+      "templatePath": "docs/agdr/AgDR-0017-ssh-commit-signing-as-canonical.md",
+      "templateSha256AtEmit": "6c1edce742263274d4e994fc199cf076822c40150c8b9a791ac106059abb9f0b",
+      "emittedSha256": "6c1edce742263274d4e994fc199cf076822c40150c8b9a791ac106059abb9f0b",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0018-codeowners-and-branch-protection-as-iac-on-forgejo.md": {
+      "templatePath": "docs/agdr/AgDR-0018-codeowners-and-branch-protection-as-iac-on-forgejo.md",
+      "templateSha256AtEmit": "2f5ec6a012d22c1838c2370c6f6a3079fb1b6c769c59b4dd5ae50164838ef54c",
+      "emittedSha256": "2f5ec6a012d22c1838c2370c6f6a3079fb1b6c769c59b4dd5ae50164838ef54c",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0019-pnpm-as-package-manager.md": {
+      "templatePath": "docs/agdr/AgDR-0019-pnpm-as-package-manager.md",
+      "templateSha256AtEmit": "cde1e74de82eb3804a6193ad8bdfd7e73f7e92dfdeec9f6311e59ce40598d04b",
+      "emittedSha256": "cde1e74de82eb3804a6193ad8bdfd7e73f7e92dfdeec9f6311e59ce40598d04b",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0020-monorepo-with-pnpm-workspaces-as-the-repo-strategy.md": {
+      "templatePath": "docs/agdr/AgDR-0020-monorepo-with-pnpm-workspaces-as-the-repo-strategy.md",
+      "templateSha256AtEmit": "12901502d015aaf5f0822c07c627720c4082c69cc778032c8ce441e8693ff33b",
+      "emittedSha256": "12901502d015aaf5f0822c07c627720c4082c69cc778032c8ce441e8693ff33b"
+    },
+    "docs/agdr/AgDR-0021-monorepo-organization-folder-structure-naming-and-package-boundaries.md": {
+      "templatePath": "docs/agdr/AgDR-0021-monorepo-organization-folder-structure-naming-and-package-boundaries.md",
+      "templateSha256AtEmit": "fb2bcb749160c10b24c608d19f7091c11e4a8a9fefbf7470f9978211184bec9f",
+      "emittedSha256": "fb2bcb749160c10b24c608d19f7091c11e4a8a9fefbf7470f9978211184bec9f"
+    },
+    "docs/agdr/AgDR-0022-turborepo-as-monorepo-task-runner-with-ducktors-self-hosted-remote-cache.md": {
+      "templatePath": "docs/agdr/AgDR-0022-turborepo-as-monorepo-task-runner-with-ducktors-self-hosted-remote-cache.md",
+      "templateSha256AtEmit": "8defdcfd798a3afba56404c6bdb1126c19c571edef3c00cea6565786d9966dc9",
+      "emittedSha256": "8defdcfd798a3afba56404c6bdb1126c19c571edef3c00cea6565786d9966dc9"
+    },
+    "docs/agdr/AgDR-0023-dependency-boundary-enforcement-eslint-plugin-boundaries-and-dependency-cruiser.md": {
+      "templatePath": "docs/agdr/AgDR-0023-dependency-boundary-enforcement-eslint-plugin-boundaries-and-dependency-cruiser.md",
+      "templateSha256AtEmit": "327382dd1efa57e7379e240a0b98efbac885180c8641366fcc0da56958701040",
+      "emittedSha256": "327382dd1efa57e7379e240a0b98efbac885180c8641366fcc0da56958701040"
+    },
+    "docs/agdr/AgDR-0024-vite-as-frontend-bundler.md": {
+      "templatePath": "docs/agdr/AgDR-0024-vite-as-frontend-bundler.md",
+      "templateSha256AtEmit": "a399119f3b7d22a7b0417cb68c11234d55b13cde75f110a7cd0e26fe558e7db3",
+      "emittedSha256": "a399119f3b7d22a7b0417cb68c11234d55b13cde75f110a7cd0e26fe558e7db3"
+    },
+    "docs/agdr/AgDR-0025-eslint-as-the-linter.md": {
+      "templatePath": "docs/agdr/AgDR-0025-eslint-as-the-linter.md",
+      "templateSha256AtEmit": "12850a640578a0aae39609a09ede611cb66c691f6193608d8763b5dc570912d9",
+      "emittedSha256": "12850a640578a0aae39609a09ede611cb66c691f6193608d8763b5dc570912d9"
+    },
+    "docs/agdr/AgDR-0026-prettier-as-the-formatter.md": {
+      "templatePath": "docs/agdr/AgDR-0026-prettier-as-the-formatter.md",
+      "templateSha256AtEmit": "4bbdf3ebb777fe1176ae6490f9ca0cd7c8d81255fcea10b5c45593d330157f92",
+      "emittedSha256": "4bbdf3ebb777fe1176ae6490f9ca0cd7c8d81255fcea10b5c45593d330157f92"
+    },
+    "docs/agdr/AgDR-0027-eslint-plugin-sonarjs-adopted-sonarqube-and-paid-quality-saas-rejected.md": {
+      "templatePath": "docs/agdr/AgDR-0027-eslint-plugin-sonarjs-adopted-sonarqube-and-paid-quality-saas-rejected.md",
+      "templateSha256AtEmit": "e9977675f5a84276946b0ad4a390b69be37c1a2c6a2fa5ff6faa41296b2cfa2a",
+      "emittedSha256": "e9977675f5a84276946b0ad4a390b69be37c1a2c6a2fa5ff6faa41296b2cfa2a"
+    },
+    "docs/agdr/AgDR-0028-hadolint-actionlint-zizmor-as-config-linting-fitness-functions.md": {
+      "templatePath": "docs/agdr/AgDR-0028-hadolint-actionlint-zizmor-as-config-linting-fitness-functions.md",
+      "templateSha256AtEmit": "72c2c94f603dc9b4bae895f636a9f9e1ef4d43b5d62debbac823a884d1b36d8f",
+      "emittedSha256": "72c2c94f603dc9b4bae895f636a9f9e1ef4d43b5d62debbac823a884d1b36d8f"
+    },
+    "docs/agdr/AgDR-0029-jscpd-as-cross-file-copy-paste-detector.md": {
+      "templatePath": "docs/agdr/AgDR-0029-jscpd-as-cross-file-copy-paste-detector.md",
+      "templateSha256AtEmit": "4b4d2c7671d4896389d459ef2f2037bdd17403e9bffcc02453269a56fa8fada2",
+      "emittedSha256": "4b4d2c7671d4896389d459ef2f2037bdd17403e9bffcc02453269a56fa8fada2"
+    },
+    "docs/agdr/AgDR-0030-size-limit-as-bundle-size-budget-tool.md": {
+      "templatePath": "docs/agdr/AgDR-0030-size-limit-as-bundle-size-budget-tool.md",
+      "templateSha256AtEmit": "c81bf744df080c8f1df9dab3a846d35dd9b728046e0726ea13a33cd113c5c974",
+      "emittedSha256": "c81bf744df080c8f1df9dab3a846d35dd9b728046e0726ea13a33cd113c5c974"
+    },
+    "docs/agdr/AgDR-0031-type-coverage-tool-rejected.md": {
+      "templatePath": "docs/agdr/AgDR-0031-type-coverage-tool-rejected.md",
+      "templateSha256AtEmit": "402de847f5934b58158bfaabafb216ff159f86a386b49a025e19d4bdf0cef3cb",
+      "emittedSha256": "402de847f5934b58158bfaabafb216ff159f86a386b49a025e19d4bdf0cef3cb",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0032-knip-as-dead-code-and-unused-deps-detector.md": {
+      "templatePath": "docs/agdr/AgDR-0032-knip-as-dead-code-and-unused-deps-detector.md",
+      "templateSha256AtEmit": "71cb3d47dbf58f0d0ad8a8d9b620e49aff5066aff7810a8401dc8f88a13ebd3b",
+      "emittedSha256": "71cb3d47dbf58f0d0ad8a8d9b620e49aff5066aff7810a8401dc8f88a13ebd3b"
+    },
+    "docs/agdr/AgDR-0033-markdownlint-cli2-and-cspell-as-docs-quality-stack.md": {
+      "templatePath": "docs/agdr/AgDR-0033-markdownlint-cli2-and-cspell-as-docs-quality-stack.md",
+      "templateSha256AtEmit": "01ea73bb108c4f95bc3ae8692430c4744494f7c5c851403325ea7e2df24758e4",
+      "emittedSha256": "01ea73bb108c4f95bc3ae8692430c4744494f7c5c851403325ea7e2df24758e4"
+    },
+    "docs/agdr/AgDR-0034-squawk-and-sqlfluff-as-sql-linting-stack.md": {
+      "templatePath": "docs/agdr/AgDR-0034-squawk-and-sqlfluff-as-sql-linting-stack.md",
+      "templateSha256AtEmit": "97feedc2746a2e06f7a46d5d813078ea65edf5d45cdd42aabacac38a592d6b18",
+      "emittedSha256": "97feedc2746a2e06f7a46d5d813078ea65edf5d45cdd42aabacac38a592d6b18"
+    },
+    "docs/agdr/AgDR-0035-material-design-3-colors-via-build-time-generator.md": {
+      "templatePath": "docs/agdr/AgDR-0035-material-design-3-colors-via-build-time-generator.md",
+      "templateSha256AtEmit": "815153f9d5fe6498990da3437a3cef18c9032beef3469d10fa2f300c4b3be2b3",
+      "emittedSha256": "815153f9d5fe6498990da3437a3cef18c9032beef3469d10fa2f300c4b3be2b3"
+    },
+    "docs/agdr/AgDR-0036-color-usage-rules-narrow-m3-via-carbon-primer-fluent-polaris-consensus.md": {
+      "templatePath": "docs/agdr/AgDR-0036-color-usage-rules-narrow-m3-via-carbon-primer-fluent-polaris-consensus.md",
+      "templateSha256AtEmit": "8636fb44a559c47faf3c96ca4f9b8707bf9aa045ada89c4fd32975172e5d3cbb",
+      "emittedSha256": "8636fb44a559c47faf3c96ca4f9b8707bf9aa045ada89c4fd32975172e5d3cbb"
+    },
+    "docs/agdr/AgDR-0037-glass-conventions-overlays-only-not-layout.md": {
+      "templatePath": "docs/agdr/AgDR-0037-glass-conventions-overlays-only-not-layout.md",
+      "templateSha256AtEmit": "d7ec15bd7adca32ed36c2ab17ed165ca47c0a457171613753866088aac7bc056",
+      "emittedSha256": "d7ec15bd7adca32ed36c2ab17ed165ca47c0a457171613753866088aac7bc056"
+    },
+    "docs/agdr/AgDR-0038-theme-modes-light-dark-system-with-amoled-trip-wire.md": {
+      "templatePath": "docs/agdr/AgDR-0038-theme-modes-light-dark-system-with-amoled-trip-wire.md",
+      "templateSha256AtEmit": "e2fc620d593f8ea119c602b1b5f15e0dba792171be890872a605bde8b95ed6d4",
+      "emittedSha256": "e2fc620d593f8ea119c602b1b5f15e0dba792171be890872a605bde8b95ed6d4"
+    },
+    "docs/agdr/AgDR-0039-density-presets-and-font-size-scaling.md": {
+      "templatePath": "docs/agdr/AgDR-0039-density-presets-and-font-size-scaling.md",
+      "templateSha256AtEmit": "265696567909661c4ea5607004cf5638b48e69929adadfda2f5c9c09dc8d2e97",
+      "emittedSha256": "265696567909661c4ea5607004cf5638b48e69929adadfda2f5c9c09dc8d2e97"
+    },
+    "docs/agdr/AgDR-0040-inter-variable-as-canonical-font.md": {
+      "templatePath": "docs/agdr/AgDR-0040-inter-variable-as-canonical-font.md",
+      "templateSha256AtEmit": "a5ad22560a2eaf681ca96a19e8ff22cbe35fc51ec4d28d55b001009bd912041e",
+      "emittedSha256": "a5ad22560a2eaf681ca96a19e8ff22cbe35fc51ec4d28d55b001009bd912041e",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0041-react-as-frontend-framework.md": {
+      "templatePath": "docs/agdr/AgDR-0041-react-as-frontend-framework.md",
+      "templateSha256AtEmit": "90a69019da162dcdc8793b1a5e50fca33ac9f6f57eb33ea240f96030fdc1f6ea",
+      "emittedSha256": "90a69019da162dcdc8793b1a5e50fca33ac9f6f57eb33ea240f96030fdc1f6ea"
+    },
+    "docs/agdr/AgDR-0042-tailwind-as-css-framework.md": {
+      "templatePath": "docs/agdr/AgDR-0042-tailwind-as-css-framework.md",
+      "templateSha256AtEmit": "4d1d6c950747d4959b359273565097a2719f238dd9d051d46a5f48fddc6f4359",
+      "emittedSha256": "4d1d6c950747d4959b359273565097a2719f238dd9d051d46a5f48fddc6f4359",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0043-spa-only-as-rendering-mode.md": {
+      "templatePath": "docs/agdr/AgDR-0043-spa-only-as-rendering-mode.md",
+      "templateSha256AtEmit": "761dc7c199199a67912520493b036ad24a89245146edc3c6c39ce63a84abf16c",
+      "emittedSha256": "761dc7c199199a67912520493b036ad24a89245146edc3c6c39ce63a84abf16c"
+    },
+    "docs/agdr/AgDR-0044-react-router-7-as-client-router.md": {
+      "templatePath": "docs/agdr/AgDR-0044-react-router-7-as-client-router.md",
+      "templateSha256AtEmit": "a9500e978dc5c3f836a7fcb8b6d9c3523e766f00c1c7ec4fdc4d8259331bb7b0",
+      "emittedSha256": "a9500e978dc5c3f836a7fcb8b6d9c3523e766f00c1c7ec4fdc4d8259331bb7b0",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0045-vite-plugin-pwa-as-canonical-service-worker-tool.md": {
+      "templatePath": "docs/agdr/AgDR-0045-vite-plugin-pwa-as-canonical-service-worker-tool.md",
+      "templateSha256AtEmit": "f9eada32da47cdb36148b500d726925882302d2c6cae22999a7cd6cd63a04e5d",
+      "emittedSha256": "f9eada32da47cdb36148b500d726925882302d2c6cae22999a7cd6cd63a04e5d",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0046-frontend-folder-structure-scenes-pattern-type-based-shared.md": {
+      "templatePath": "docs/agdr/AgDR-0046-frontend-folder-structure-scenes-pattern-type-based-shared.md",
+      "templateSha256AtEmit": "ec4e7f8efa90e2063d62462b5909ac4efa4e1ee1d2f3a409daf642fd5afb4cfd",
+      "emittedSha256": "ec4e7f8efa90e2063d62462b5909ac4efa4e1ee1d2f3a409daf642fd5afb4cfd"
+    },
+    "docs/agdr/AgDR-0047-shadcn-ui-base-ui-as-component-pattern.md": {
+      "templatePath": "docs/agdr/AgDR-0047-shadcn-ui-base-ui-as-component-pattern.md",
+      "templateSha256AtEmit": "0f861b614b46ffc09f6dbacf73f430c0bd72fa16714822b33c1f99be543245a5",
+      "emittedSha256": "0f861b614b46ffc09f6dbacf73f430c0bd72fa16714822b33c1f99be543245a5"
+    },
+    "docs/agdr/AgDR-0048-react-hook-form-as-forms-library.md": {
+      "templatePath": "docs/agdr/AgDR-0048-react-hook-form-as-forms-library.md",
+      "templateSha256AtEmit": "4ddbb94ed861d2b2882cc52ba34cc2692f6fd0d0780ea6229f61522a0b6a2194",
+      "emittedSha256": "4ddbb94ed861d2b2882cc52ba34cc2692f6fd0d0780ea6229f61522a0b6a2194"
+    },
+    "docs/agdr/AgDR-0049-tanstack-query-as-server-state-library.md": {
+      "templatePath": "docs/agdr/AgDR-0049-tanstack-query-as-server-state-library.md",
+      "templateSha256AtEmit": "ca04f196b2ae102e24f198b86b1f7d9f6c457deea07a0fb5d227dd898973edcc",
+      "emittedSha256": "ca04f196b2ae102e24f198b86b1f7d9f6c457deea07a0fb5d227dd898973edcc"
+    },
+    "docs/agdr/AgDR-0050-zustand-as-client-state-library.md": {
+      "templatePath": "docs/agdr/AgDR-0050-zustand-as-client-state-library.md",
+      "templateSha256AtEmit": "096425f462b2f3da96f9a4032104ab4a7e6024b10fd0c2f9e3a2aeb10e740337",
+      "emittedSha256": "096425f462b2f3da96f9a4032104ab4a7e6024b10fd0c2f9e3a2aeb10e740337"
+    },
+    "docs/agdr/AgDR-0051-i18n-stack-react-i18next-icu-bcp-47.md": {
+      "templatePath": "docs/agdr/AgDR-0051-i18n-stack-react-i18next-icu-bcp-47.md",
+      "templateSha256AtEmit": "4ed3479b84c6548915141ede8733933b8b65e4a89b62ae10a8dc6c6d91f5353b",
+      "emittedSha256": "4ed3479b84c6548915141ede8733933b8b65e4a89b62ae10a8dc6c6d91f5353b"
+    },
+    "docs/agdr/AgDR-0052-http-client-axios-backend-native-fetch-frontend.md": {
+      "templatePath": "docs/agdr/AgDR-0052-http-client-axios-backend-native-fetch-frontend.md",
+      "templateSha256AtEmit": "1b0cfb57d608899ebe164d6660d63366b7c2eee5aa53badf384b7144e55d8c2e",
+      "emittedSha256": "1b0cfb57d608899ebe164d6660d63366b7c2eee5aa53badf384b7144e55d8c2e"
+    },
+    "docs/agdr/AgDR-0053-date-fns-v4-as-canonical-date-library-with-temporal-trip-wire.md": {
+      "templatePath": "docs/agdr/AgDR-0053-date-fns-v4-as-canonical-date-library-with-temporal-trip-wire.md",
+      "templateSha256AtEmit": "2abdf9496454bd7ccf1ada65fdec6da7b25779fbb3e3224a58f7a0ae64175ef1",
+      "emittedSha256": "2abdf9496454bd7ccf1ada65fdec6da7b25779fbb3e3224a58f7a0ae64175ef1"
+    },
+    "docs/agdr/AgDR-0054-recharts-via-shadcn-charts-as-canonical-chart-library.md": {
+      "templatePath": "docs/agdr/AgDR-0054-recharts-via-shadcn-charts-as-canonical-chart-library.md",
+      "templateSha256AtEmit": "34d8f0c81abeb8381ceca4950871fa48e6f8f012ffaae3d82cf0c81d392810d6",
+      "emittedSha256": "34d8f0c81abeb8381ceca4950871fa48e6f8f012ffaae3d82cf0c81d392810d6"
+    },
+    "docs/agdr/AgDR-0055-markdown-rendering-streamdown-ai-react-markdown-static.md": {
+      "templatePath": "docs/agdr/AgDR-0055-markdown-rendering-streamdown-ai-react-markdown-static.md",
+      "templateSha256AtEmit": "275b96748e979487c0d6206abb988c55f0487a070b789e0c8f7f5443248c7756",
+      "emittedSha256": "275b96748e979487c0d6206abb988c55f0487a070b789e0c8f7f5443248c7756"
+    },
+    "docs/agdr/AgDR-0056-lucide-react-as-canonical-icons-library.md": {
+      "templatePath": "docs/agdr/AgDR-0056-lucide-react-as-canonical-icons-library.md",
+      "templateSha256AtEmit": "81d80d8f5d8e5adcf5661ba3f706c378ef0c6f78e33a4c7b9de2d90aa5e68338",
+      "emittedSha256": "81d80d8f5d8e5adcf5661ba3f706c378ef0c6f78e33a4c7b9de2d90aa5e68338"
+    },
+    "docs/agdr/AgDR-0057-animation-stack-tw-animate-css-default-motion-for-gestures.md": {
+      "templatePath": "docs/agdr/AgDR-0057-animation-stack-tw-animate-css-default-motion-for-gestures.md",
+      "templateSha256AtEmit": "5e0f71d5db3c8f2483f39a3bbf64c40475abb87d27b973bc83cf1e0df43abfb6",
+      "emittedSha256": "5e0f71d5db3c8f2483f39a3bbf64c40475abb87d27b973bc83cf1e0df43abfb6"
+    },
+    "docs/agdr/AgDR-0058-dnd-kit-v6-as-canonical-drag-and-drop-library.md": {
+      "templatePath": "docs/agdr/AgDR-0058-dnd-kit-v6-as-canonical-drag-and-drop-library.md",
+      "templateSha256AtEmit": "14e858b79666b847d41c2932f6810773cd6e0a62505cf349e0ae941798fc1481",
+      "emittedSha256": "14e858b79666b847d41c2932f6810773cd6e0a62505cf349e0ae941798fc1481"
+    },
+    "docs/agdr/AgDR-0059-react-big-calendar-as-month-week-day-calendar-view.md": {
+      "templatePath": "docs/agdr/AgDR-0059-react-big-calendar-as-month-week-day-calendar-view.md",
+      "templateSha256AtEmit": "7e5ef9de48b4ba1d7e78084a554964dbab1c2ec247837b869a9d0eec4a48e9c0",
+      "emittedSha256": "7e5ef9de48b4ba1d7e78084a554964dbab1c2ec247837b869a9d0eec4a48e9c0"
+    },
+    "docs/agdr/AgDR-0060-react-grid-layout-as-drag-resize-dashboard-grid.md": {
+      "templatePath": "docs/agdr/AgDR-0060-react-grid-layout-as-drag-resize-dashboard-grid.md",
+      "templateSha256AtEmit": "ecd056d18e551167296e9500053f113083cc41560235d7ad7d4ed856822dbed1",
+      "emittedSha256": "ecd056d18e551167296e9500053f113083cc41560235d7ad7d4ed856822dbed1"
+    },
+    "docs/agdr/AgDR-0061-emoji-mart-as-emoji-picker.md": {
+      "templatePath": "docs/agdr/AgDR-0061-emoji-mart-as-emoji-picker.md",
+      "templateSha256AtEmit": "1e803f2c7e96b5621324c0854d330f09e19250c43ac6b8735a25600bdd8a4aaf",
+      "emittedSha256": "1e803f2c7e96b5621324c0854d330f09e19250c43ac6b8735a25600bdd8a4aaf"
+    },
+    "docs/agdr/AgDR-0062-marketing-graphics-policy-tsparticles-threejs-shaders.md": {
+      "templatePath": "docs/agdr/AgDR-0062-marketing-graphics-policy-tsparticles-threejs-shaders.md",
+      "templateSha256AtEmit": "841d43f6b7522ce4fd8f0255835df7fc51d2468ef541a54890ee9e0966a0bb3a",
+      "emittedSha256": "841d43f6b7522ce4fd8f0255835df7fc51d2468ef541a54890ee9e0966a0bb3a"
+    },
+    "docs/agdr/AgDR-0063-tanstack-react-virtual-as-list-virtualization.md": {
+      "templatePath": "docs/agdr/AgDR-0063-tanstack-react-virtual-as-list-virtualization.md",
+      "templateSha256AtEmit": "85768a0c6af91aa914b0882c7241320bb2fb518889c7aa101dcb90732c9dcc6a",
+      "emittedSha256": "85768a0c6af91aa914b0882c7241320bb2fb518889c7aa101dcb90732c9dcc6a",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0064-nestjs-with-express-adapter-as-backend-framework.md": {
+      "templatePath": "docs/agdr/AgDR-0064-nestjs-with-express-adapter-as-backend-framework.md",
+      "templateSha256AtEmit": "4143fd74b0a6c963ac022b6cc1f3959c23d5b5f74cd05d1e33e81edaeafe7114",
+      "emittedSha256": "4143fd74b0a6c963ac022b6cc1f3959c23d5b5f74cd05d1e33e81edaeafe7114"
+    },
+    "docs/agdr/AgDR-0065-zod-as-validation-library.md": {
+      "templatePath": "docs/agdr/AgDR-0065-zod-as-validation-library.md",
+      "templateSha256AtEmit": "fa3bdae4739012a30a0554e0d98e272d66d8fb76ad22311ac695de5396054613",
+      "emittedSha256": "fa3bdae4739012a30a0554e0d98e272d66d8fb76ad22311ac695de5396054613"
+    },
+    "docs/agdr/AgDR-0066-passport-as-the-auth-library.md": {
+      "templatePath": "docs/agdr/AgDR-0066-passport-as-the-auth-library.md",
+      "templateSha256AtEmit": "0a5ca555b5a493af3e954d01d949c2216c0d1e5fc1f1a7fb809a083550471966",
+      "emittedSha256": "0a5ca555b5a493af3e954d01d949c2216c0d1e5fc1f1a7fb809a083550471966",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0067-nestjs-flat-feature-modules-with-service-layer-pattern.md": {
+      "templatePath": "docs/agdr/AgDR-0067-nestjs-flat-feature-modules-with-service-layer-pattern.md",
+      "templateSha256AtEmit": "d0711a24b4adce4a87ef533de48e8f5103b7df3b5051f7e9f2dd32438ce877fe",
+      "emittedSha256": "d0711a24b4adce4a87ef533de48e8f5103b7df3b5051f7e9f2dd32438ce877fe"
+    },
+    "docs/agdr/AgDR-0068-no-repository-default-over-prisma-with-cal-com-style-escape-hatch.md": {
+      "templatePath": "docs/agdr/AgDR-0068-no-repository-default-over-prisma-with-cal-com-style-escape-hatch.md",
+      "templateSha256AtEmit": "72e694562eafddedae9ebd6aa2ed8e1ab83bf2a03a1678213eccd8d0467f6442",
+      "emittedSha256": "72e694562eafddedae9ebd6aa2ed8e1ab83bf2a03a1678213eccd8d0467f6442"
+    },
+    "docs/agdr/AgDR-0069-configuration-management-nestjs-config-zod-with-ovh-secret-manager.md": {
+      "templatePath": "docs/agdr/AgDR-0069-configuration-management-nestjs-config-zod-with-ovh-secret-manager.md",
+      "templateSha256AtEmit": "1572de85ca859a8b93088923e772a5f1574cb0279d56561fa0306e3062aa44a5",
+      "emittedSha256": "1572de85ca859a8b93088923e772a5f1574cb0279d56561fa0306e3062aa44a5"
+    },
+    "docs/agdr/AgDR-0070-graceful-shutdown-with-nestjs-lifecycle-hooks-and-readiness-flip.md": {
+      "templatePath": "docs/agdr/AgDR-0070-graceful-shutdown-with-nestjs-lifecycle-hooks-and-readiness-flip.md",
+      "templateSha256AtEmit": "134d555b4d95133fefc30399df76735975bb34290d4ce6253cb1d8df046041ba",
+      "emittedSha256": "134d555b4d95133fefc30399df76735975bb34290d4ce6253cb1d8df046041ba"
+    },
+    "docs/agdr/AgDR-0071-admin-processes-prisma-migrate-deploy-as-one-off-bullmq-scheduler-nestjs-standalone.md": {
+      "templatePath": "docs/agdr/AgDR-0071-admin-processes-prisma-migrate-deploy-as-one-off-bullmq-scheduler-nestjs-standalone.md",
+      "templateSha256AtEmit": "4ec0e2447e77e77b018ff70a860b3882af1e1c2678220c5143f6000f1c2890e0",
+      "emittedSha256": "4ec0e2447e77e77b018ff70a860b3882af1e1c2678220c5143f6000f1c2890e0"
+    },
+    "docs/agdr/AgDR-0072-nestjs-terminus-as-health-check-stack-with-live-ready-split.md": {
+      "templatePath": "docs/agdr/AgDR-0072-nestjs-terminus-as-health-check-stack-with-live-ready-split.md",
+      "templateSha256AtEmit": "f66d77ed03928c549829cbc5418f61350d03ef72e9808ea51ce31a0c5de02a18",
+      "emittedSha256": "f66d77ed03928c549829cbc5418f61350d03ef72e9808ea51ce31a0c5de02a18"
+    },
+    "docs/agdr/AgDR-0073-opossum-as-circuit-breaker-for-outbound-http.md": {
+      "templatePath": "docs/agdr/AgDR-0073-opossum-as-circuit-breaker-for-outbound-http.md",
+      "templateSha256AtEmit": "cbddb4a5ddf47daa538892815e42770c4fa5072d88d172d621d4b9a12e298d9a",
+      "emittedSha256": "cbddb4a5ddf47daa538892815e42770c4fa5072d88d172d621d4b9a12e298d9a"
+    },
+    "docs/agdr/AgDR-0074-sanitize-html-as-backend-html-sanitization-library.md": {
+      "templatePath": "docs/agdr/AgDR-0074-sanitize-html-as-backend-html-sanitization-library.md",
+      "templateSha256AtEmit": "1f7aa820d893aa9dda6096b718176ecd20dc8a2db8458340fcdfd375eb3376a3",
+      "emittedSha256": "1f7aa820d893aa9dda6096b718176ecd20dc8a2db8458340fcdfd375eb3376a3"
+    },
+    "docs/agdr/AgDR-0075-rest-openapi-zod-driven-as-api-style.md": {
+      "templatePath": "docs/agdr/AgDR-0075-rest-openapi-zod-driven-as-api-style.md",
+      "templateSha256AtEmit": "67b97a929c6cb4febcd8ebea756066689b01628d5c26dbba4166291bfbc74f67",
+      "emittedSha256": "67b97a929c6cb4febcd8ebea756066689b01628d5c26dbba4166291bfbc74f67"
+    },
+    "docs/agdr/AgDR-0076-rest-api-conventions-zalando-guidelines-rfc-9110-9111-9112.md": {
+      "templatePath": "docs/agdr/AgDR-0076-rest-api-conventions-zalando-guidelines-rfc-9110-9111-9112.md",
+      "templateSha256AtEmit": "7b92448cbc05b786fcc6fb2b3932a29a117cbfae54c47792c0f7db1b7c2760f4",
+      "emittedSha256": "7b92448cbc05b786fcc6fb2b3932a29a117cbfae54c47792c0f7db1b7c2760f4"
+    },
+    "docs/agdr/AgDR-0077-uri-based-api-versioning-with-24-month-deprecation-and-rfc-headers.md": {
+      "templatePath": "docs/agdr/AgDR-0077-uri-based-api-versioning-with-24-month-deprecation-and-rfc-headers.md",
+      "templateSha256AtEmit": "362c236d3c905b0ecba14a5fd139fdf880ba4c97d7ca324b621d6f7260156643",
+      "emittedSha256": "362c236d3c905b0ecba14a5fd139fdf880ba4c97d7ca324b621d6f7260156643"
+    },
+    "docs/agdr/AgDR-0078-idempotency-key-header-opt-in-on-side-effecting-posts-postgres-backed.md": {
+      "templatePath": "docs/agdr/AgDR-0078-idempotency-key-header-opt-in-on-side-effecting-posts-postgres-backed.md",
+      "templateSha256AtEmit": "bef8a4da8d8e44aeb35f89e504b37bde4ec9e76425fe1e3f7e92a2da0a0e9065",
+      "emittedSha256": "bef8a4da8d8e44aeb35f89e504b37bde4ec9e76425fe1e3f7e92a2da0a0e9065"
+    },
+    "docs/agdr/AgDR-0079-error-handling-taxonomy-rfc-9457-problem-details-with-error-codes.md": {
+      "templatePath": "docs/agdr/AgDR-0079-error-handling-taxonomy-rfc-9457-problem-details-with-error-codes.md",
+      "templateSha256AtEmit": "b1f516a956bdf57aac80a41edd0a24ad6897e4bd5ef75245530a9b983baaf066",
+      "emittedSha256": "b1f516a956bdf57aac80a41edd0a24ad6897e4bd5ef75245530a9b983baaf066"
+    },
+    "docs/agdr/AgDR-0080-orval-as-openapi-to-typescript-client-codegen.md": {
+      "templatePath": "docs/agdr/AgDR-0080-orval-as-openapi-to-typescript-client-codegen.md",
+      "templateSha256AtEmit": "43bb5dcb7500a9fa06db05c43a9d10829820e2d3b7a95dfd3775921b3c5a1292",
+      "emittedSha256": "43bb5dcb7500a9fa06db05c43a9d10829820e2d3b7a95dfd3775921b3c5a1292",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0081-commander-as-cli-framework.md": {
+      "templatePath": "docs/agdr/AgDR-0081-commander-as-cli-framework.md",
+      "templateSha256AtEmit": "07b8acaed1414d531e1a8a2f57a13ea1797173afbfe6a7f08c8c9d83e7853644",
+      "emittedSha256": "07b8acaed1414d531e1a8a2f57a13ea1797173afbfe6a7f08c8c9d83e7853644",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0082-clack-prompts-as-interactive-cli-prompts-library.md": {
+      "templatePath": "docs/agdr/AgDR-0082-clack-prompts-as-interactive-cli-prompts-library.md",
+      "templateSha256AtEmit": "7367a85f3681b3a47d50a1d6d6843a87b511a6909bb0cced38a7d6bdc278cc37",
+      "emittedSha256": "7367a85f3681b3a47d50a1d6d6843a87b511a6909bb0cced38a7d6bdc278cc37",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0083-postgresql-as-the-canonical-database.md": {
+      "templatePath": "docs/agdr/AgDR-0083-postgresql-as-the-canonical-database.md",
+      "templateSha256AtEmit": "76ecec5c27911b53e9fe760a2f167b8a44bb8ea9a894214350671fa90fd1d3f1",
+      "emittedSha256": "76ecec5c27911b53e9fe760a2f167b8a44bb8ea9a894214350671fa90fd1d3f1"
+    },
+    "docs/agdr/AgDR-0084-prisma-as-the-orm.md": {
+      "templatePath": "docs/agdr/AgDR-0084-prisma-as-the-orm.md",
+      "templateSha256AtEmit": "6a3c2438343e9ca00c8cae94479ae2ceeedfc2f7be5c762e1b787ed7443821ef",
+      "emittedSha256": "6a3c2438343e9ca00c8cae94479ae2ceeedfc2f7be5c762e1b787ed7443821ef"
+    },
+    "docs/agdr/AgDR-0085-schema-migration-strategy-expand-contract-with-prisma-migrate.md": {
+      "templatePath": "docs/agdr/AgDR-0085-schema-migration-strategy-expand-contract-with-prisma-migrate.md",
+      "templateSha256AtEmit": "808d87e9aa20db9ccb47936484285a8989f2d6d6e03c43c063c98b9c36f7e5f3",
+      "emittedSha256": "808d87e9aa20db9ccb47936484285a8989f2d6d6e03c43c063c98b9c36f7e5f3"
+    },
+    "docs/agdr/AgDR-0086-db-seeding-prisma-faker-fishery-stack.md": {
+      "templatePath": "docs/agdr/AgDR-0086-db-seeding-prisma-faker-fishery-stack.md",
+      "templateSha256AtEmit": "147d957d3b32d9521ce907bf4e07c06ff17e408d76034029d2732fd37b162d14",
+      "emittedSha256": "147d957d3b32d9521ce907bf4e07c06ff17e408d76034029d2732fd37b162d14",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0087-wal-g-as-physical-backup-pitr.md": {
+      "templatePath": "docs/agdr/AgDR-0087-wal-g-as-physical-backup-pitr.md",
+      "templateSha256AtEmit": "5b47868f1d87bf3e01ef4cd96b7ed3550577534bcb130cb107d9b2b931e7d92f",
+      "emittedSha256": "5b47868f1d87bf3e01ef4cd96b7ed3550577534bcb130cb107d9b2b931e7d92f",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0088-pg-back-as-logical-backup-companion.md": {
+      "templatePath": "docs/agdr/AgDR-0088-pg-back-as-logical-backup-companion.md",
+      "templateSha256AtEmit": "e7af7356f6c77eca33bdb761e57d68185c11d630d8cb7d7cc66129e2e52f8b3a",
+      "emittedSha256": "e7af7356f6c77eca33bdb761e57d68185c11d630d8cb7d7cc66129e2e52f8b3a",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0089-restic-ovh-object-storage-as-host-level-backup.md": {
+      "templatePath": "docs/agdr/AgDR-0089-restic-ovh-object-storage-as-host-level-backup.md",
+      "templateSha256AtEmit": "ef878fb6b0180672c7790416b4e8e4508e8a6f6cd0a1226fb97e35040cdab47c",
+      "emittedSha256": "ef878fb6b0180672c7790416b4e8e4508e8a6f6cd0a1226fb97e35040cdab47c"
+    },
+    "docs/agdr/AgDR-0090-seaweedfs-as-s3-compatible-object-storage.md": {
+      "templatePath": "docs/agdr/AgDR-0090-seaweedfs-as-s3-compatible-object-storage.md",
+      "templateSha256AtEmit": "0917923864b4ebb146df6856c11f71afdf78be0ba1f95b9c3c2e887737bb192f",
+      "emittedSha256": "0917923864b4ebb146df6856c11f71afdf78be0ba1f95b9c3c2e887737bb192f"
+    },
+    "docs/agdr/AgDR-0091-valkey-as-in-memory-store.md": {
+      "templatePath": "docs/agdr/AgDR-0091-valkey-as-in-memory-store.md",
+      "templateSha256AtEmit": "a1cd12f1f512b0f74f94513b1b99c7882181911d467e8fb64be65f0bb1c57d48",
+      "emittedSha256": "a1cd12f1f512b0f74f94513b1b99c7882181911d467e8fb64be65f0bb1c57d48"
+    },
+    "docs/agdr/AgDR-0092-selective-caching-no-cache-manager-abstraction.md": {
+      "templatePath": "docs/agdr/AgDR-0092-selective-caching-no-cache-manager-abstraction.md",
+      "templateSha256AtEmit": "ee327cceb91260b68fc0619dcdb6735e5d3be5f9fe8ea01c5e3bb018e2993290",
+      "emittedSha256": "ee327cceb91260b68fc0619dcdb6735e5d3be5f9fe8ea01c5e3bb018e2993290"
+    },
+    "docs/agdr/AgDR-0093-infomaniak-smtp-as-transactional-email.md": {
+      "templatePath": "docs/agdr/AgDR-0093-infomaniak-smtp-as-transactional-email.md",
+      "templateSha256AtEmit": "eb159a74929c0009003f214a8c49a42e0bc58db3a3f891c35731c04794a66c5c",
+      "emittedSha256": "eb159a74929c0009003f214a8c49a42e0bc58db3a3f891c35731c04794a66c5c"
+    },
+    "docs/agdr/AgDR-0094-bullmq-as-background-jobs.md": {
+      "templatePath": "docs/agdr/AgDR-0094-bullmq-as-background-jobs.md",
+      "templateSha256AtEmit": "5bf27e048f8a376524ea9122785aa7dafc8d4817740e0aeab6e86d04eaf39523",
+      "emittedSha256": "5bf27e048f8a376524ea9122785aa7dafc8d4817740e0aeab6e86d04eaf39523"
+    },
+    "docs/agdr/AgDR-0095-nestjs-throttler-as-app-rate-limiting.md": {
+      "templatePath": "docs/agdr/AgDR-0095-nestjs-throttler-as-app-rate-limiting.md",
+      "templateSha256AtEmit": "b6a1e383fbaa644c9f702e432e88f33f10532d3d9426a5a73b8ac62583eb67fe",
+      "emittedSha256": "b6a1e383fbaa644c9f702e432e88f33f10532d3d9426a5a73b8ac62583eb67fe"
+    },
+    "docs/agdr/AgDR-0096-socketio-sse-as-realtime-stack.md": {
+      "templatePath": "docs/agdr/AgDR-0096-socketio-sse-as-realtime-stack.md",
+      "templateSha256AtEmit": "7bddf6b09858cd7b84b63326fd19de100137337a0ec3617cb0e05622a33a51a9",
+      "emittedSha256": "7bddf6b09858cd7b84b63326fd19de100137337a0ec3617cb0e05622a33a51a9"
+    },
+    "docs/agdr/AgDR-0097-stripe-direct-with-stripe-tax-and-stripe-billing-as-payment-stack.md": {
+      "templatePath": "docs/agdr/AgDR-0097-stripe-direct-with-stripe-tax-and-stripe-billing-as-payment-stack.md",
+      "templateSha256AtEmit": "2cdc503e9411bfccfc5efa7eb5432f33c04367d66ff93c1d670ae680114f26c2",
+      "emittedSha256": "2cdc503e9411bfccfc5efa7eb5432f33c04367d66ff93c1d670ae680114f26c2"
+    },
+    "docs/agdr/AgDR-0098-sms-as-default-communication-channel-rejected.md": {
+      "templatePath": "docs/agdr/AgDR-0098-sms-as-default-communication-channel-rejected.md",
+      "templateSha256AtEmit": "824b7e9c4cb7898b79bdffc75d6880c612bf0f1dbe51d5b73cab4ba441a37c9e",
+      "emittedSha256": "824b7e9c4cb7898b79bdffc75d6880c612bf0f1dbe51d5b73cab4ba441a37c9e",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0099-docker-as-container-runtime.md": {
+      "templatePath": "docs/agdr/AgDR-0099-docker-as-container-runtime.md",
+      "templateSha256AtEmit": "59fac7f801d59798719694a20a6c70cc8f6fc4d0048f151366bc9acd4c0a42c7",
+      "emittedSha256": "59fac7f801d59798719694a20a6c70cc8f6fc4d0048f151366bc9acd4c0a42c7"
+    },
+    "docs/agdr/AgDR-0100-docker-compose-as-container-orchestration.md": {
+      "templatePath": "docs/agdr/AgDR-0100-docker-compose-as-container-orchestration.md",
+      "templateSha256AtEmit": "ce0cf70acb824f262f80892253d8f1a5554a27383996d6cb7c20d30616b2c3c9",
+      "emittedSha256": "ce0cf70acb824f262f80892253d8f1a5554a27383996d6cb7c20d30616b2c3c9",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0101-opentofu-as-iac-provisioning-tool.md": {
+      "templatePath": "docs/agdr/AgDR-0101-opentofu-as-iac-provisioning-tool.md",
+      "templateSha256AtEmit": "a4d47f5ce46987f019e2237f2795b0cbdb61546e97ed83dd006da36156f75150",
+      "emittedSha256": "a4d47f5ce46987f019e2237f2795b0cbdb61546e97ed83dd006da36156f75150"
+    },
+    "docs/agdr/AgDR-0102-ansible-as-configuration-management.md": {
+      "templatePath": "docs/agdr/AgDR-0102-ansible-as-configuration-management.md",
+      "templateSha256AtEmit": "cb27ab311b6ae11ce67d37ecf6b24ad5eff96aefb7812a55b79c7cfda3cc23ac",
+      "emittedSha256": "cb27ab311b6ae11ce67d37ecf6b24ad5eff96aefb7812a55b79c7cfda3cc23ac"
+    },
+    "docs/agdr/AgDR-0103-caddy-as-the-edge-reverse-proxy.md": {
+      "templatePath": "docs/agdr/AgDR-0103-caddy-as-the-edge-reverse-proxy.md",
+      "templateSha256AtEmit": "d3c0f428f02523058bee5053eede762b8f104b19c383e70df8ce576b465ab467",
+      "emittedSha256": "d3c0f428f02523058bee5053eede762b8f104b19c383e70df8ce576b465ab467",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0104-nginx-alpine-as-static-container-server.md": {
+      "templatePath": "docs/agdr/AgDR-0104-nginx-alpine-as-static-container-server.md",
+      "templateSha256AtEmit": "568b461dea8eebcc2a0a74b5ce61187b9e76ceb1896a04a85afc95b3137f9b76",
+      "emittedSha256": "568b461dea8eebcc2a0a74b5ce61187b9e76ceb1896a04a85afc95b3137f9b76"
+    },
+    "docs/agdr/AgDR-0105-ovhcloud-secret-manager-as-secrets-management.md": {
+      "templatePath": "docs/agdr/AgDR-0105-ovhcloud-secret-manager-as-secrets-management.md",
+      "templateSha256AtEmit": "91b501ad2c899f50956f0d9f5633783aca1fbf326f8c14b6b5b3d7b41608febb",
+      "emittedSha256": "91b501ad2c899f50956f0d9f5633783aca1fbf326f8c14b6b5b3d7b41608febb",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0106-forgejo-container-registry-as-canonical.md": {
+      "templatePath": "docs/agdr/AgDR-0106-forgejo-container-registry-as-canonical.md",
+      "templateSha256AtEmit": "462265b74d823aea184b2aca7dd7787d2175574cea2bad258e73d5084d856f8e",
+      "emittedSha256": "462265b74d823aea184b2aca7dd7787d2175574cea2bad258e73d5084d856f8e"
+    },
+    "docs/agdr/AgDR-0107-forgejo-actions-self-hosted-runners-as-cicd-platform.md": {
+      "templatePath": "docs/agdr/AgDR-0107-forgejo-actions-self-hosted-runners-as-cicd-platform.md",
+      "templateSha256AtEmit": "c8a201bb2ab6880bbe16a7e74cfcbbec1b2c86ed1be71b7e9c2e107472791f7b",
+      "emittedSha256": "c8a201bb2ab6880bbe16a7e74cfcbbec1b2c86ed1be71b7e9c2e107472791f7b"
+    },
+    "docs/agdr/AgDR-0108-semantic-release-with-gitea-plugin-and-monorepo-wrapper.md": {
+      "templatePath": "docs/agdr/AgDR-0108-semantic-release-with-gitea-plugin-and-monorepo-wrapper.md",
+      "templateSha256AtEmit": "d7503a02b47d588481e072ff2db6af41a2bbc63b117b1bde3ee7bf1dfac478da",
+      "emittedSha256": "d7503a02b47d588481e072ff2db6af41a2bbc63b117b1bde3ee7bf1dfac478da",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0109-deployment-promotion-strategy.md": {
+      "templatePath": "docs/agdr/AgDR-0109-deployment-promotion-strategy.md",
+      "templateSha256AtEmit": "a437215fb57a9060e7a526ef26627378ce86da926337083f5690dc3496d09906",
+      "emittedSha256": "a437215fb57a9060e7a526ef26627378ce86da926337083f5690dc3496d09906"
+    },
+    "docs/agdr/AgDR-0110-renovate-as-dependency-update-tool.md": {
+      "templatePath": "docs/agdr/AgDR-0110-renovate-as-dependency-update-tool.md",
+      "templateSha256AtEmit": "d61794209a00105c52c51c346b26c793e4b205fc6e83d163127459ee9116fc1e",
+      "emittedSha256": "d61794209a00105c52c51c346b26c793e4b205fc6e83d163127459ee9116fc1e"
+    },
+    "docs/agdr/AgDR-0111-testing-strategy-pyramid-trophy-with-pyramid-defaults.md": {
+      "templatePath": "docs/agdr/AgDR-0111-testing-strategy-pyramid-trophy-with-pyramid-defaults.md",
+      "templateSha256AtEmit": "4c99adc706d9e5442b7c258528b4ea1319ff1e725a614dbf3e5e84e3ccb9668a",
+      "emittedSha256": "4c99adc706d9e5442b7c258528b4ea1319ff1e725a614dbf3e5e84e3ccb9668a"
+    },
+    "docs/agdr/AgDR-0112-vitest-as-unit-component-test-runner.md": {
+      "templatePath": "docs/agdr/AgDR-0112-vitest-as-unit-component-test-runner.md",
+      "templateSha256AtEmit": "d31dad0d4bf85d15de7113f7c3aed2354698ded11e1e09bb0f943171ac2c769f",
+      "emittedSha256": "d31dad0d4bf85d15de7113f7c3aed2354698ded11e1e09bb0f943171ac2c769f"
+    },
+    "docs/agdr/AgDR-0113-jest-swc-as-backend-test-framework.md": {
+      "templatePath": "docs/agdr/AgDR-0113-jest-swc-as-backend-test-framework.md",
+      "templateSha256AtEmit": "6005d9e267aa984c72b6fe100e1c745793cec06645bf71b534e9cac96e2a2f48",
+      "emittedSha256": "6005d9e267aa984c72b6fe100e1c745793cec06645bf71b534e9cac96e2a2f48"
+    },
+    "docs/agdr/AgDR-0114-msw-as-frontend-api-mocking.md": {
+      "templatePath": "docs/agdr/AgDR-0114-msw-as-frontend-api-mocking.md",
+      "templateSha256AtEmit": "a5e9ca1fd0c49bd4f4360c0ecfef447246b5024475ca8aa1cda051c06d0c0bfb",
+      "emittedSha256": "a5e9ca1fd0c49bd4f4360c0ecfef447246b5024475ca8aa1cda051c06d0c0bfb"
+    },
+    "docs/agdr/AgDR-0115-playwright-as-e2e-test-framework.md": {
+      "templatePath": "docs/agdr/AgDR-0115-playwright-as-e2e-test-framework.md",
+      "templateSha256AtEmit": "cc47314ccaaa62f2f73bf1a196fe2f7a6877fcf52f8dd3b75c8f9baef15a3cda",
+      "emittedSha256": "cc47314ccaaa62f2f73bf1a196fe2f7a6877fcf52f8dd3b75c8f9baef15a3cda"
+    },
+    "docs/agdr/AgDR-0116-storybook-v9-as-ui-component-catalog.md": {
+      "templatePath": "docs/agdr/AgDR-0116-storybook-v9-as-ui-component-catalog.md",
+      "templateSha256AtEmit": "e9c9f8326610edba685b59a210a32e090440a3436b452bcc221b40953b31699c",
+      "emittedSha256": "e9c9f8326610edba685b59a210a32e090440a3436b452bcc221b40953b31699c"
+    },
+    "docs/agdr/AgDR-0117-visual-regression-testing-storybook-test-runner-and-playwright-snapshots.md": {
+      "templatePath": "docs/agdr/AgDR-0117-visual-regression-testing-storybook-test-runner-and-playwright-snapshots.md",
+      "templateSha256AtEmit": "7d28335e20a881afc722818b49d128f148aecac1234146781d323f0b53096e9e",
+      "emittedSha256": "7d28335e20a881afc722818b49d128f148aecac1234146781d323f0b53096e9e"
+    },
+    "docs/agdr/AgDR-0118-axe-core-playwright-as-e2e-accessibility-ci-tool.md": {
+      "templatePath": "docs/agdr/AgDR-0118-axe-core-playwright-as-e2e-accessibility-ci-tool.md",
+      "templateSha256AtEmit": "fb01f06969212baeff6e590fe4f39ff79e713fc4bb735fa0d763c7c8624c0a8a",
+      "emittedSha256": "fb01f06969212baeff6e590fe4f39ff79e713fc4bb735fa0d763c7c8624c0a8a"
+    },
+    "docs/agdr/AgDR-0119-pact-as-contract-testing-with-self-hosted-broker.md": {
+      "templatePath": "docs/agdr/AgDR-0119-pact-as-contract-testing-with-self-hosted-broker.md",
+      "templateSha256AtEmit": "6b7cd73d3bf22d4efd639904c7f2bb57ba96a9075762307be4fded2c1c1bee0e",
+      "emittedSha256": "6b7cd73d3bf22d4efd639904c7f2bb57ba96a9075762307be4fded2c1c1bee0e"
+    },
+    "docs/agdr/AgDR-0120-dast-runtime-validation-schemathesis-nuclei-zap-baseline.md": {
+      "templatePath": "docs/agdr/AgDR-0120-dast-runtime-validation-schemathesis-nuclei-zap-baseline.md",
+      "templateSha256AtEmit": "c6c30af5ed5d338391fc61964acbfa98cc7f81dddeaab5490475a4a2e9115674",
+      "emittedSha256": "c6c30af5ed5d338391fc61964acbfa98cc7f81dddeaab5490475a4a2e9115674"
+    },
+    "docs/agdr/AgDR-0121-mutation-testing-deferred-optional-pattern.md": {
+      "templatePath": "docs/agdr/AgDR-0121-mutation-testing-deferred-optional-pattern.md",
+      "templateSha256AtEmit": "6334bf40d41f9be981a69246ab8bcc71715aeca597c066a888d16277fb01600b",
+      "emittedSha256": "6334bf40d41f9be981a69246ab8bcc71715aeca597c066a888d16277fb01600b"
+    },
+    "docs/agdr/AgDR-0122-observability-cross-correlation-otel-semantic-conventions-w3c-trace-context.md": {
+      "templatePath": "docs/agdr/AgDR-0122-observability-cross-correlation-otel-semantic-conventions-w3c-trace-context.md",
+      "templateSha256AtEmit": "c7bd6d160b87747d1a3adbcfef197c83cab2ce47f60918730a743bedc4f426a7",
+      "emittedSha256": "c7bd6d160b87747d1a3adbcfef197c83cab2ce47f60918730a743bedc4f426a7"
+    },
+    "docs/agdr/AgDR-0123-prometheus-as-metrics-collector.md": {
+      "templatePath": "docs/agdr/AgDR-0123-prometheus-as-metrics-collector.md",
+      "templateSha256AtEmit": "1ef07746cbb6843dfdf3557e28f3f8ba3696c6895e544de95a352889894f5688",
+      "emittedSha256": "1ef07746cbb6843dfdf3557e28f3f8ba3696c6895e544de95a352889894f5688"
+    },
+    "docs/agdr/AgDR-0124-grafana-as-dashboards-and-alerting.md": {
+      "templatePath": "docs/agdr/AgDR-0124-grafana-as-dashboards-and-alerting.md",
+      "templateSha256AtEmit": "5b6768d92916643badbed7f58b1b3d0c3533177ac66c364232edc7aa6704963b",
+      "emittedSha256": "5b6768d92916643badbed7f58b1b3d0c3533177ac66c364232edc7aa6704963b"
+    },
+    "docs/agdr/AgDR-0125-loki-as-logs-aggregator.md": {
+      "templatePath": "docs/agdr/AgDR-0125-loki-as-logs-aggregator.md",
+      "templateSha256AtEmit": "065b4161ca4a76efd555ff7e2aa9168f0eb831c07916edcc4d0135375a071bb0",
+      "emittedSha256": "065b4161ca4a76efd555ff7e2aa9168f0eb831c07916edcc4d0135375a071bb0"
+    },
+    "docs/agdr/AgDR-0126-glitchtip-as-error-tracking.md": {
+      "templatePath": "docs/agdr/AgDR-0126-glitchtip-as-error-tracking.md",
+      "templateSha256AtEmit": "b511980744468c7a5f23fd91aaeafe1e0d1f578ed4e214bb42cd244f0fcfb5af",
+      "emittedSha256": "b511980744468c7a5f23fd91aaeafe1e0d1f578ed4e214bb42cd244f0fcfb5af"
+    },
+    "docs/agdr/AgDR-0127-tempo-as-tracing-backend.md": {
+      "templatePath": "docs/agdr/AgDR-0127-tempo-as-tracing-backend.md",
+      "templateSha256AtEmit": "dfd0e9324f6963a6b424344dbe4d2734477d72c337feb4a82ae729d57cca56e3",
+      "emittedSha256": "dfd0e9324f6963a6b424344dbe4d2734477d72c337feb4a82ae729d57cca56e3",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0128-pino-as-logging-stack.md": {
+      "templatePath": "docs/agdr/AgDR-0128-pino-as-logging-stack.md",
+      "templateSha256AtEmit": "3d3c07b164e62e2b3135bb41d1c4715eacc8d9c82e23630d4f12883306b861b7",
+      "emittedSha256": "3d3c07b164e62e2b3135bb41d1c4715eacc8d9c82e23630d4f12883306b861b7"
+    },
+    "docs/agdr/AgDR-0129-opentelemetry-sdk-setup-via-alloy.md": {
+      "templatePath": "docs/agdr/AgDR-0129-opentelemetry-sdk-setup-via-alloy.md",
+      "templateSha256AtEmit": "1afc98ea5ec64b88d58533573e89a737de5d0c922dd436f0df301da3743aeacd",
+      "emittedSha256": "1afc98ea5ec64b88d58533573e89a737de5d0c922dd436f0df301da3743aeacd"
+    },
+    "docs/agdr/AgDR-0130-sre-slo-performance-budgets-google-sre-workbook-core-web-vitals.md": {
+      "templatePath": "docs/agdr/AgDR-0130-sre-slo-performance-budgets-google-sre-workbook-core-web-vitals.md",
+      "templateSha256AtEmit": "f7822a2e5064228d06ccd7df1a01b9ffe2e7e42674154c0c7aa91a572041a6a9",
+      "emittedSha256": "f7822a2e5064228d06ccd7df1a01b9ffe2e7e42674154c0c7aa91a572041a6a9"
+    },
+    "docs/agdr/AgDR-0131-application-security-baseline-owasp-asvs-l2.md": {
+      "templatePath": "docs/agdr/AgDR-0131-application-security-baseline-owasp-asvs-l2.md",
+      "templateSha256AtEmit": "bc023b4dc2011b83d73908f3bfa890308d9a5495abb0f35467d5dee10f223e04",
+      "emittedSha256": "bc023b4dc2011b83d73908f3bfa890308d9a5495abb0f35467d5dee10f223e04",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0132-infrastructure-hardening-cis-benchmarks.md": {
+      "templatePath": "docs/agdr/AgDR-0132-infrastructure-hardening-cis-benchmarks.md",
+      "templateSha256AtEmit": "9c91e5635d20cd93adbdec4b440509fed06740c35cc22f151fd6803347a59572",
+      "emittedSha256": "9c91e5635d20cd93adbdec4b440509fed06740c35cc22f151fd6803347a59572"
+    },
+    "docs/agdr/AgDR-0133-privacy-gdpr-data-lifecycle-umbrella.md": {
+      "templatePath": "docs/agdr/AgDR-0133-privacy-gdpr-data-lifecycle-umbrella.md",
+      "templateSha256AtEmit": "5668f0a60817b922dd78040fc4db2e0673734831f1ecdc39ec1247fffa9a264e",
+      "emittedSha256": "5668f0a60817b922dd78040fc4db2e0673734831f1ecdc39ec1247fffa9a264e"
+    },
+    "docs/agdr/AgDR-0134-supply-chain-integrity-slsa-l3-sbom-cyclonedx.md": {
+      "templatePath": "docs/agdr/AgDR-0134-supply-chain-integrity-slsa-l3-sbom-cyclonedx.md",
+      "templateSha256AtEmit": "8f937dd1b5ce2664466f3db2123b0eb6703158fdc504bdd1f18ca5368336e38a",
+      "emittedSha256": "8f937dd1b5ce2664466f3db2123b0eb6703158fdc504bdd1f18ca5368336e38a"
+    },
+    "docs/agdr/AgDR-0135-casl-postgres-rls-as-authorization-stack.md": {
+      "templatePath": "docs/agdr/AgDR-0135-casl-postgres-rls-as-authorization-stack.md",
+      "templateSha256AtEmit": "9d33fd81d863cf0b6214a759ae8193ee0248c4bb062d4a740ed7f9bae5b05ae7",
+      "emittedSha256": "9d33fd81d863cf0b6214a759ae8193ee0248c4bb062d4a740ed7f9bae5b05ae7"
+    },
+    "docs/agdr/AgDR-0136-audit-logs-postgres-immutable-tamper-evident.md": {
+      "templatePath": "docs/agdr/AgDR-0136-audit-logs-postgres-immutable-tamper-evident.md",
+      "templateSha256AtEmit": "7ad46711364f3bac70bccd844841f82086235bcc8f39d494fb0d4d5e3a97a69e",
+      "emittedSha256": "7ad46711364f3bac70bccd844841f82086235bcc8f39d494fb0d4d5e3a97a69e",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0137-fail2ban-as-host-level-intrusion-prevention.md": {
+      "templatePath": "docs/agdr/AgDR-0137-fail2ban-as-host-level-intrusion-prevention.md",
+      "templateSha256AtEmit": "9f49bf34dda0dccf9eb220e7571541e3661f1d1b9253c81db088db46289d2453",
+      "emittedSha256": "9f49bf34dda0dccf9eb220e7571541e3661f1d1b9253c81db088db46289d2453"
+    },
+    "docs/agdr/AgDR-0138-semgrep-ce-as-sast-tool.md": {
+      "templatePath": "docs/agdr/AgDR-0138-semgrep-ce-as-sast-tool.md",
+      "templateSha256AtEmit": "87febf8196945e4659c2527fd50ef101d832ff0fdd0650ee1623d7e85f73afa8",
+      "emittedSha256": "87febf8196945e4659c2527fd50ef101d832ff0fdd0650ee1623d7e85f73afa8"
+    },
+    "docs/agdr/AgDR-0139-trufflehog-v3-as-ci-secret-deep-scan.md": {
+      "templatePath": "docs/agdr/AgDR-0139-trufflehog-v3-as-ci-secret-deep-scan.md",
+      "templateSha256AtEmit": "501f7be9e7276390b24067712939117afc12e8ed68e98370bbc4c13c0f74cf01",
+      "emittedSha256": "501f7be9e7276390b24067712939117afc12e8ed68e98370bbc4c13c0f74cf01"
+    },
+    "docs/agdr/AgDR-0140-trivy-as-container-image-scanner.md": {
+      "templatePath": "docs/agdr/AgDR-0140-trivy-as-container-image-scanner.md",
+      "templateSha256AtEmit": "c148154702139ae4cb358e35655ddd286239e08ff2d8164e6f6a517b4baf994b",
+      "emittedSha256": "c148154702139ae4cb358e35655ddd286239e08ff2d8164e6f6a517b4baf994b"
+    },
+    "docs/agdr/AgDR-0141-accessibility-wcag-2-2-aa-wai-aria-apg-as-the-accessibility-target.md": {
+      "templatePath": "docs/agdr/AgDR-0141-accessibility-wcag-2-2-aa-wai-aria-apg-as-the-accessibility-target.md",
+      "templateSha256AtEmit": "0a8a75c2c4a2c344a1130d24ff5f85c3624806c499e07278e3ed20c7633b75b3",
+      "emittedSha256": "0a8a75c2c4a2c344a1130d24ff5f85c3624806c499e07278e3ed20c7633b75b3"
+    },
+    "docs/agdr/AgDR-0142-lighthouse-ci-as-performance-budget-enforcement.md": {
+      "templatePath": "docs/agdr/AgDR-0142-lighthouse-ci-as-performance-budget-enforcement.md",
+      "templateSha256AtEmit": "a69e9619c44fa1f48835ccbc36b99044c9f44bdd02cb2d2e85d42e8f6a20f7c4",
+      "emittedSha256": "a69e9619c44fa1f48835ccbc36b99044c9f44bdd02cb2d2e85d42e8f6a20f7c4"
+    },
+    "docs/agdr/AgDR-0143-k6-as-load-testing-tool-with-smoke-in-ci-and-full-on-demand.md": {
+      "templatePath": "docs/agdr/AgDR-0143-k6-as-load-testing-tool-with-smoke-in-ci-and-full-on-demand.md",
+      "templateSha256AtEmit": "dbe9a5b968c66b3a90abccb35e33951a5b77a73dc87cb0854612df6de9f2a41f",
+      "emittedSha256": "dbe9a5b968c66b3a90abccb35e33951a5b77a73dc87cb0854612df6de9f2a41f"
+    },
+    "docs/agdr/AgDR-0144-diataxis-as-documentation-structure-framework.md": {
+      "templatePath": "docs/agdr/AgDR-0144-diataxis-as-documentation-structure-framework.md",
+      "templateSha256AtEmit": "041abf234ff4d3d937c28e8c4972e5a9b665d6d7d2462228db34e19b4188d538",
+      "emittedSha256": "041abf234ff4d3d937c28e8c4972e5a9b665d6d7d2462228db34e19b4188d538"
+    },
+    "docs/agdr/AgDR-0145-astro-starlight-as-external-product-docs-stack.md": {
+      "templatePath": "docs/agdr/AgDR-0145-astro-starlight-as-external-product-docs-stack.md",
+      "templateSha256AtEmit": "648d9f3ede165ea9d680ef9d420f2bde61cd6627ac6be38efbd8234ad8ac0cc3",
+      "emittedSha256": "648d9f3ede165ea9d680ef9d420f2bde61cd6627ac6be38efbd8234ad8ac0cc3"
+    },
+    "docs/agdr/AgDR-0146-in-app-help-driver-js-component-patterns.md": {
+      "templatePath": "docs/agdr/AgDR-0146-in-app-help-driver-js-component-patterns.md",
+      "templateSha256AtEmit": "569a1804ea34f0a670934241cd2cc628a4fe33793d896c51bf5f940a5d22687a",
+      "emittedSha256": "569a1804ea34f0a670934241cd2cc628a4fe33793d896c51bf5f940a5d22687a"
+    },
+    "docs/agdr/AgDR-0147-architecture-documentation-c4-vocabulary-informal-mermaid-and-agdrs.md": {
+      "templatePath": "docs/agdr/AgDR-0147-architecture-documentation-c4-vocabulary-informal-mermaid-and-agdrs.md",
+      "templateSha256AtEmit": "abf3788d86dd47e2f15d774cd0ad173da55ac30710c4fa066321610153b9f217",
+      "emittedSha256": "abf3788d86dd47e2f15d774cd0ad173da55ac30710c4fa066321610153b9f217"
+    },
+    "docs/agdr/AgDR-0148-unleash-as-feature-flag-platform-with-openfeature-sdk.md": {
+      "templatePath": "docs/agdr/AgDR-0148-unleash-as-feature-flag-platform-with-openfeature-sdk.md",
+      "templateSha256AtEmit": "0634be0f2ba211d913dd035cd2772c489f68886f9396df6100f99b94d3ec5218",
+      "emittedSha256": "0634be0f2ba211d913dd035cd2772c489f68886f9396df6100f99b94d3ec5218"
+    },
+    "docs/agdr/AgDR-0149-metabase-postgres-domain-events-as-product-analytics.md": {
+      "templatePath": "docs/agdr/AgDR-0149-metabase-postgres-domain-events-as-product-analytics.md",
+      "templateSha256AtEmit": "29de2377bed8d28c3f134895810f9c8c71e2a5883dc122ff0ea1978c1a61d31e",
+      "emittedSha256": "29de2377bed8d28c3f134895810f9c8c71e2a5883dc122ff0ea1978c1a61d31e"
+    },
+    "docs/agdr/AgDR-0150-devcontainer-and-mise-as-reproducible-dev-environment.md": {
+      "templatePath": "docs/agdr/AgDR-0150-devcontainer-and-mise-as-reproducible-dev-environment.md",
+      "templateSha256AtEmit": "42f9c7d647220d23d3f99642db66eb70a539a1258dd74b9a2b444076f9e94b50",
+      "emittedSha256": "42f9c7d647220d23d3f99642db66eb70a539a1258dd74b9a2b444076f9e94b50",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0151-just-as-root-task-runner.md": {
+      "templatePath": "docs/agdr/AgDR-0151-just-as-root-task-runner.md",
+      "templateSha256AtEmit": "6c84360e797b2bd326af932a0923f41f1b04e4135281f643a32b61bdaeb0173c",
+      "emittedSha256": "6c84360e797b2bd326af932a0923f41f1b04e4135281f643a32b61bdaeb0173c"
+    },
+    "docs/agdr/AgDR-0152-twelve-factor-app-as-deployment-philosophy-with-monorepo-carveout.md": {
+      "templatePath": "docs/agdr/AgDR-0152-twelve-factor-app-as-deployment-philosophy-with-monorepo-carveout.md",
+      "templateSha256AtEmit": "23314a12cf65b05cb6549660b11240d77fcd7404337dd737b902d33aaefbfd56",
+      "emittedSha256": "23314a12cf65b05cb6549660b11240d77fcd7404337dd737b902d33aaefbfd56"
+    },
+    "docs/agdr/AgDR-0153-backup-disaster-recovery-runbook-nist-sp-800-34-aws-well-architected.md": {
+      "templatePath": "docs/agdr/AgDR-0153-backup-disaster-recovery-runbook-nist-sp-800-34-aws-well-architected.md",
+      "templateSha256AtEmit": "e3880b908540940f0ea2f7309afe8ae0bc15953f5fca8ff91c4285e42fba1b13",
+      "emittedSha256": "e3880b908540940f0ea2f7309afe8ae0bc15953f5fca8ff91c4285e42fba1b13"
+    },
+    "docs/agdr/AgDR-0154-clean-code-principles-and-refactoring-discipline.md": {
+      "templatePath": "docs/agdr/AgDR-0154-clean-code-principles-and-refactoring-discipline.md",
+      "templateSha256AtEmit": "2a0ac73ec66f6e5d9dadabb05ad3cb40bea83073e2c84111b5331b26b859d8ed",
+      "emittedSha256": "2a0ac73ec66f6e5d9dadabb05ad3cb40bea83073e2c84111b5331b26b859d8ed"
+    },
+    "docs/agdr/AgDR-0155-pull-request-review-process-google-eng-microsoft-playbook.md": {
+      "templatePath": "docs/agdr/AgDR-0155-pull-request-review-process-google-eng-microsoft-playbook.md",
+      "templateSha256AtEmit": "9ef8ab601529d24c8e2598fd278156f87b022d2ad4af77ece81226f9cde4004c",
+      "emittedSha256": "9ef8ab601529d24c8e2598fd278156f87b022d2ad4af77ece81226f9cde4004c"
+    },
+    "docs/agdr/AgDR-0156-architectural-fitness-functions-neal-ford.md": {
+      "templatePath": "docs/agdr/AgDR-0156-architectural-fitness-functions-neal-ford.md",
+      "templateSha256AtEmit": "34dfea92ffba4a9d2b68139c8998988627e0d59e5c5dabf70f2a75f90a7c3f30",
+      "emittedSha256": "34dfea92ffba4a9d2b68139c8998988627e0d59e5c5dabf70f2a75f90a7c3f30"
+    },
+    "docs/agdr/AgDR-0157-opencode-as-primary-ai-coding-agent.md": {
+      "templatePath": "docs/agdr/AgDR-0157-opencode-as-primary-ai-coding-agent.md",
+      "templateSha256AtEmit": "21c01400f1b292fa49ca4bfec2206a3afd63fcbe6385be796953b0712e10fb65",
+      "emittedSha256": "21c01400f1b292fa49ca4bfec2206a3afd63fcbe6385be796953b0712e10fb65",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0158-agents-md-as-canonical-agent-config-entrypoint.md": {
+      "templatePath": "docs/agdr/AgDR-0158-agents-md-as-canonical-agent-config-entrypoint.md",
+      "templateSha256AtEmit": "9e866563a4e6aa83acfa7b77feb3caf729b17cbe3d054218f358fd39687adadd",
+      "emittedSha256": "9e866563a4e6aa83acfa7b77feb3caf729b17cbe3d054218f358fd39687adadd"
+    },
+    "docs/agdr/AgDR-0159-agents-md-authoring-discipline.md": {
+      "templatePath": "docs/agdr/AgDR-0159-agents-md-authoring-discipline.md",
+      "templateSha256AtEmit": "f043ab7ca2842002b641607482f5543ed0c0719a3fabf94695b17e93fc0e1703",
+      "emittedSha256": "f043ab7ca2842002b641607482f5543ed0c0719a3fabf94695b17e93fc0e1703"
+    },
+    "docs/agdr/AgDR-0160-llm-behavioural-guardrails-baseline.md": {
+      "templatePath": "docs/agdr/AgDR-0160-llm-behavioural-guardrails-baseline.md",
+      "templateSha256AtEmit": "a9783c68f9c70778e69103149b24b373252e68c8c5d3d62aaa7d39bf2bb3e66c",
+      "emittedSha256": "a9783c68f9c70778e69103149b24b373252e68c8c5d3d62aaa7d39bf2bb3e66c"
+    },
+    "docs/agdr/AgDR-0161-adversarial-input-discipline.md": {
+      "templatePath": "docs/agdr/AgDR-0161-adversarial-input-discipline.md",
+      "templateSha256AtEmit": "0acef9b360f709eafeaf9260569e7bf033d624adf99749a7afb2e910b8cc60fb",
+      "emittedSha256": "0acef9b360f709eafeaf9260569e7bf033d624adf99749a7afb2e910b8cc60fb"
+    },
+    "docs/agdr/AgDR-0162-ai-agent-tool-permission-baseline.md": {
+      "templatePath": "docs/agdr/AgDR-0162-ai-agent-tool-permission-baseline.md",
+      "templateSha256AtEmit": "93e40129b49d1ebc2b3bf9bee796e5900e69fa25ab2ad10e571763824d0cbd61",
+      "emittedSha256": "93e40129b49d1ebc2b3bf9bee796e5900e69fa25ab2ad10e571763824d0cbd61"
+    },
+    "docs/agdr/AgDR-0163-ai-agent-secret-handling-rules.md": {
+      "templatePath": "docs/agdr/AgDR-0163-ai-agent-secret-handling-rules.md",
+      "templateSha256AtEmit": "8a1cbb1c42dbb5a2aeb37556b7ba579125ea7f923c05c7b215c662d6adf372e1",
+      "emittedSha256": "8a1cbb1c42dbb5a2aeb37556b7ba579125ea7f923c05c7b215c662d6adf372e1"
+    },
+    "docs/agdr/AgDR-0164-ai-agent-budget-guardrails.md": {
+      "templatePath": "docs/agdr/AgDR-0164-ai-agent-budget-guardrails.md",
+      "templateSha256AtEmit": "07fbcad111fe00243ff2619b0e1210914a7f542473d6c6e0fc7ad46f06a66637",
+      "emittedSha256": "07fbcad111fe00243ff2619b0e1210914a7f542473d6c6e0fc7ad46f06a66637"
+    },
+    "docs/agdr/AgDR-0165-aibom-mcp-plugin-model-provenance.md": {
+      "templatePath": "docs/agdr/AgDR-0165-aibom-mcp-plugin-model-provenance.md",
+      "templateSha256AtEmit": "8aaf2d2de04a500e6b9873bc2f4ea79deb1f3564df322a4760dbb9d3d304bbab",
+      "emittedSha256": "8aaf2d2de04a500e6b9873bc2f4ea79deb1f3564df322a4760dbb9d3d304bbab"
+    },
+    "docs/agdr/AgDR-0166-ai-generated-code-provenance.md": {
+      "templatePath": "docs/agdr/AgDR-0166-ai-generated-code-provenance.md",
+      "templateSha256AtEmit": "f9b4df71b004b28805a737bfe6389a5975aea3663f9a59bc3d33fe11c1a718ae",
+      "emittedSha256": "f9b4df71b004b28805a737bfe6389a5975aea3663f9a59bc3d33fe11c1a718ae"
+    },
+    "docs/agdr/AgDR-0167-single-agent-default-with-bounded-sub-agent-delegation.md": {
+      "templatePath": "docs/agdr/AgDR-0167-single-agent-default-with-bounded-sub-agent-delegation.md",
+      "templateSha256AtEmit": "8736f8fad41ec2e27b7b3ba61f8b9811eaf4c11fe260b4ed6e6e89a0231a63ac",
+      "emittedSha256": "8736f8fad41ec2e27b7b3ba61f8b9811eaf4c11fe260b4ed6e6e89a0231a63ac"
+    },
+    "docs/agdr/AgDR-0168-long-running-agent-session-continuity.md": {
+      "templatePath": "docs/agdr/AgDR-0168-long-running-agent-session-continuity.md",
+      "templateSha256AtEmit": "ec208068d8f4299b59b08b3f4af04a4498b18ca182cb36b292a84b483b05c1b1",
+      "emittedSha256": "ec208068d8f4299b59b08b3f4af04a4498b18ca182cb36b292a84b483b05c1b1"
+    },
+    "docs/agdr/AgDR-0169-parallel-agent-isolation-via-just-recipe-and-pnpm-worktrees.md": {
+      "templatePath": "docs/agdr/AgDR-0169-parallel-agent-isolation-via-just-recipe-and-pnpm-worktrees.md",
+      "templateSha256AtEmit": "b31cade8a07af302c760b0d91d3153200b39895d6c8479eceb5178f5577f0a6c",
+      "emittedSha256": "b31cade8a07af302c760b0d91d3153200b39895d6c8479eceb5178f5577f0a6c",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0170-ntfy-push-notifications-for-ambiguous-decision-points.md": {
+      "templatePath": "docs/agdr/AgDR-0170-ntfy-push-notifications-for-ambiguous-decision-points.md",
+      "templateSha256AtEmit": "4eaf555bf5e409f94b7c70759287c7ed220b197df135be5d23c22bdc310325e0",
+      "emittedSha256": "4eaf555bf5e409f94b7c70759287c7ed220b197df135be5d23c22bdc310325e0",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0171-opencode-serve-remote-piloting-runbook.md": {
+      "templatePath": "docs/agdr/AgDR-0171-opencode-serve-remote-piloting-runbook.md",
+      "templateSha256AtEmit": "4a9c90be2cbf8db831e422e4d524f6bdedce92937c632a25db9bdd07855fcb38",
+      "emittedSha256": "4a9c90be2cbf8db831e422e4d524f6bdedce92937c632a25db9bdd07855fcb38",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0172-mcp-servers-baseline-context7-default-with-tier-b-opt-in.md": {
+      "templatePath": "docs/agdr/AgDR-0172-mcp-servers-baseline-context7-default-with-tier-b-opt-in.md",
+      "templateSha256AtEmit": "7c2357c6e40de8366564487202c7c2dce68655feac5399c98f0f2017e7b6b0a3",
+      "emittedSha256": "7c2357c6e40de8366564487202c7c2dce68655feac5399c98f0f2017e7b6b0a3"
+    },
+    "docs/agdr/AgDR-0173-trusted-sources-for-llm-evaluation.md": {
+      "templatePath": "docs/agdr/AgDR-0173-trusted-sources-for-llm-evaluation.md",
+      "templateSha256AtEmit": "52781c82d02aca5498c91e1339165c31c1b54497fb25c023eefca99829de2e3f",
+      "emittedSha256": "52781c82d02aca5498c91e1339165c31c1b54497fb25c023eefca99829de2e3f"
+    },
+    "docs/agdr/AgDR-0174-anthropic-direct-and-openrouter-with-litellm-proxy-as-llm-provider-stack.md": {
+      "templatePath": "docs/agdr/AgDR-0174-anthropic-direct-and-openrouter-with-litellm-proxy-as-llm-provider-stack.md",
+      "templateSha256AtEmit": "06ff578e37cb2e759c29dbae3e1217c33b553dc156f0fe3b95dfe792e50f015b",
+      "emittedSha256": "06ff578e37cb2e759c29dbae3e1217c33b553dc156f0fe3b95dfe792e50f015b",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0175-pr-agent-oss-as-ai-pr-reviewer-with-warn-only-default.md": {
+      "templatePath": "docs/agdr/AgDR-0175-pr-agent-oss-as-ai-pr-reviewer-with-warn-only-default.md",
+      "templateSha256AtEmit": "dd8d86ac39d146eaa56e6c34b582e0b88e03625ca5c449d422103d7b73840bb7",
+      "emittedSha256": "dd8d86ac39d146eaa56e6c34b582e0b88e03625ca5c449d422103d7b73840bb7"
+    },
+    "docs/agdr/AgDR-0176-citation-source-quality-extension.md": {
+      "templatePath": "docs/agdr/AgDR-0176-citation-source-quality-extension.md",
+      "templateSha256AtEmit": "5727b4a525c213fc9dc8b02d6c1bae29e793f9404b27d8ea54d6afbb58034ff4",
+      "emittedSha256": "5727b4a525c213fc9dc8b02d6c1bae29e793f9404b27d8ea54d6afbb58034ff4"
+    },
+    "docs/agdr/AgDR-0177-synthesis-kind-extension.md": {
+      "templatePath": "docs/agdr/AgDR-0177-synthesis-kind-extension.md",
+      "templateSha256AtEmit": "0221233acdb8cfede08744b9ee26597980e5841fc4196c1b21f0c390b84c8bfa",
+      "emittedSha256": "0221233acdb8cfede08744b9ee26597980e5841fc4196c1b21f0c390b84c8bfa"
+    },
+    "docs/agdr/AgDR-0178-tier-3-4-fitness-function-follow-through-audit-log-prometheus.md": {
+      "templatePath": "docs/agdr/AgDR-0178-tier-3-4-fitness-function-follow-through-audit-log-prometheus.md",
+      "templateSha256AtEmit": "fe571583620c77e89ee0708a65aae8cb7376904c97ba5d61e728ddfb18bc5c6a",
+      "emittedSha256": "fe571583620c77e89ee0708a65aae8cb7376904c97ba5d61e728ddfb18bc5c6a"
+    },
+    "docs/agdr/AgDR-0179-host-cve-management-unattended-upgrades-needrestart-debsecan-vuls.md": {
+      "templatePath": "docs/agdr/AgDR-0179-host-cve-management-unattended-upgrades-needrestart-debsecan-vuls.md",
+      "templateSha256AtEmit": "258cb55f9df6eef36b7c5cd3b388de02f7bf1f368a0d907488bce7a86725c5bd",
+      "emittedSha256": "258cb55f9df6eef36b7c5cd3b388de02f7bf1f368a0d907488bce7a86725c5bd",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0180-os-baseline-audit-lynis-aide.md": {
+      "templatePath": "docs/agdr/AgDR-0180-os-baseline-audit-lynis-aide.md",
+      "templateSha256AtEmit": "35aa3e34b41e2e2186ed4a17b81e70f867d5d7173e4d166ce2c04f9311042353",
+      "emittedSha256": "35aa3e34b41e2e2186ed4a17b81e70f867d5d7173e4d166ce2c04f9311042353",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0181-config-drift-detection-ansible-check-diff.md": {
+      "templatePath": "docs/agdr/AgDR-0181-config-drift-detection-ansible-check-diff.md",
+      "templateSha256AtEmit": "12ad9431be33d61759efda0c75e1549bb32a7ef3d2b77583e5b654ed93808044",
+      "emittedSha256": "12ad9431be33d61759efda0c75e1549bb32a7ef3d2b77583e5b654ed93808044",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0182-ai-agent-grounding-tool-choice-and-grep.md": {
+      "templatePath": "docs/agdr/AgDR-0182-ai-agent-grounding-tool-choice-and-grep.md",
+      "templateSha256AtEmit": "c1977744effae7cece1cb054176dde09e3ee70c49f9873cb1ea7d6ee35f719e3",
+      "emittedSha256": "c1977744effae7cece1cb054176dde09e3ee70c49f9873cb1ea7d6ee35f719e3",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0183-argon2id-as-password-hashing-with-owasp-parameters.md": {
+      "templatePath": "docs/agdr/AgDR-0183-argon2id-as-password-hashing-with-owasp-parameters.md",
+      "templateSha256AtEmit": "f3055682d5caa26ca2f0247928274559a47e845f7c77ef6ce92f564641248aa7",
+      "emittedSha256": "f3055682d5caa26ca2f0247928274559a47e845f7c77ef6ce92f564641248aa7"
+    },
+    "docs/agdr/AgDR-0184-hibp-password-breach-check-on-registration-and-reset.md": {
+      "templatePath": "docs/agdr/AgDR-0184-hibp-password-breach-check-on-registration-and-reset.md",
+      "templateSha256AtEmit": "e207644b278af074d376057110ce0a44435e8d3cb00ef666ae1465e956f4faa9",
+      "emittedSha256": "e207644b278af074d376057110ce0a44435e8d3cb00ef666ae1465e956f4faa9"
+    },
+    "docs/agdr/AgDR-0185-totp-mfa-with-recovery-codes-as-second-factor.md": {
+      "templatePath": "docs/agdr/AgDR-0185-totp-mfa-with-recovery-codes-as-second-factor.md",
+      "templateSha256AtEmit": "4baff4d1ab84e770b1d6b7b14669235af218b8060e6d0f8a531cf4a237677ff3",
+      "emittedSha256": "4baff4d1ab84e770b1d6b7b14669235af218b8060e6d0f8a531cf4a237677ff3"
+    },
+    "docs/agdr/AgDR-0186-session-policy-db-tracked-max-concurrent-device-fingerprint-refresh-rotation.md": {
+      "templatePath": "docs/agdr/AgDR-0186-session-policy-db-tracked-max-concurrent-device-fingerprint-refresh-rotation.md",
+      "templateSha256AtEmit": "4771618705dbe415f16389f17dc0ccbb9d8fba2be6e8f8dd82617767dad5b4a9",
+      "emittedSha256": "4771618705dbe415f16389f17dc0ccbb9d8fba2be6e8f8dd82617767dad5b4a9"
+    },
+    "docs/agdr/AgDR-0187-oauth-sso-google-and-generic-oidc-as-paved-road-baseline.md": {
+      "templatePath": "docs/agdr/AgDR-0187-oauth-sso-google-and-generic-oidc-as-paved-road-baseline.md",
+      "templateSha256AtEmit": "c99720a1a5300e32c09307bf9ca2e9d392e7e162dca4db14374ca75517c5334a",
+      "emittedSha256": "c99720a1a5300e32c09307bf9ca2e9d392e7e162dca4db14374ca75517c5334a"
+    },
+    "docs/agdr/AgDR-0188-email-verification-and-password-reset-via-tokenized-urls.md": {
+      "templatePath": "docs/agdr/AgDR-0188-email-verification-and-password-reset-via-tokenized-urls.md",
+      "templateSha256AtEmit": "e9f178a05ba8b30543ffe19d6585c7a9f61913154b1514cd4bc9d9577a1333cb",
+      "emittedSha256": "e9f178a05ba8b30543ffe19d6585c7a9f61913154b1514cd4bc9d9577a1333cb"
+    },
+    "docs/agdr/AgDR-0189-netbird-as-paved-road-vpn-for-remote-agent-piloting.md": {
+      "templatePath": "docs/agdr/AgDR-0189-netbird-as-paved-road-vpn-for-remote-agent-piloting.md",
+      "templateSha256AtEmit": "25143a5dffc200c36b202cf38ac76be03b444927a5f70c0dc95f9b24863a4ac6",
+      "emittedSha256": "25143a5dffc200c36b202cf38ac76be03b444927a5f70c0dc95f9b24863a4ac6"
+    },
+    "docs/agdr/AgDR-0190-lf-as-universal-line-ending-policy.md": {
+      "templatePath": "docs/agdr/AgDR-0190-lf-as-universal-line-ending-policy.md",
+      "templateSha256AtEmit": "dd181e5418e204789570eac788ae8850729aca7ccb33e48795cc70127bfd2f13",
+      "emittedSha256": "dd181e5418e204789570eac788ae8850729aca7ccb33e48795cc70127bfd2f13"
+    },
+    "docs/agdr/AgDR-0191-nested-agents-md-per-package.md": {
+      "templatePath": "docs/agdr/AgDR-0191-nested-agents-md-per-package.md",
+      "templateSha256AtEmit": "f2555890702659cc30cd411c1437eb65940de0d38cafbd3369ddb922df46ee04",
+      "emittedSha256": "f2555890702659cc30cd411c1437eb65940de0d38cafbd3369ddb922df46ee04"
+    },
+    "docs/agdr/AgDR-0192-agents-md-maintenance-discipline.md": {
+      "templatePath": "docs/agdr/AgDR-0192-agents-md-maintenance-discipline.md",
+      "templateSha256AtEmit": "23815bc124f62f9a25d240bf56879761be73bb43196d2a781faf984d64a6f652",
+      "emittedSha256": "23815bc124f62f9a25d240bf56879761be73bb43196d2a781faf984d64a6f652",
+      "mode": "managed"
+    },
+    "docs/agdr/AgDR-0193-commonjs-with-require-esm-bridge-as-backend-module-system.md": {
+      "templatePath": "docs/agdr/AgDR-0193-commonjs-with-require-esm-bridge-as-backend-module-system.md",
+      "templateSha256AtEmit": "7ecef28c5c5b70f9fb0936b1e120ed0ee1766270ac0229e259d1151d22a402d4",
+      "emittedSha256": "7ecef28c5c5b70f9fb0936b1e120ed0ee1766270ac0229e259d1151d22a402d4"
+    },
+    "docs/agdr/AgDR-0194-kubelet-image-garbage-collection-tuning-for-disk-constrained-nodes.md": {
+      "templatePath": "docs/agdr/AgDR-0194-kubelet-image-garbage-collection-tuning-for-disk-constrained-nodes.md",
+      "templateSha256AtEmit": "ac3ae37f988ff8e3e7f881b56592aa70cb111d384add37b15b60e397bfab5e57",
+      "emittedSha256": "ac3ae37f988ff8e3e7f881b56592aa70cb111d384add37b15b60e397bfab5e57"
+    },
+    "docs/agdr/AgDR-0195-systemd-timer-for-periodic-docker-volume-and-image-prune.md": {
+      "templatePath": "docs/agdr/AgDR-0195-systemd-timer-for-periodic-docker-volume-and-image-prune.md",
+      "templateSha256AtEmit": "d7805c5208007f5dbb2fcec20c681a9248dd4b51c8b2ad90eb8bc6b4ed85053d",
+      "emittedSha256": "d7805c5208007f5dbb2fcec20c681a9248dd4b51c8b2ad90eb8bc6b4ed85053d"
+    },
+    "docs/agdr/AgDR-0196-forgejo-container-registry-retention-policy.md": {
+      "templatePath": "docs/agdr/AgDR-0196-forgejo-container-registry-retention-policy.md",
+      "templateSha256AtEmit": "27bb2bbe6d02b2afb531ff2806364964dd91ead1e16b429f0d8d5705cdac6488",
+      "emittedSha256": "27bb2bbe6d02b2afb531ff2806364964dd91ead1e16b429f0d8d5705cdac6488"
+    },
+    "docs/agdr/README.md": {
+      "templatePath": "docs/agdr/README.md",
+      "templateSha256AtEmit": "d0747b624c5071e9f59998f856eb6575f4814b9f4b43a0f715a783febedbabaf",
+      "emittedSha256": "d0747b624c5071e9f59998f856eb6575f4814b9f4b43a0f715a783febedbabaf"
+    },
+    "docs/architecture/README.md": {
+      "templatePath": "templates/monorepo-base/docs/architecture/README.md",
+      "agdrId": "AgDR-0147",
+      "templateSha256AtEmit": "acb881332657cf87b1cadc15b88a8f7f7ab8a18532276a28f68cec28f8f39e1f",
+      "emittedSha256": "acb881332657cf87b1cadc15b88a8f7f7ab8a18532276a28f68cec28f8f39e1f",
+      "mode": "managed"
+    },
+    "docs/explanation/README.md": {
+      "templatePath": "templates/monorepo-base/docs/explanation/README.md",
+      "templateSha256AtEmit": "4502ff44d0dbe788652955b4897a9c669f17d396120d5878323c3c4ae486b569",
+      "emittedSha256": "4502ff44d0dbe788652955b4897a9c669f17d396120d5878323c3c4ae486b569"
+    },
+    "docs/how-to/README.md": {
+      "templatePath": "templates/monorepo-base/docs/how-to/README.md",
+      "templateSha256AtEmit": "18ffbdb203de858477acfc24ff8b5e002bb9685ef09e3eaced9f36c85be3b3dc",
+      "emittedSha256": "18ffbdb203de858477acfc24ff8b5e002bb9685ef09e3eaced9f36c85be3b3dc",
+      "mode": "managed"
+    },
+    "docs/reference/README.md": {
+      "templatePath": "templates/monorepo-base/docs/reference/README.md",
+      "templateSha256AtEmit": "4baf1712d579aef00036e1cc1ec9bd8be95417b82dce19846cdca8afcd6a41cb",
+      "emittedSha256": "4baf1712d579aef00036e1cc1ec9bd8be95417b82dce19846cdca8afcd6a41cb"
+    },
+    "docs/tutorials/README.md": {
+      "templatePath": "templates/monorepo-base/docs/tutorials/README.md",
+      "templateSha256AtEmit": "52219036522a23943328d9b31de66c8683a81901873d0fc3fe63aa8615fa60fc",
+      "emittedSha256": "52219036522a23943328d9b31de66c8683a81901873d0fc3fe63aa8615fa60fc"
+    },
+    "eslint.config.js": {
+      "templatePath": "templates/monorepo-base/eslint.config.js",
+      "templateSha256AtEmit": "b7738984ec6f6c9fb4226bb2f31d0783b1bf503e479da66f6e301057ecfcaaab",
+      "emittedSha256": "1dd6cb8b4bd2fd20af29ecacc64b391379218dddacdb3dce46a13fee1be52e35",
+      "mode": "scaffold-once"
+    },
+    "justfile": {
+      "templatePath": "templates/monorepo-base/justfile",
+      "agdrId": "AgDR-0169",
+      "templateSha256AtEmit": "113936f5102a4ca83c29034d62c5ff9291c12e758a000c1c05d6629c545a163b",
+      "emittedSha256": "113936f5102a4ca83c29034d62c5ff9291c12e758a000c1c05d6629c545a163b"
+    },
+    "load/smoke.js": {
+      "templatePath": "templates/tests/load/smoke.js",
+      "templateSha256AtEmit": "f4cfc0b3b6e916ff99debba55fd7ba710644d7c4f8d985e799be830a426dd280",
+      "emittedSha256": "f4cfc0b3b6e916ff99debba55fd7ba710644d7c4f8d985e799be830a426dd280"
+    },
+    "opencode.json": {
+      "templatePath": "templates/opencode.json",
+      "templateSha256AtEmit": "f6285bca079d9eae20a22663c7e06ffada89b6e925f8061fef77bf29e872ed68",
+      "emittedSha256": "838ba3b6f8a684a46ad83fffda022414014274efddc8544a562d403c97cd1ba8"
+    },
+    "orval.config.ts": {
+      "templatePath": "templates/frontend/orval.config.ts",
+      "agdrId": "AgDR-0080",
+      "templateSha256AtEmit": "97c1ccb34eb413f650e47b014d0ea8572fff36795d15d5a48ab8375c4b27109a",
+      "emittedSha256": "97c1ccb34eb413f650e47b014d0ea8572fff36795d15d5a48ab8375c4b27109a",
+      "mode": "managed"
+    },
+    "package.json": {
+      "templatePath": "templates/monorepo-base/package.json",
+      "agdrId": "AgDR-0118",
+      "templateSha256AtEmit": "cc3dbfae921f5bef91aa454453a88abb94ec672c697764ca985715c5c6620617",
+      "emittedSha256": "d0f284f4c7d015d45d725107834c8515ac1d774a1008c7f03784eb13e44dba18"
+    },
+    "packages/eslint-config/base.js": {
+      "templatePath": "templates/monorepo-base/packages/eslint-config/base.js",
+      "agdrId": "AgDR-0027",
+      "templateSha256AtEmit": "3a619b53ce4575b43aea32a75c482294166b9ada7608abe1fdcb9537a2a3c4ae",
+      "emittedSha256": "3a619b53ce4575b43aea32a75c482294166b9ada7608abe1fdcb9537a2a3c4ae"
+    },
+    "packages/eslint-config/node.js": {
+      "templatePath": "templates/monorepo-base/packages/eslint-config/node.js",
+      "templateSha256AtEmit": "0f5f6720b94c71607c1b8a3f4858ae47b9924c8fc96c382eec59213d70c6c4ae",
+      "emittedSha256": "0f5f6720b94c71607c1b8a3f4858ae47b9924c8fc96c382eec59213d70c6c4ae",
+      "mode": "managed"
+    },
+    "packages/eslint-config/package.json": {
+      "templatePath": "templates/monorepo-base/packages/eslint-config/package.json",
+      "templateSha256AtEmit": "d37374a7cd371551c92be0e1d5b12437ddbf1a32f544f15e32babad11b02f582",
+      "emittedSha256": "3c6304e62e62bf37a35073674b5c87269e2f8f37f9108f50ffffdd5d1d16b434"
+    },
+    "packages/eslint-config/react.js": {
+      "templatePath": "templates/monorepo-base/packages/eslint-config/react.js",
+      "agdrId": "AgDR-0062",
+      "templateSha256AtEmit": "136922a91fc27a3c4a69bbcff1a385e6af7f8cf75d60a5492987c211005c08d5",
+      "emittedSha256": "136922a91fc27a3c4a69bbcff1a385e6af7f8cf75d60a5492987c211005c08d5"
+    },
+    "packages/tailwind-config/package.json": {
+      "templatePath": "templates/monorepo-base/packages/tailwind-config/package.json",
+      "templateSha256AtEmit": "48278af54ceafb002498e8dc7aa4c4a9e7fa2a1309993e7adb80a703560c0286",
+      "emittedSha256": "8627dd2335616d41ce0b45f690dc0a3946c5f1c1349d71564bbaffcdf615bd8f",
+      "mode": "managed"
+    },
+    "packages/tailwind-config/preset.css": {
+      "templatePath": "templates/monorepo-base/packages/tailwind-config/preset.css",
+      "agdrId": "AgDR-0042",
+      "templateSha256AtEmit": "5d4432d881d0a641ea87bea72330d47993b183d7f476e0a32af18e9d75b30808",
+      "emittedSha256": "5d4432d881d0a641ea87bea72330d47993b183d7f476e0a32af18e9d75b30808",
+      "mode": "managed"
+    },
+    "packages/typescript-config/base.json": {
+      "templatePath": "templates/monorepo-base/packages/typescript-config/base.json",
+      "agdrId": "AgDR-0008",
+      "templateSha256AtEmit": "85d833157710c1094f0da2181df693e085fc98d411e3c5a95e561a0029053234",
+      "emittedSha256": "85d833157710c1094f0da2181df693e085fc98d411e3c5a95e561a0029053234",
+      "mode": "managed"
+    },
+    "packages/typescript-config/node.json": {
+      "templatePath": "templates/monorepo-base/packages/typescript-config/node.json",
+      "templateSha256AtEmit": "b5378d3f9c6995970217dd89f68f3be5f7b6b0d30793f45e85fee6e537f1c984",
+      "emittedSha256": "b5378d3f9c6995970217dd89f68f3be5f7b6b0d30793f45e85fee6e537f1c984",
+      "mode": "managed"
+    },
+    "packages/typescript-config/package.json": {
+      "templatePath": "templates/monorepo-base/packages/typescript-config/package.json",
+      "templateSha256AtEmit": "25b3c0d14678f80c8bd651274690c91679ea7be591a5baf4c0b5ab649b9f19e2",
+      "emittedSha256": "3a424787eb3740be93e81cc367fd9b523cc4d78b51ada1f298b922e5e6a211fe",
+      "mode": "managed"
+    },
+    "packages/typescript-config/react.json": {
+      "templatePath": "templates/monorepo-base/packages/typescript-config/react.json",
+      "templateSha256AtEmit": "a2a57bea1604a352c09b93d7f5e947f91549dec74a63e2147dcc1051c92c5f58",
+      "emittedSha256": "a2a57bea1604a352c09b93d7f5e947f91549dec74a63e2147dcc1051c92c5f58",
+      "mode": "managed"
+    },
+    "playwright.config.ts": {
+      "templatePath": "templates/tests/playwright.config.ts",
+      "agdrId": "AgDR-0115",
+      "templateSha256AtEmit": "9249351668d856a68e9f14a43f247a8895db16fa896467d7981ab3f0dc4a1f66",
+      "emittedSha256": "c439bcfc64c945cf33cdf145afe5aafe36dfcd19984023dc8dd5aad301a14cca"
+    },
+    "pnpm-workspace.yaml": {
+      "templatePath": "templates/monorepo-base/pnpm-workspace.yaml",
+      "agdrId": "AgDR-0021",
+      "templateSha256AtEmit": "c2cb0e91645d9c3022d6ede27c4a4c937b1a225449fe6e6835c9742c42603035",
+      "emittedSha256": "c2cb0e91645d9c3022d6ede27c4a4c937b1a225449fe6e6835c9742c42603035"
+    },
+    "renovate.json": {
+      "templatePath": "templates/ci/renovate.json",
+      "agdrId": "AgDR-0110",
+      "templateSha256AtEmit": "c914978b8e6b3c8bf1b06eeddea35f0b9bdb5cb637a71122afc639399a245148",
+      "emittedSha256": "c914978b8e6b3c8bf1b06eeddea35f0b9bdb5cb637a71122afc639399a245148"
+    },
+    "scripts/lint-migrations.ts": {
+      "templatePath": "templates/monorepo-base/scripts/lint-migrations.ts",
+      "templateSha256AtEmit": "26c947792968ed3136ccd78ff6f78c5cc7e98d3f6173d68c4411e541e192177f",
+      "emittedSha256": "26c947792968ed3136ccd78ff6f78c5cc7e98d3f6173d68c4411e541e192177f",
+      "mode": "managed"
+    },
+    "stryker.config.json": {
+      "templatePath": "templates/tests/stryker.config.json",
+      "agdrId": "AgDR-0121",
+      "templateSha256AtEmit": "835010b662dfd3b418be29b579b7c36f35404d0cd9cdede330504ac5b5a12b37",
+      "emittedSha256": "835010b662dfd3b418be29b579b7c36f35404d0cd9cdede330504ac5b5a12b37",
+      "mode": "managed"
+    },
+    "tsconfig.json": {
+      "templatePath": "templates/monorepo-base/tsconfig.json",
+      "templateSha256AtEmit": "d914464df21627e76201c8d2a7f66f13893e101d52069e2f287c8d5b1e84f38a",
+      "emittedSha256": "d914464df21627e76201c8d2a7f66f13893e101d52069e2f287c8d5b1e84f38a",
+      "mode": "scaffold-once"
+    },
+    "turbo.json": {
+      "templatePath": "templates/monorepo-base/turbo.json",
+      "templateSha256AtEmit": "c0658e09a08f3fa56c27eff1264216946efcecb892cd97540d12bdafc22dc322",
+      "emittedSha256": "c0658e09a08f3fa56c27eff1264216946efcecb892cd97540d12bdafc22dc322",
+      "mode": "managed"
+    },
+    "vitest.config.ts": {
+      "templatePath": "templates/tests/vitest.config.ts",
+      "agdrId": "AgDR-0111",
+      "templateSha256AtEmit": "3ac5dcb169e68cef8c17c0f0777f08092cad16de6d1cf168e3a82a35c7c41773",
+      "emittedSha256": "3ac5dcb169e68cef8c17c0f0777f08092cad16de6d1cf168e3a82a35c7c41773"
+    }
+  }
+}

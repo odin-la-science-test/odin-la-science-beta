@@ -1,0 +1,19 @@
+# Devcontainer workspace overlay — AgDR-0150.
+#
+# Composed on top of deploy/compose/docker-compose.local.yml so the dev backing
+# services (postgres, redis, minio) are defined ONCE (AgDR-0100). This file adds
+# only the long-running workspace container the IDE attaches to; it reaches the
+# backing services by their compose service names (postgres / redis / minio).
+services:
+  workspace:
+    image: mcr.microsoft.com/devcontainers/typescript-node:24-bookworm
+    command: sleep infinity
+    volumes:
+      - ..:/workspaces/OLS:cached
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy

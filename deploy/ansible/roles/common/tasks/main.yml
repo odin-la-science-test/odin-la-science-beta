@@ -1,0 +1,116 @@
+---
+# `common` role — paved-road host baseline (AgDR-0102).
+# Idempotent: SSH hardening, UFW firewall, fail2ban, unattended-upgrades, and
+# the host-baseline security audit crons (Lynis AgDR-0180, docker-bench AgDR-0132).
+
+- name: Update apt cache (valid for 1h)
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: '{{ common_base_packages }}'
+    state: present
+
+# --- SSH hardening (key-only, no root login) ---
+- name: Harden sshd configuration
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '{{ item.regexp }}'
+    line: '{{ item.line }}'
+    state: present
+    validate: 'sshd -t -f %s'
+  loop:
+    - { regexp: '^#?PermitRootLogin', line: 'PermitRootLogin {{ common_ssh_permit_root_login }}' }
+    - {
+        regexp: '^#?PasswordAuthentication',
+        line: 'PasswordAuthentication {{ common_ssh_password_authentication }}',
+      }
+    - {
+        regexp: '^#?PubkeyAuthentication',
+        line: 'PubkeyAuthentication {{ common_ssh_pubkey_authentication }}',
+      }
+  notify: Restart ssh
+
+# --- UFW firewall (default deny inbound, allow listed ports) ---
+- name: Set UFW default policies
+  community.general.ufw:
+    direction: '{{ item.direction }}'
+    policy: '{{ item.policy }}'
+  loop:
+    - { direction: incoming, policy: deny }
+    - { direction: outgoing, policy: allow }
+
+- name: Allow required UFW ports
+  community.general.ufw:
+    rule: allow
+    port: '{{ item.port }}'
+    proto: '{{ item.proto }}'
+    comment: '{{ item.comment }}'
+  loop: '{{ common_ufw_allowed_ports }}'
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled
+
+# --- fail2ban (sshd jail) ---
+- name: Configure fail2ban sshd jail
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/jail.d/sshd.local
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      # Managed by Ansible (roles/common) — AgDR-0102. Do not edit on the host.
+      [sshd]
+      enabled = true
+      maxretry = {{ common_fail2ban_maxretry }}
+      bantime = {{ common_fail2ban_bantime }}
+      findtime = {{ common_fail2ban_findtime }}
+  notify: Restart fail2ban
+
+- name: Enable and start fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    enabled: true
+    state: started
+
+# --- unattended-upgrades (AgDR-0179 lineage: automatic security patching) ---
+- name: Enable unattended-upgrades (auto APT periodic config)
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      // Managed by Ansible (roles/common) — AgDR-0102.
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+
+- name: Enable and start unattended-upgrades service
+  ansible.builtin.service:
+    name: unattended-upgrades
+    enabled: true
+    state: started
+
+# --- Host-baseline security audit crons ---
+# The committed cron files (deploy/host-baseline/*.cron) declare they are
+# installed "via Ansible role roles/host-baseline"; the canonical 3-role layout
+# folds that responsibility into `common`. Copy them verbatim — single source
+# of truth, so the AgDR-0181 --check --diff drift detector sees no spurious diff.
+- name: Install Lynis nightly baseline cron (AgDR-0180)
+  ansible.builtin.copy:
+    src: '{{ role_path }}/../../../host-baseline/lynis.cron'
+    dest: /etc/cron.d/lynis-paved-road
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Install CIS docker-bench weekly cron (AgDR-0132)
+  ansible.builtin.copy:
+    src: '{{ role_path }}/../../../host-baseline/docker-bench.cron'
+    dest: /etc/cron.d/docker-bench-paved-road
+    owner: root
+    group: root
+    mode: '0644'

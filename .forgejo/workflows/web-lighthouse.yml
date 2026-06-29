@@ -1,0 +1,56 @@
+name: Web — Lighthouse CI
+
+# Scheduled singleton + manual dispatch — staging URL (no local setup needed,
+# lhci runs against deployed URL). AgDR-0107 §Workflow scoping primitive #2.
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'URL to audit'
+        required: false
+        default: 'https://staging.odinlascience.fr'
+  schedule:
+    - cron: '0 5 * * 2'
+
+concurrency:
+  group: web-lighthouse-staging
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  lighthouse:
+    name: Lighthouse audit
+    runs-on: self-hosted
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      # Node + npm are baked into the CI runner image (deploy/keda/
+      # ci-runner.Dockerfile: `FROM node:24-bookworm`); actions/setup-node is
+      # intentionally omitted — on the restricted-egress runner pods it
+      # re-downloads Node from github.com and hits the anon rate-limit / nodejs.org
+      # DNS under load (#496). The image guarantees Node 24.
+      - name: Install Lighthouse CI
+        run: npm install -g @lhci/cli@0.14.x
+
+      # No continue-on-error (#357): the AgDR-0142 hard-block floors in
+      # .lighthouserc.cjs (LCP/CLS/TBT/accessibility = error) must actually fail
+      # the run — masking them made the budget enforcement theatre.
+      - name: Run Lighthouse CI
+        run: lhci autorun
+        working-directory: apps/web
+        env:
+          LHCI_URL: ${{ github.event.inputs.url || 'https://staging.odinlascience.fr/login' }}
+          LHCI_URL_HOME: ${{ github.event.inputs.url || 'https://staging.odinlascience.fr/' }}
+
+      - name: Upload Lighthouse reports
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        if: always()
+        with:
+          name: lighthouse-reports-${{ github.run_id }}
+          path: apps/web/.lighthouseci/
+          retention-days: 30

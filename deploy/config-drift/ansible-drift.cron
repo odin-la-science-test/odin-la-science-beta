@@ -1,0 +1,25 @@
+#!/bin/sh
+# Paved-road Ansible --check --diff nightly drift detector cron job.
+# Decision: AgDR-0181-config-drift-detection-ansible-check-diff.md (forced-synthesis assumed)
+# Vendor reference: https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_checkmode.html
+# Installed at /etc/cron.d/ansible-drift on the control host (bastion) via Ansible role roles/config-drift-monitor.
+
+# Run at 04:00 local nightly. Iterates through paved-road playbooks (Grafana, Postgres, Caddy, Loki, Tempo, Prometheus)
+# and runs ansible-playbook --check --diff against the production inventory.
+# Output captured to /var/log/ansible-drift/<host>-<service>-<date>.log and shipped to Loki via promtail.
+
+# Brittleness mitigation per AgDR-0181 §Consequences:
+# - Paved-road playbooks avoid `register`-then-`when:` flows where possible.
+# - Where unavoidable, register-only tasks carry `check_mode: false`.
+# - jwkenney 2024 brittleness critique acknowledged: https://jwkenney.github.io/auditing-configuration-drift/
+
+# Alerts (per AgDR-0181):
+# - P2: any non-empty diff on the Grafana playbook (auth-sensitive: signups, admin password)
+# - P3: any non-empty diff on other services
+# - P3: cron job has not succeeded in > 36h (the drift detector itself is down)
+
+0 4 * * * ansible /usr/local/bin/ansible-drift-runner.sh > /var/log/ansible-drift/last-run.log 2>&1
+
+# ansible-drift-runner.sh iterates the playbook list, runs check+diff,
+# tags output with hostname/service/date, ships to Loki via promtail labels:
+#   host, service, playbook

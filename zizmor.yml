@@ -1,0 +1,19 @@
+# zizmor (AgDR-0028, 3rd config-lint tool) — SAST for CI workflows.
+# Wired into .forgejo/workflows/security.yml `config-lint`, gated at High
+# severity (template-injection, dangerous-triggers, cache-poisoning, …).
+#
+# unpinned-uses = hash-pin (commit-SHA): mandated by AgDR-0134 §4 + AgDR-0028,
+# which name this rule as the mechanical enforcement of SHA-pinning and list
+# tag-pin (`uses: action@v1`) as a forbidden anti-pattern. zizmor's own default
+# is a blanket hash-pin policy, so this is the canonical posture made explicit.
+# Renovate (`helpers:pinGitHubActionDigests`, AgDR-0110) keeps the digests current
+# and the `# version` comments fresh — digest pinning is the config:best-practices
+# hardening AgDR-0110 explicitly endorses, NOT something it forbids.
+# Forgejo note: the runner resolves short-form `uses:` against data.forgejo.org,
+# whose mirrors preserve github.com's exact commit SHAs (verified), so SHA pins
+# resolve correctly; full-URL actions keep their github.com host.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        '*': hash-pin

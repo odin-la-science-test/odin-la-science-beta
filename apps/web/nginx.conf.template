@@ -1,0 +1,113 @@
+server {
+    listen 80;
+    server_name localhost;
+    server_tokens off;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # --- Headers de securite ---
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
+
+    # HSTS - force HTTPS
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+
+    # CSP - prevent XSS (PICOC http-security-headers GRADE 6 STANDARD)
+    # script-src : sans 'unsafe-inline' — Vite build genere des fichiers /assets/ hashe, aucun inline script en prod
+    # style-src  : sans 'unsafe-inline' — Radix-UI style JS (element.style.*) n'est pas soumis a style-src
+    #              framer-motion PopChild (AnimatePresence popLayout) migre vers mode="sync" (GitHub Issue #42)
+    # connect-src : wss: pour OLS-messaging WebSocket backend ; GlitchTip pour error tracking
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' blob: wss: https://glitchtip.odinlascience.fr; frame-ancestors 'none'; object-src 'none'; base-uri 'self';" always;
+
+    # XSS Protection (legacy but good defense-in-depth)
+    add_header X-XSS-Protection "1; mode=block" always;
+
+    # --- Compression gzip ---
+    gzip on;
+    gzip_min_length 1000;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 6;
+    gzip_types text/plain text/css text/xml application/json application/javascript application/xml+rss application/atom+xml image/svg+xml;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+        # index.html must never be cached — it holds references to versioned chunks.
+        # Without this, browsers serve stale chunk names after a new deployment.
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+        add_header Pragma "no-cache" always;
+        # Security headers MUST be repeated here: nginx drops the server-level
+        # add_header set as soon as a location declares its own (the Cache-Control
+        # lines above). Without this the HTML document shipped no CSP/HSTS/etc.
+        # Same set as `location /assets/`. (#356)
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' blob: wss: https://glitchtip.odinlascience.fr; frame-ancestors 'none'; object-src 'none'; base-uri 'self';" always;
+        add_header X-XSS-Protection "1; mode=block" always;
+    }
+
+    # Cache des assets statiques (hashes Vite dans les noms de fichiers)
+    # Security headers repeated here because nginx drops parent add_header when a location block has its own
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' blob: wss: https://glitchtip.odinlascience.fr; frame-ancestors 'none'; object-src 'none'; base-uri 'self';" always;
+        add_header X-XSS-Protection "1; mode=block" always;
+    }
+
+    # Docker embedded DNS — forces re-resolution on each request, avoids stale cache
+    # after container restarts or IP reassignments (without this, Nginx caches DNS at
+    # startup and routes to wrong backend if IPs changed).
+    resolver 127.0.0.11 valid=30s ipv6=off;
+    resolver_timeout 5s;
+
+    location /api/ {
+        set $backend http://${BACKEND_HOST}:8080;
+        proxy_pass $backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_connect_timeout 60s;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_buffering off;
+    }
+
+    location /ws/ {
+        set $backend http://${BACKEND_HOST}:8080;
+        proxy_pass $backend;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_connect_timeout 60s;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+    }
+
+    # Socket.io (NestJS Gateway) — doit être avant la location / générique
+    location /socket.io/ {
+        set $backend http://${BACKEND_HOST}:8080;
+        proxy_pass $backend;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_connect_timeout 60s;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+}

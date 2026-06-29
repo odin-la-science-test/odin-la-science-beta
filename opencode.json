@@ -1,0 +1,129 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "litellm/claude-opus-4-7",
+  "small_model": "litellm/glm-5.1",
+  "instructions": ["AGENTS.local.md", "*/AGENTS.md", "*/**/AGENTS.md"],
+  "plugin": ["./.opencode/plugins/ntfy-notify.ts"],
+  "mcp": {
+    "context7": {
+      "type": "local",
+      "command": ["npx", "-y", "@upstash/context7-mcp@2.2.5"],
+      "enabled": true
+    }
+  },
+  "compaction": {
+    "auto": true,
+    "prune": true,
+    "tail_turns": 2
+  },
+  "tool_output": {
+    "max_lines": 2000,
+    "max_bytes": 51200
+  },
+  "experimental": {
+    "continue_loop_on_deny": false
+  },
+  "permission": {
+    "read": "allow",
+    "glob": "allow",
+    "grep": "allow",
+    "list": "allow",
+    "lsp": "allow",
+    "skill": "allow",
+    "task": "allow",
+    "todowrite": "allow",
+    "webfetch": "allow",
+    "websearch": "allow",
+    "repo_overview": "allow",
+    "doom_loop": "deny",
+    "external_directory": "deny",
+    "repo_clone": "ask",
+    "bash": {
+      "*": "allow",
+      "rm -rf*": "deny",
+      "rm -fr*": "deny",
+      "sudo *": "deny",
+      "curl * | sh*": "deny",
+      "curl * | bash*": "deny",
+      "wget * | sh*": "deny",
+      "curl * -X DELETE*": "deny",
+      "git push --force*": "deny",
+      "git push -f *": "deny",
+      "git push *--no-verify*": "deny",
+      "npm publish*": "deny",
+      "pnpm publish*": "deny",
+      "docker system prune*": "deny",
+      "kubectl delete *": "deny",
+      "psql * -c *DROP*": "deny",
+      "psql * -c *TRUNCATE*": "deny",
+      "chmod 777*": "deny",
+      "shutdown*": "deny",
+      "reboot*": "deny",
+      "kill -9 -1*": "deny",
+      "ssh * rm*": "deny",
+      "ssh *\"rm*": "deny",
+      "ssh *'rm*": "deny",
+      "ssh * DROP*": "deny",
+      "ssh *\"DROP*": "deny",
+      "ssh *'DROP*": "deny",
+      "ssh * TRUNCATE*": "deny",
+      "ssh *\"TRUNCATE*": "deny",
+      "ssh *'TRUNCATE*": "deny",
+      "ssh * docker system prune*": "deny",
+      "ssh *\"docker system prune*": "deny",
+      "ssh *'docker system prune*": "deny",
+      "ssh * shutdown*": "deny",
+      "ssh *\"shutdown*": "deny",
+      "ssh *'shutdown*": "deny",
+      "ssh * reboot*": "deny",
+      "ssh *\"reboot*": "deny",
+      "ssh *'reboot*": "deny"
+    },
+    "edit": {
+      "*": "allow",
+      ".git/**": "deny",
+      ".codex/**": "deny",
+      ".claude/**": "ask",
+      "**/.env": "deny",
+      "**/.env.local": "deny",
+      "**/.env.production": "deny",
+      "opencode.json": "ask",
+      "AGENTS.md": "ask",
+      "docs/agdr/**": "ask",
+      "**/sensa-paved-road/docs/agdr/**": "ask",
+      ".opencode/agents/**": "ask",
+      ".opencode/skills/**": "ask",
+      "**/.claude/projects/**/memory/**": "ask"
+    }
+  },
+  "provider": {
+    "litellm": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LiteLLM proxy",
+      "options": {
+        "baseURL": "{env:LITELLM_BASE_URL}",
+        "apiKey": "{env:LITELLM_VIRTUAL_KEY}",
+        "headers": {
+          "x-litellm-tags": "dev-${USER},opencode"
+        },
+        "timeout": 300000
+      },
+      "models": {
+        "claude-opus-4-7": {
+          "name": "Claude Opus 4.7 (Anthropic API direct)",
+          "limit": {
+            "context": 1000000,
+            "output": 128000
+          }
+        },
+        "glm-5.1": {
+          "name": "GLM 5.1 (OpenRouter → Z.AI first-party)",
+          "limit": {
+            "context": 203000,
+            "output": 8000
+          }
+        }
+      }
+    }
+  }
+}

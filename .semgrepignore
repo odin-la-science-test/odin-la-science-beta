@@ -1,0 +1,8 @@
+# Paths excluded from the Semgrep SAST scan (AgDR-0138).
+# Syntax: .gitignore-style globs, read automatically by `semgrep scan`.
+
+# The PostgreSQL backup sidecar runs cron (PID 1) as root by design — cron needs
+# root for the system crontab + /proc/1/fd/1 logging, and pg_dump authenticates
+# via env creds, not the container user. The `dockerfile.security.missing-user`
+# finding is therefore a reviewed, accepted exception for this image only.
+deploy/compose/postgres/backup-pg.Dockerfile

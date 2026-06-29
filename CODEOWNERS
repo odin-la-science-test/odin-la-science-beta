@@ -1,0 +1,24 @@
+# CODEOWNERS — per AgDR-0018 (CODEOWNERS + branch protection as IaC on Forgejo).
+# Reviewed at PR time; combined with branch protection rules (require codeowner review).
+
+# Default owners (everything not explicitly listed)
+* @ols/maintainers
+
+# Architectural decisions
+/docs/agdr/                @ols/architects
+
+# Backend
+/apps/api/                 @ols/backend
+/apps/api/prisma/          @ols/backend @ols/dba
+
+# Frontend
+/apps/web/                 @ols/frontend
+
+# Infrastructure
+/deploy/                   @ols/sre
+/.forgejo/workflows/       @ols/sre @ols/security
+
+# Security-sensitive
+/apps/api/src/modules/auth/   @ols/security
+**/Dockerfile                 @ols/security
+**/Caddyfile                  @ols/security

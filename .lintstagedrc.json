@@ -1,0 +1,15 @@
+{
+  "*.{ts,tsx,js,jsx,mjs,cjs}": [
+    "eslint --fix --max-warnings=0 --no-warn-ignored --rule max-lines-per-function:off --rule max-lines:off --rule max-params:off --rule max-depth:off --rule max-nested-callbacks:off --rule complexity:off",
+    "prettier --write"
+  ],
+  "*.{json,yml,yaml,css}": "prettier --write",
+  "*.md": [
+    "markdownlint-cli2 --fix",
+    "cspell --no-progress --no-summary --no-must-find-files",
+    "prettier --write"
+  ],
+  "*.prisma": "pnpm --filter @ols/api exec prisma format --schema",
+  "apps/api/prisma/migrations/**/*.sql": "node scripts/lint-migrations.ts apps/api/prisma/migrations",
+  "*": "gitleaks protect --staged --redact"
+}

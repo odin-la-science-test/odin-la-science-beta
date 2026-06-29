@@ -1,0 +1,23 @@
+#!/bin/sh
+# Paved-road CIS Docker Benchmark weekly audit cron job.
+# Decision: AgDR-0132-infrastructure-hardening-cis-benchmarks.md
+# Vendor reference: https://github.com/docker/docker-bench-security
+# Complements the Lynis OS-baseline audit (lynis.cron, AgDR-0180): Lynis covers
+# host OS hardening; docker-bench-security covers the CIS *Docker daemon*
+# benchmark (daemon config, container runtime, image/build hygiene) — the
+# Docker-specific slice Lynis does not assess.
+# Installed at /etc/cron.d/docker-bench-paved-road on the VPS.
+
+# Runs the official read-only auditor container weekly (Sunday 03:00 local).
+# Read-only: it inspects the daemon config + running containers and reports;
+# it changes nothing. Output to /var/log/docker-bench.log.
+#
+# Cron entry:
+# 0 3 * * 0 root docker run --rm --net host --pid host --userns host --cap-add audit_control -v /etc:/etc:ro -v /var/lib:/var/lib:ro -v /var/run/docker.sock:/var/run/docker.sock:ro docker/docker-bench-security > /var/log/docker-bench.log 2>&1
+
+# Follow-up (deferred, same as lynis.cron): a textfile-collector adapter that
+# greps the WARN/PASS/INFO counts into /var/lib/node_exporter/textfile/*.prom
+# for Prometheus alerting (AgDR-0180 §Consequences). Wired once the
+# node_exporter textfile collector dir exists on the host (absent 2026-05).
+
+0 3 * * 0 root docker run --rm --net host --pid host --userns host --cap-add audit_control -v /etc:/etc:ro -v /var/lib:/var/lib:ro -v /var/run/docker.sock:/var/run/docker.sock:ro docker/docker-bench-security > /var/log/docker-bench.log 2>&1

@@ -1,0 +1,95 @@
+# OLS — internal documentation
+
+> Auto-generated from `docs/` frontmatter (AgDR-0144). AI-navigation index per the
+> llms.txt standard. Regenerate with `pnpm docs:llms`; do not edit by hand.
+
+## (root)
+
+- [OLS Documentation — AGENTS.md](AGENTS.md): Agent-config entrypoint for the OLS documentation tree (inherits root AGENTS.md).
+- [OLS Documentation — CLAUDE.md](CLAUDE.md): Claude-Code-native alias for the documentation-tree AGENTS.md.
+- [OLS — Contributors](CONTRIBUTORS.md): People who contribute to OLS and their areas of focus.
+- [OLS Documentation — Conventions](CONVENTIONS.md): Authoring conventions for the OLS documentation tree.
+- [OLS Documentation](README.md): Internal documentation tree index (Diataxis), per AgDR-0144.
+- [Security exceptions — accepted / known vulnerabilities](security-exceptions.md): Per-CVE accepted-risk register for Trivy HIGH/MEDIUM findings that are report-only under the AgDR-0140 CRITICAL-only gate.
+
+## architecture
+
+- [Architecture documentation](architecture/README.md): C4-Model entry point for OLS architecture docs (C4 vocabulary + informal Mermaid), per AgDR-0147.
+- [Backend API (C4 level 3 — Component)](architecture/backend.md): How the OLS NestJS backend works end-to-end: the modular monolith, the controller → service → Prisma layering, validation + the OpenAPI contract, auth/authorization, and the cross-cutting common/ layer.
+- [Containers (C4 level 2)](architecture/containers.md): OLS deployable units and how they communicate, per AgDR-0147.
+- [System Context (C4 level 1)](architecture/context.md): OLS system context — actors and external systems, per AgDR-0147.
+- [Deployment topology](architecture/deployment.md): How OLS is deployed — single OVH VPS, Docker Compose, Caddy edge, Forgejo CI.
+- [Glossary](architecture/glossary.md): Shared vocabulary — C4 levels + project domain terms.
+- [Frontend module system (C4 level 3 — Component)](architecture/module-system.md): How the OLS module engine works end-to-end: the registry singleton, the ModuleDefinition contract, the app shell, data flow, and inter-module SPI.
+- [Risks & technical debt](architecture/risks.md): Living architecture-risk register (arc42 §11), per AgDR-0147.
+- [App shell (C4 level 3 — Component)](architecture/shell.md): How the OLS app shell works: Classic vs IDE mode, desktop vs mobile, the VS-Code-style zone/panel/editor-group layout engine, and the shell elements.
+
+## conformite
+
+- [Inspection evidence & readiness — clause map](conformite/inspection-evidence.md): Reference for the inspection surface: how OLS maps its audit trail and quality signals to accreditation clause clusters for inspection readiness (evidence-assist, not a conformity assertion).
+- [Conditions Générales d'Utilisation (CGU) — Odin La Science (OLS)](conformite/legal/cgu.md): Conditions générales d'utilisation de la plateforme OLS.
+- [Mentions légales](conformite/legal/mentions-legales.md): Mentions légales (LCEN) — éditeur, hébergeur, directeur de publication.
+- [Plan de mise en conformité — OLS](conformite/plan-conformite.md): Plan de mise en conformité LCEN / RGPD / ePrivacy de la plateforme OLS.
+- [Politique de confidentialité — Odin La Science (OLS)](conformite/rgpd/politique-confidentialite.md): Politique de confidentialité (RGPD Art. 13/14) — traitements, droits, durées.
+- [Politique de cookies — Odin La Science (OLS)](conformite/rgpd/politique-cookies.md): Politique cookies et traceurs (ePrivacy Art. 82).
+- [Registre des traitements de données personnelles](conformite/rgpd/registre-traitements.md): Registre des traitements RGPD (Art. 30).
+- [Cartographie des flux de données](conformite/securite/flux-donnees.md): Cartographie des flux de données personnelles.
+- [Procédure de gestion des incidents de sécurité](conformite/securite/gestion-incidents.md): Procédure de gestion des incidents de sécurité (notification CNIL 72h).
+- [Matrice des risques de sécurité](conformite/securite/matrice-risques.md): Matrice des risques de sécurité de l'information.
+- [Politique de sécurité de l'information](conformite/securite/politique-securite.md): Politique de sécurité de l'information d'OLS.
+
+## explanation
+
+- [Explanation](explanation/README.md): Understanding-oriented documentation index (Diataxis explanation quadrant), per AgDR-0144.
+- [Competitive advantages of OLS](explanation/avantages-concurrentiels.md): Positioning rationale — why OLS is the trustworthy all-in-one for life science in the AI age.
+- [Business model — access tiers, pricing, and the freemium rationale](explanation/business-model.md): Why OLS gives reading and learning away for free and charges for doing things with the data plus the professional lab tools — the economic model in plain terms.
+
+## how-to
+
+- [How-to guides](how-to/README.md): Task-oriented documentation index (Diataxis how-to quadrant), per AgDR-0144.
+- [Database restore (DR / PITR)](how-to/dr-wal-restore.md): PostgreSQL disaster-recovery and point-in-time restore procedures for OLS.
+
+## reference
+
+- [Reference](reference/README.md): Information-oriented documentation index (Diataxis reference quadrant), per AgDR-0144.
+- [OLS Sources of Truth Manifest (Tier 3 & 4)](reference/audit-sources-manifest.md): OLS-specific authoritative sources to consult during an audit.
+
+## runbooks
+
+- [Admin & background processes](runbooks/admin-processes.md): Migrations, one-off tasks, queues and schedulers in prod, per AgDR-0071.
+- [API versioning](runbooks/api-versioning.md): URI-based API versioning + deprecation policy, per AgDR-0077.
+- [Architecture documentation](runbooks/architecture-docs.md): Pointer — how to author/maintain architecture docs, per AgDR-0147.
+- [Backend layering](runbooks/backend-layering.md): Pointer — NestJS flat feature modules + service-layer pattern, per AgDR-0067.
+- [Code quality](runbooks/code-quality.md): Pointer — ESLint + SonarJS lint rules, per AgDR-0027.
+- [Configuration & secrets](runbooks/configuration.md): Env validation (zod, fail-fast) + secret sourcing, per AgDR-0069.
+- [Forgejo container registry](runbooks/container-registry.md): Auth, push, pull, and retention for the canonical OLS image registry, per AgDR-0106.
+- [Data access](runbooks/data-access.md): Pointer — no-repository default over Prisma, per AgDR-0068.
+- [Forgejo disaster recovery](runbooks/dr-forgejo.md): Back up and restore the self-hosted Forgejo (git, registry, CI), per AgDR-0012.
+- [Database restore (DR / PITR)](runbooks/dr-wal-restore.md): Pointer — the PostgreSQL DR/PITR restore runbook lives in how-to, per AgDR-0087.
+- [Encryption at rest — LUKS2 data volume migration plan](runbooks/encryption-at-rest-luks.md): Migration plan + DR runbook to implement AgDR-0234 (LUKS2/dm-crypt encryption at rest) on the prod data volume. PLAN ONLY — PO review gates every real action.
+- [Forge management — tea CLI + scoped agent token](runbooks/forge-management-cli-tea.md): Operate the self-hosted Forgejo (issues, PRs, releases, labels) with tea + the Forgejo REST API, per AgDR-0214.
+- [Forgejo CI runner hardening](runbooks/forgejo-runner-hardening.md): Hardening surfaces for the self-hosted Forgejo Actions runners, per AgDR-0107.
+- [Frontend folder structure](runbooks/frontend-folder-structure.md): Pointer — scenes-pattern, type-based shared layout, per AgDR-0046.
+- [Graceful shutdown](runbooks/graceful-shutdown.md): How the API drains traffic on SIGTERM before exiting, per AgDR-0070.
+- [Health checks](runbooks/health-checks.md): Liveness / readiness / deep health endpoints and what each drives, per AgDR-0072.
+- [Idempotency keys](runbooks/idempotency.md): Idempotency-Key replay on side-effecting POSTs, per AgDR-0078.
+- [Load testing](runbooks/load-testing.md): k6 smoke in CI + full load on demand, per AgDR-0143.
+- [Metabase analytics](runbooks/metabase.md): Self-hosted Metabase over Postgres for product analytics, per AgDR-0149.
+- [Monorepo organization](runbooks/monorepo-organization.md): Pointer — folder structure, naming, package boundaries, per AgDR-0021.
+- [Monorepo](runbooks/monorepo.md): Pointer — pnpm-workspaces repository strategy, per AgDR-0020.
+- [Object Lock (WORM) on SeaweedFS backup buckets](runbooks/object-lock-backup-buckets.md): Backup WORM runbook. The ransomware-proof immutability control of record is the restic→OVH offsite leg (AgDR-0089), remediated + proven LIVE 2026-06-18 (§0bis). SeaweedFS-local Object Lock (AgDR-0090) is deferred best-effort defence-in-depth — UNVERIFIED on the deployed 3.95 (upstream #8350), drill-gated before any reliance.
+- [PR-Agent (AI PR review)](runbooks/pr-agent.md): PR-Agent OSS as a warn-only AI reviewer, per AgDR-0175.
+- [Remote piloting of opencode serve](runbooks/remote-piloting.md): How to drive a long-running OpenCode agent remotely — push (ntfy) + piloting (opencode serve), per AgDR-0171.
+- [Production rollback](runbooks/rollback.md): Roll the API/web back to a previous image by re-pinning its git-SHA tag, per AgDR-0109.
+- [Stripe payments (placeholder)](runbooks/stripe.md): Payment-stack runbook placeholder — Stripe not yet implemented, per AgDR-0097.
+- [coturn TURN relay — deploy & operations](runbooks/turn-coturn-deploy.md): Self-hosted coturn TURN relay for WebRTC (#635 / AgDR-LOCAL-0014 trip-wire a). DEPLOYED + LIVE on prod 2026-06-18. Records the VALIDATED config — the original draft had 4 bugs that only surfaced against the real engine (see §7).
+
+## sre
+
+- [Capacity planning](sre/capacity-planning.md): SLO / error-budget-driven scaling triggers for OLS, per AgDR-0130.
+- [Error budget policy](sre/error-budget-policy.md): OLS reliability governance / error-budget policy attached to the API availability SLO, per AgDR-0130.
+
+## tutorials
+
+- [Tutorials](tutorials/README.md): Learning-oriented documentation index (Diataxis tutorials quadrant), per AgDR-0144.
+- [Module Creation Guide](tutorials/module-creation-guide.md): Learning-oriented walkthrough for creating a backend (NestJS) + frontend (React) module on the OLS platform (Diataxis tutorials quadrant, per AgDR-0144). The normative reuse + registry contract it exercises is owned by AgDR-LOCAL-0004 + AgDR-LOCAL-0008.

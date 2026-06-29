@@ -1,0 +1,40 @@
+name: Mirror → GitHub (backup offsite)
+
+# Repo-wide singleton — pushes monorepo to Ness712/OLS-mirror after each main push.
+# AgDR-0012 §"Backup architecture" Layer 4 — offsite read-only safety net.
+# Naming convention `<repo>-mirror` per AgDR-0012 §"Artifacts" (the -mirror suffix
+# makes the backup role visible and avoids any confusion with a dev-active fork).
+#
+# AgDR-0107 §Workflow scoping primitive #2 — never cancel a mirror push
+# in-flight; queue successive pushes (cancel-in-progress: false).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-to-github-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  mirror:
+    runs-on: self-hosted
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+
+      - name: Push mirror to GitHub
+        # The PAT is passed via env and used only in an in-memory push URL — it is
+        # NEVER written to .git/config (no `git remote add` with a credentialed
+        # URL), so it does not persist on the runner workspace after the job.
+        env:
+          GH_MIRROR_PAT: ${{ secrets.GH_MIRROR_PAT }}
+        run: |
+          git push --mirror "https://Ness712:${GH_MIRROR_PAT}@github.com/Ness712/OLS-mirror.git"

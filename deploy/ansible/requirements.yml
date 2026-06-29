@@ -1,0 +1,9 @@
+# Galaxy dependencies for the OLS paved-road playbook (AgDR-0102).
+# Install with: ansible-galaxy collection install -r requirements.yml
+# community.docker provides docker_compose_v2 / docker_login used by the app role;
+# community.general provides the ufw module used by the common role.
+collections:
+  - name: community.docker
+    version: '>=3.10.0'
+  - name: community.general
+    version: '>=8.0.0'

@@ -1,0 +1,93 @@
+name: API — Flaky Test Detection
+
+# Scheduled singleton — workspace-scoped to apps/api. AgDR-0107 §Workflow
+# scoping primitive #2 — never cancel mid-flight (next week will retry).
+
+on:
+  schedule:
+    - cron: '0 2 * * 3'
+  workflow_dispatch:
+
+concurrency:
+  group: api-flaky-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  flaky-detect:
+    runs-on: self-hosted
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        run: [1, 2, 3]
+      fail-fast: false
+
+    steps:
+      - name: Clean stale runner state
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE" || true
+          rm -f "$GITHUB_WORKSPACE/.git/index.lock" || true
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+        with:
+          workspace-filter: '@ols/api'
+
+      - name: Generate Prisma client
+        run: pnpm --filter @ols/api exec prisma generate
+
+      - name: Run tests (run ${{ matrix.run }}/3)
+        run: pnpm --filter @ols/api test -- --randomize --json --outputFile=results-${{ matrix.run }}.json
+        continue-on-error: true
+        env:
+          NODE_ENV: test
+
+      - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        with:
+          name: api-test-results-${{ matrix.run }}
+          path: apps/api/results-${{ matrix.run }}.json
+
+  detect-mixed:
+    needs: flaky-detect
+    runs-on: self-hosted
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # No `name` → download-artifact@v3 fetches ALL run artifacts, each into its
+      # own ./api-test-results-<run>/ subdir. The previous `pattern`/`merge-multiple`
+      # inputs are v4-only and were silently ignored on v3 (Forgejo does NOT support
+      # artifact@v4 — see security.yml), so NOTHING was fetched and the detector
+      # passed vacuously (#413). The recursive glob below reads the per-run subdirs.
+      - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
+
+      - name: Detect flaky tests
+        run: |
+          python3 - <<'EOF'
+          import json, glob, sys
+          from collections import defaultdict
+
+          results = defaultdict(list)
+          for f in glob.glob('**/results-*.json', recursive=True):
+              data = json.load(open(f))
+              for suite in data.get('testResults', []):
+                  for test in suite.get('testResults', []):
+                      name = test['fullName']
+                      results[name].append(test['status'])
+
+          flaky = {name: statuses for name, statuses in results.items()
+                   if len(set(statuses)) > 1}
+
+          if flaky:
+              print(f'⚠️  {len(flaky)} FLAKY TEST(S) DETECTED:')
+              for name, statuses in flaky.items():
+                  print(f'  - {name}  →  {statuses}')
+              sys.exit(1)
+          else:
+              print(f'✅ No flaky tests detected across {len(results)} tests × 3 runs')
+          EOF
+        working-directory: .

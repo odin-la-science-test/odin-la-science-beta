@@ -1,0 +1,161 @@
+name: API — DAST (ZAP baseline + Schemathesis + Nuclei, staging only)
+
+# DAST runtime validation stack (AgDR-0120): OWASP ZAP *baseline* (passive,
+# not full active — full produces ~70% FP and is an AgDR-0120 anti-pattern),
+# Schemathesis (OpenAPI-driven fuzz + `ignored_auth` BOLA detection, OWASP API
+# Top-10 #1), and Nuclei (misconfig + CVE template sweep). DAST needs a deployed
+# app → staging only. Full execution is gated on staging being live (AgDR-0109);
+# until then jobs no-op via continue-on-error, exactly like the prior ZAP job.
+#
+# OLS adaptations vs the AgDR-0120 reference cadence (Schemathesis per-release,
+# Nuclei nightly, ZAP weekly): consolidated into one weekly DAST window +
+# manual dispatch for OLS v0 (single server, staging not yet durably live).
+# Revisit the split cadence when staging lands (AgDR-0109).
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'DAST target base URL'
+        required: false
+        default: 'https://staging.odinlascience.fr'
+  schedule:
+    - cron: '0 2 * * 0' # weekly Sunday 02:00 UTC (AgDR-0120 ZAP baseline window)
+
+concurrency:
+  group: dast-staging
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  zap-baseline:
+    name: OWASP ZAP — baseline (passive)
+    runs-on: self-hosted
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: ZAP Baseline Scan
+        # AgDR-0107 §gotcha #7: full URL bypasses Forgejo's data.forgejo.org mirror.
+        # baseline (passive spider + passive rules), NOT full-scan (active) —
+        # AgDR-0120 forbids full active scan in CI (high FP + duplicates Semgrep).
+        uses: https://github.com/zaproxy/action-baseline@6c5a007541891231cd9e0ddec25d4f25c59c9874 # v0.15.0
+        with:
+          target: ${{ github.event.inputs.target_url || 'https://staging.odinlascience.fr' }}
+          # rules.tsv = the acknowledged-findings suppression file (AgDR-0120 §4).
+          rules_file_name: 'apps/api/.zap/rules.tsv'
+          cmd_options: '-a' # include alpha passive rules
+          fail_action: false
+          allow_issue_writing: false
+        continue-on-error: true # staging-gated (AgDR-0109); do not red the schedule
+
+      - name: Upload ZAP report
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        if: always()
+        with:
+          name: zap-baseline-report-${{ github.run_id }}
+          path: report_html.html
+          retention-days: 30
+
+  schemathesis:
+    name: Schemathesis — OpenAPI fuzz + ignored_auth (BOLA)
+    runs-on: self-hosted
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Install Schemathesis (venv)
+        # Python tool → venv on the default node:24-bookworm runner (same pattern
+        # as Semgrep in web-security.yml; a `container:` image breaks the JS
+        # checkout/upload actions with `exec: "node": not found`).
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3 python3-venv
+          python3 -m venv /opt/schemathesis
+          /opt/schemathesis/bin/pip install --quiet --upgrade pip schemathesis
+
+      - name: Schemathesis run (committed spec, live staging base)
+        # SCHEMA = the contract-checked committed spec (always present, decoupled
+        # from the live /docs-json); --url = the deployed base. Paths in the spec
+        # already include /api/v1 (servers: []), so the base is the origin.
+        # Checks run by default in v4 (the v3 `--checks all` flag is gone) —
+        # this includes `ignored_auth`, the closest OSS BOLA detection.
+        # Runs UNAUTHENTICATED: validates the public surface + that protected
+        # operations reject missing auth. Authenticated two-user-context BOLA
+        # (AgDR-0111) needs staging session cookies (httpOnly access_token —
+        # OLS uses cookie auth, not Bearer): add `--header "Cookie: access_token=…"`
+        # when a STAGING_USER_* secret exists (future).
+        env:
+          # Via env (not inlined into the script) — avoids the zizmor High
+          # template-injection finding from interpolating an event input into run:.
+          TARGET_URL: ${{ github.event.inputs.target_url || 'https://staging.odinlascience.fr' }}
+        run: |
+          /opt/schemathesis/bin/schemathesis run apps/api/docs/openapi.json \
+            --url "$TARGET_URL" \
+            --phases examples,coverage,fuzzing,stateful \
+            --max-examples 30 \
+            --continue-on-failure \
+            --workers auto \
+            --report junit
+        continue-on-error: true # staging-gated (AgDR-0109)
+
+      - name: Upload Schemathesis JUnit report
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        if: always()
+        with:
+          name: schemathesis-report-${{ github.run_id }}
+          path: schemathesis-report/
+          retention-days: 30
+
+  nuclei:
+    name: Nuclei — misconfig + CVE sweep (critical/high)
+    runs-on: self-hosted
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Install Nuclei (direct binary)
+        # Direct release binary, not projectdiscovery/nuclei-action: the action
+        # shells out to docker/go which are absent on node:24-bookworm. Same
+        # direct-binary pattern as Trivy/TruffleHog/actionlint in security.yml.
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends unzip
+          curl -sSLo nuclei.zip \
+            https://github.com/projectdiscovery/nuclei/releases/download/v3.8.0/nuclei_3.8.0_linux_amd64.zip
+          unzip -o nuclei.zip nuclei -d /usr/local/bin/
+          chmod +x /usr/local/bin/nuclei
+
+      - name: Nuclei sweep (exposures + misconfig + CVE, critical/high)
+        # AgDR-0120: three template classes only (exposures/misconfig/cves),
+        # severity critical,high — targeted runtime sweep; other categories
+        # overlap Semgrep/Trivy or are high-FP. -config = the acknowledged-
+        # findings suppression file (AgDR-0120 §4). Templates auto-download on
+        # first run. -je writes JSONL findings for the Loki push (AgDR-0125,
+        # wired when the textfile/loki sink is live).
+        env:
+          # Via env (not inlined into the script) — avoids the zizmor High
+          # template-injection finding from interpolating an event input into run:.
+          TARGET_URL: ${{ github.event.inputs.target_url || 'https://staging.odinlascience.fr' }}
+        run: |
+          nuclei -target "$TARGET_URL" \
+            -tags exposure,misconfig,cve \
+            -severity critical,high \
+            -config apps/api/.nuclei/suppressions.yaml \
+            -json-export nuclei-report.json \
+            -disable-update-check -no-color -stats
+        continue-on-error: true # staging-gated (AgDR-0109)
+
+      - name: Upload Nuclei report
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        if: always()
+        with:
+          name: nuclei-report-${{ github.run_id }}
+          path: nuclei-report.json
+          retention-days: 30

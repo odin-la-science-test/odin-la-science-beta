@@ -1,0 +1,185 @@
+name: Contract Tests (Pact)
+
+# Workspace-paired scope (consumer = apps/web, provider = apps/api). AgDR-0107
+# §Workflow scoping primitive #1 — path filters cover both workspaces +
+# shared packages + root lockfile + this workflow.
+#
+# In the monorepo, the consumer (apps/web) and provider (apps/api) live in the same checkout.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'apps/api/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.forgejo/workflows/api-contract.yml'
+      - '.forgejo/actions/setup/action.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'apps/api/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.forgejo/workflows/api-contract.yml'
+      - '.forgejo/actions/setup/action.yml'
+  workflow_dispatch:
+
+# AgDR-0107 §Workflow scoping primitive #2 — consumer + provider both live in
+# this workflow ; group keyed on workflow + ref.
+concurrency:
+  group: api-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  consumer:
+    name: Consumer (apps/web)
+    runs-on: self-hosted
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - name: Clean workspace
+        run: |
+          (sudo rm -rf "${GITHUB_WORKSPACE:?}" || rm -rf "${GITHUB_WORKSPACE:?}" || find "${GITHUB_WORKSPACE:?}" -mindepth 1 -delete) 2>/dev/null || true
+          mkdir -p "${GITHUB_WORKSPACE:?}"
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+        with:
+          workspace-filter: '@ols/web'
+
+      - name: Prepare pacts directory
+        run: mkdir -p pacts
+        working-directory: apps/web
+
+      - name: Generate pact files
+        run: pnpm --filter @ols/web run test:contract
+
+      - uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        with:
+          name: pact-files
+          path: apps/web/pacts/
+
+      # Publish the consumer contracts to the self-hosted Pact Broker (AgDR-0119).
+      # On main only. The job joins the broker-only ols_ci_net at runtime (the
+      # runner has docker access); the broker is unreachable from the default
+      # job network. continue-on-error during bring-up so a broker hiccup never
+      # breaks the (authoritative) in-repo contract verification.
+      - name: Publish consumer pacts to broker
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          # The node:24-bookworm job container ships no docker CLI; install it so
+          # we can self-join the broker-only ols_ci_net (the runner mounts the
+          # host docker socket via docker_host=automount). $(hostname) is the
+          # container's own short id — verified reachable: heartbeat 200 once
+          # joined. Without this the publish silently no-op'd (continue-on-error).
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          docker network connect ols_ci_net "$(hostname)" 2>/dev/null || true
+          pnpm exec pact-broker publish apps/web/pacts \
+            --consumer-app-version "${GITHUB_SHA}" \
+            --branch "${GITHUB_REF_NAME}" \
+            --broker-base-url http://ols-pact-broker:9292 \
+            --broker-username "${PACT_BROKER_USERNAME}" \
+            --broker-password "${PACT_BROKER_PASSWORD}"
+        env:
+          PACT_BROKER_USERNAME: ${{ secrets.PACT_BROKER_USERNAME }}
+          PACT_BROKER_PASSWORD: ${{ secrets.PACT_BROKER_PASSWORD }}
+
+  provider:
+    name: Provider (apps/api)
+    needs: consumer
+    runs-on: self-hosted
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ols_test
+          POSTGRES_USER: ols
+          POSTGRES_PASSWORD: ols
+        ports:
+          - 5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+          --memory=512m
+          --memory-swap=512m
+
+    steps:
+      - name: Clean workspace
+        run: |
+          (sudo rm -rf "${GITHUB_WORKSPACE:?}" || rm -rf "${GITHUB_WORKSPACE:?}" || find "${GITHUB_WORKSPACE:?}" -mindepth 1 -delete) 2>/dev/null || true
+          mkdir -p "${GITHUB_WORKSPACE:?}"
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+        with:
+          workspace-filter: '@ols/api'
+
+      - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a # v3.0.2
+        with:
+          name: pact-files
+          path: apps/web/pacts/
+
+      - name: Generate Prisma client
+        run: pnpm --filter @ols/api exec prisma generate
+
+      - name: Run migrations
+        run: pnpm --filter @ols/api exec prisma migrate deploy
+        env:
+          # act_runner runs the job + service on a shared workflow network: reach
+          # the DB by its service name, not localhost. The GitHub-VM-style
+          # `job.services.postgres.ports[5432]` host-port mapping resolves empty
+          # here (P1001 localhost:5432). Ref: docs.gitea.com act-runner.
+          DATABASE_URL: postgresql://ols:ols@postgres:5432/ols_test
+
+      # Join the broker-only ols_ci_net so the verifier can verify the pacts FROM
+      # the broker and publish the results back, keyed on the provider SHA — the
+      # input `pact-broker can-i-deploy` needs (AgDR-0119). node:24-bookworm ships
+      # no docker CLI; install it (the runner automounts the host docker socket).
+      # The job stays on its workflow network too, so the postgres service name
+      # still resolves. continue-on-error during bring-up: a broker hiccup must
+      # not block the (authoritative) in-repo contract gate.
+      - name: Join Pact broker network
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          docker network connect ols_ci_net "$(hostname)" 2>/dev/null || true
+
+      - name: Verify provider contracts
+        run: pnpm --filter @ols/api run test:contract
+        env:
+          # act_runner runs the job + service on a shared workflow network: reach
+          # the DB by its service name, not localhost. The GitHub-VM-style
+          # `job.services.postgres.ports[5432]` host-port mapping resolves empty
+          # here (P1001 localhost:5432). Ref: docs.gitea.com act-runner.
+          DATABASE_URL: postgresql://ols:ols@postgres:5432/ols_test
+          JWT_SECRET: test-secret-for-contract-tests-only-32-chars-min
+          FRONTEND_URL: http://localhost:3000
+          NODE_ENV: test
+          PACT_DO_NOT_TRACK: 'true'
+          REDIS_PASSWORD: test-redis-password
+          MINIO_ROOT_USER: test-minio-user
+          MINIO_ROOT_PASSWORD: test-minio-password
+          TOTP_ENCRYPTION_KEY: '0000000000000000000000000000000000000000000000000000000000000000'
+          # Broker verify-from + publish (push only; PR keeps the local-pact path
+          # via the spec's PACT_BROKER_BASE_URL branch). GITHUB_SHA/REF_NAME are
+          # auto-provided and read directly by the verifier as the provider version.
+          PACT_BROKER_BASE_URL: ${{ github.event_name == 'push' && 'http://ols-pact-broker:9292' || '' }}
+          PACT_BROKER_USERNAME: ${{ secrets.PACT_BROKER_USERNAME }}
+          PACT_BROKER_PASSWORD: ${{ secrets.PACT_BROKER_PASSWORD }}

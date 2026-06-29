@@ -1,0 +1,12 @@
+# docs-site is its own self-contained pnpm workspace root (separate from the app
+# monorepo at ../). This is deliberate: pnpm resolves the nearest
+# `pnpm-workspace.yaml` ancestor, so having one here isolates the docs toolchain
+# (Astro + Vite 7) from the app's global `vite: 8.0.9` override, which Astro
+# cannot build against (no Rolldown-Vite support yet). AgDR-0145 designs the docs
+# site as a decoupled `docs-site/` for exactly this reason.
+packages: []
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - '@swc/core'

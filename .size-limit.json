@@ -1,0 +1,12 @@
+[
+  {
+    "name": "web app — JS (brotli, all chunks)",
+    "path": "apps/web/dist/assets/*.js",
+    "limit": "1.8 MB"
+  },
+  {
+    "name": "web app — CSS (brotli)",
+    "path": "apps/web/dist/assets/*.css",
+    "limit": "100 KB"
+  }
+]

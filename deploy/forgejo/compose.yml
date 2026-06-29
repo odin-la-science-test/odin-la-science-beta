@@ -1,0 +1,81 @@
+# Canonical self-hosted Forgejo compose stack — AgDR-0012 (Forgejo self-hosted
+# on OVH as VCS hosting). Carries the Git server, web UI, Actions controller,
+# and container registry (AgDR-0106). Postgres is the canonical DB (AgDR-0083).
+
+name: forgejo
+
+services:
+  forgejo:
+    # Pin the current Forgejo server major. Track new majors when they ship
+    # ; runners (templates/deploy/keda/forgejo-scaled-job.yml) and the KEDA
+    # scaler endpoints are tied to the server major per AgDR-0107
+    # §Autoscaler. The queue-depth API the KEDA scaler depends on was
+    # introduced in v11 ; older majors break autoscaling silently.
+    image: codeberg.org/forgejo/forgejo:15
+    restart: unless-stopped
+    environment:
+      USER_UID: '1000'
+      USER_GID: '1000'
+      FORGEJO__database__DB_TYPE: postgres
+      FORGEJO__database__HOST: db:5432
+      FORGEJO__database__NAME: forgejo
+      FORGEJO__database__USER: forgejo
+      FORGEJO__database__PASSWD: ${FORGEJO_DB_PASSWORD}
+      FORGEJO__server__DOMAIN: forgejo.odinlascience.fr
+      FORGEJO__server__ROOT_URL: https://forgejo.odinlascience.fr/
+      FORGEJO__server__SSH_DOMAIN: forgejo.odinlascience.fr
+      FORGEJO__server__SSH_PORT: '2222'
+      FORGEJO__service__REGISTER_EMAIL_CONFIRM: 'true'
+      FORGEJO__service__DISABLE_REGISTRATION: 'true'
+      FORGEJO__repository__ENABLE_PUSH_CREATE_USER: 'false'
+      FORGEJO__repository__ENABLE_PUSH_CREATE_ORG: 'false'
+      FORGEJO__packages__ENABLED: 'true'
+      FORGEJO__actions__ENABLED: 'true'
+      FORGEJO__webhook__ALLOWED_HOST_LIST: 'external'
+      # Container-registry retention (AgDR-0196): admin-side blob GC reclaims
+      # unreferenced package blobs daily with a 24h grace. The dotted section
+      # [cron.cleanup_packages] is env-escaped per Forgejo environment-to-ini
+      # (a literal `.` becomes `_0X2E_`). NOTE: this admin GC only reclaims
+      # blobs once manifests are unlinked — the per-owner cleanup RULES (Keep
+      # 10 / 30d / preserve `^v\d+\.\d+\.\d+$`, `latest` always kept) that
+      # actually prune accumulated :sha tags are UI/API-only (no IaC, no TF
+      # provider) and prune live images, so they are a PO ops step (tracked).
+      FORGEJO__cron_0X2E_cleanup_packages__ENABLED: 'true'
+      FORGEJO__cron_0X2E_cleanup_packages__SCHEDULE: '@daily'
+      FORGEJO__cron_0X2E_cleanup_packages__OLDER_THAN: '24h'
+    volumes:
+      - forgejo_data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - '3000:3000'
+      - '2222:22'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: forgejo
+      POSTGRES_PASSWORD: ${FORGEJO_DB_PASSWORD}
+      POSTGRES_DB: forgejo
+    volumes:
+      - forgejo_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U forgejo']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Forgejo Actions runners live OUTSIDE this Compose stack — see
+  # deploy/keda/ and AgDR-0107 §Autoscaler. The paved-road runner
+  # topology is KEDA on k3s, with `forgejo-runner one-job` pods scheduled
+  # on demand. No runner service is shipped here intentionally : a long-lived
+  # daemon or Compose `replicas` pool would diverge from the docs-officielles
+  # mandate (one-job ephemeral + autoscaler with scale-to-zero).
+
+volumes:
+  forgejo_data:
+  forgejo_db:

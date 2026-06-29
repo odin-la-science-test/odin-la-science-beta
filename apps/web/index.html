@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Browser-UI colour matching the first-paint theme (AgDR-0038): light pref -->
+    <!-- → odin-light bg, dark pref → odin-dim bg (the theme-init.js defaults). -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fffbff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#353438" />
+    <meta
+      name="description"
+      content="Odin La Science — plateforme d'apprentissage en sciences : bactériologie, mycologie et plus."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' blob: wss: https://glitchtip.odinlascience.fr; object-src 'none'; base-uri 'self';"
+    />
+    <!-- No-FOUT theme init (AgDR-0038): render-blocking, sets the light/dark
+         class on <html> before first paint. External (not inline) for the
+         strict CSP. -->
+    <script src="/theme-init.js"></script>
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://odinlascience.fr" />
+    <meta property="og:title" content="Odin La Science" />
+    <meta
+      property="og:description"
+      content="Plateforme d'apprentissage en sciences : bactériologie, mycologie et plus."
+    />
+    <meta property="og:image" content="https://odinlascience.fr/logo.png" />
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Odin La Science" />
+    <meta
+      name="twitter:description"
+      content="Plateforme d'apprentissage en sciences : bactériologie, mycologie et plus."
+    />
+    <meta name="twitter:image" content="https://odinlascience.fr/logo.png" />
+    <title>Odin La Science</title>
+    <!-- Preload hero background motif — LCP element (CSS background-image découvert tard sinon) -->
+    <link
+      rel="preload"
+      as="image"
+      href="/motif_bg_tree_bird_white_mobile.webp"
+      media="(max-width: 1023px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/motif_bg_tree_bird_white.webp"
+      media="(min-width: 1024px)"
+      fetchpriority="high"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

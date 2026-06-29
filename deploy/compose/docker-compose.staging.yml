@@ -1,0 +1,112 @@
+# Staging overlay (AgDR-0109) — single-VPS, fully-isolated second environment.
+#
+# Applied as:
+#   docker compose -p ols-staging \
+#     -f docker-compose.yml -f docker-compose.staging.yml \
+#     up -d postgres redis backend frontend seaweedfs
+#
+# Isolation model (AgDR-0109 §Infrastructure): Docker's project-name namespace
+# (`-p ols-staging`) auto-prefixes every named volume + network with
+# `ols-staging_`, so staging's postgres / redis / object-store + their data live
+# entirely apart from prod's `-p ols` stack on the SAME host — no shared/external
+# network needed. Service *aliases* (`postgres`, `redis`, `seaweedfs-s3`) resolve
+# inside staging's OWN `ols-staging_app_net`, so the backend's DATABASE_URL /
+# REDIS_HOST / MINIO_ENDPOINT need no change.
+#
+# The ONLY things that are host-global (not project-scoped) and therefore MUST be
+# overridden here are: (a) `container_name:` (Docker container names are global)
+# and (b) host port bindings. Everything else is inherited from the base file.
+#
+# This overlay brings up ONLY the app + its data deps. Prod-shared infra
+# (glitchtip, prometheus/grafana/loki/tempo, forgejo, backups, exporters) is NOT
+# duplicated for staging — it runs the app, postgres, redis and an object store.
+# The base file's prod-only services (postgres-backup, wal-g-basebackup,
+# glitchtip*, monitoring, forgejo, …) are simply never named on the staging
+# `up` command line, so they stay in the `-p ols` project.
+
+services:
+  postgres:
+    container_name: ols-staging-postgres
+    # No host port (prod doesn't publish one either); reached in-network as
+    # `postgres:5432`. Staging is disposable (AgDR-0109) and the WAL-G backup
+    # services are prod-only, so we DISABLE WAL archiving here. The base sets
+    # archive_mode=on + `wal-g wal-push`, but no `ols-wal-archive` bucket exists on
+    # the staging seaweedfs (basebackup is prod-only) -> every archive fails and
+    # Postgres never recycles WAL (2026-06-04: 33G of pg_wal for 34M of data).
+    # archive_mode is postmaster-context, so override it at start (a `-c` on the
+    # command line wins over postgresql.conf); SIGHUP/archive_command='' would not
+    # release the backlog (PostgreSQL docs, continuous-archiving).
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf -c archive_mode=off
+
+  redis:
+    container_name: ols-staging-redis
+    # No host port; reached in-network as `redis:6379`.
+
+  # ─── Object store — single-binary SeaweedFS (staging-isolated) ───
+  # Prod runs SeaweedFS as a SEPARATE 4-container compose project (ols-seaweedfs,
+  # external ols_app_net). For staging isolation we run the all-in-one binary:
+  # `server -s3` starts master+volume+filer+s3 in ONE process. The S3 identity
+  # config is the SAME host-generated, gitignored seaweedfs/s3.json the prod
+  # stack uses (identity `ols`, accessKey/secretKey = MINIO_ROOT_USER/PASSWORD),
+  # so the backend + WAL-G keep their existing MINIO_* creds and only the
+  # endpoint host (the `seaweedfs-s3` alias) differs. Verified against the 3.95
+  # image: `server` accepts `-s3.config <file>` + `-s3.port` (default 8333).
+  seaweedfs:
+    image: chrislusf/seaweedfs:3.95@sha256:01f6425b35b174a15e41d22700087f8eeff35ed1aec596297dd9122d7525cd69
+    container_name: ols-staging-seaweedfs
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -ip.bind=0.0.0.0
+    volumes:
+      - seaweedfs_staging_data:/data
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O- http://localhost:8333/status || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    stop_grace_period: 30s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      app_net:
+        # The base services reach object storage via this alias; provide it on
+        # the staging single-binary so `seaweedfs-s3:8333` resolves in-network.
+        aliases:
+          - seaweedfs-s3
+    restart: unless-stopped
+
+  backend:
+    container_name: ols-staging-backend
+    # No host port (internal; Caddy never reaches the backend directly — the
+    # frontend nginx proxies /api + /ws to `backend`). Inherits the base image
+    # tag var BACKEND_IMAGE_TAG so the staging deploy pins the same :sha tag.
+    environment:
+      FRONTEND_URL: https://staging.odinlascience.fr
+      CORS_ORIGINS: https://staging.odinlascience.fr
+      SENTRY_ENVIRONMENT: staging
+      OTEL_SERVICE_NAME: ols-backend-staging
+    # Base attaches backend to app_net + monitoring_net. Staging has no
+    # monitoring stack, so `!override` the network list to app_net only
+    # (otherwise the map deep-merges and the backend would also join an empty,
+    # prod-less ols-staging_monitoring_net).
+    networks: !override
+      app_net: {}
+
+  frontend:
+    container_name: ols-staging-frontend
+    # Prod frontend publishes 127.0.0.1:8081:80; staging MUST use 8082 — the
+    # Caddy vhost staging.odinlascience.fr already reverse-proxies localhost:8082
+    # (deploy/caddy/Caddyfile). `!override` REPLACES the inherited ports sequence
+    # (a plain list would merge/append, keeping the 8081 binding and colliding
+    # with prod on the host port).
+    ports: !override
+      - '127.0.0.1:8082:80'
+
+volumes:
+  # Staging object-store volume. Auto-prefixed to `ols-staging_seaweedfs_staging_data`
+  # under -p ols-staging, fully isolated from prod's seaweedfs volumes.
+  seaweedfs_staging_data:
+    labels:
+      paved-road.keep: 'true'

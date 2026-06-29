@@ -1,0 +1,4995 @@
+{
+  "activity": {
+    "annotations": {
+      "create": "Annotation created",
+      "delete": "Annotation deleted",
+      "update": "Annotation updated"
+    },
+    "archive": {
+      "create": "Archive created",
+      "delete": "Archive deleted",
+      "update": "Archive updated"
+    },
+    "bacteriology": {
+      "identify": "Bacteriology identification started"
+    },
+    "cellCount": {
+      "create": "Cell count added",
+      "delete": "Cell count deleted",
+      "update": "Cell count updated"
+    },
+    "contacts": {
+      "create": "Contact created",
+      "delete": "Contact deleted",
+      "toggleFavorite": "Favorite toggled",
+      "update": "Contact updated"
+    },
+    "equipment": {
+      "create": "Equipment added",
+      "delete": "Equipment deleted",
+      "update": "Equipment updated"
+    },
+    "fileStorage": {
+      "create": "File uploaded",
+      "delete": "File deleted",
+      "update": "File updated"
+    },
+    "pdfToolkit": {
+      "create": "PDF created",
+      "delete": "PDF deleted",
+      "update": "PDF updated"
+    },
+    "inventory": {
+      "create": "Item added to inventory",
+      "delete": "Item removed from inventory",
+      "update": "Inventory item updated"
+    },
+    "meeting": {
+      "create": "Meeting scheduled",
+      "delete": "Meeting deleted",
+      "update": "Meeting updated"
+    },
+    "mycology": {
+      "identify": "Mycology identification started"
+    },
+    "notes": {
+      "create": "Note created",
+      "delete": "Note deleted",
+      "togglePin": "Note pin toggled",
+      "update": "Note updated"
+    },
+    "notifications": {
+      "delete": "Notification deleted",
+      "markAllAsRead": "All notifications marked as read",
+      "markAsRead": "Notification marked as read"
+    },
+    "oosAlert": {
+      "create": "OOS alert created",
+      "delete": "OOS alert deleted",
+      "investigate": "OOS alert under investigation",
+      "resolve": "OOS alert resolved",
+      "update": "OOS alert updated"
+    },
+    "quickshare": {
+      "createFile": "File shared",
+      "createText": "Text shared",
+      "delete": "Share deleted"
+    },
+    "references": {
+      "create": "Reference added",
+      "delete": "Reference deleted"
+    },
+    "reservation": {
+      "cancel": "Reservation cancelled",
+      "confirm": "Reservation confirmed",
+      "create": "Reservation created",
+      "delete": "Reservation deleted"
+    },
+    "sop": {
+      "create": "Procedure created",
+      "delete": "Procedure deleted",
+      "update": "Procedure updated"
+    },
+    "validation": {
+      "approve": "Validation approved",
+      "create": "Validation created",
+      "delete": "Validation deleted",
+      "reject": "Validation rejected",
+      "update": "Validation updated"
+    },
+    "storage": {
+      "create": "Storage location created",
+      "delete": "Storage location deleted",
+      "update": "Storage location updated"
+    },
+    "signets": {
+      "create": "Signet created",
+      "delete": "Signet deleted",
+      "update": "Signet updated"
+    },
+    "collections": {
+      "create": "Collection created",
+      "update": "Collection updated",
+      "delete": "Collection deleted",
+      "fork": "Collection duplicated",
+      "addMember": "Member added to collection",
+      "removeMember": "Member removed from collection"
+    },
+    "organization": {
+      "create": "Organization created",
+      "update": "Organization updated",
+      "delete": "Organization deleted",
+      "addMember": "Member added",
+      "updateMemberRole": "Member role updated",
+      "removeMember": "Member removed",
+      "acceptInvitation": "Invitation accepted",
+      "leave": "Organization left",
+      "createSupervision": "Supervision created",
+      "deleteSupervision": "Supervision deleted"
+    },
+    "suppliers": {
+      "create": "Supplier added",
+      "delete": "Supplier deleted",
+      "update": "Supplier updated"
+    },
+    "support": {
+      "create": "Ticket created",
+      "delete": "Ticket deleted",
+      "sendMessage": "Message sent",
+      "update": "Ticket updated"
+    }
+  },
+  "activityBar": {
+    "explorer": "Explorer",
+    "explorerEmpty": "No pinned or recent modules yet. Navigate to a module to see it appear here.",
+    "hide": "Hide Activity Bar",
+    "history": "History",
+    "modulePanel": "Tools",
+    "moveToBottom": "Move Activity Bar to Bottom",
+    "moveToLeft": "Move Activity Bar to Left",
+    "moveToRight": "Move Activity Bar to Right",
+    "moveToTop": "Move Activity Bar to Top",
+    "navLabel": "Activity Bar",
+    "position": "Activity Bar Position",
+    "positionBottom": "Bottom",
+    "positionLeft": "Left (Default)",
+    "positionRight": "Right",
+    "positionTop": "Top",
+    "show": "Show Activity Bar",
+    "title": "Activity Bar"
+  },
+  "admin": {
+    "modulesCount": "{count} tools available",
+    "noModules": "No administration tools",
+    "subtitle": "Platform administration tools",
+    "title": "Administration"
+  },
+  "adminOrganization": {
+    "created": "Organization created",
+    "createError": "Error creating organization",
+    "createTitle": "Create an organization",
+    "description": "Oversee the creation and setup of organisations",
+    "emptyDesc": "No organizations have been created yet",
+    "emptyTitle": "No organizations",
+    "newOrganization": "New organization",
+    "ownerEmail": "Owner email",
+    "ownerEmailPlaceholder": "owner@lab.org",
+    "searchPlaceholder": "Search an organization...",
+    "seats": "Seats",
+    "seatsSection": "License — Seats",
+    "seatsUsed": "Seats used",
+    "seatsUnlimited": "Unlimited",
+    "editSeats": "Edit seats",
+    "title": "Organization Management"
+  },
+  "adminSupport": {
+    "changePriority": "Change priority",
+    "changeStatus": "Change status",
+    "date": "Date",
+    "description": "Manage and process user support requests",
+    "emptyDesc": "No support tickets to handle",
+    "emptyTitle": "No tickets",
+    "priority": "Priority",
+    "priorityError": "Error updating priority",
+    "priorityUpdated": "Priority updated!",
+    "responseError": "Error sending response",
+    "responsePlaceholder": "Write your response...",
+    "responseSent": "Response sent!",
+    "searchPlaceholder": "Search by subject, name, email...",
+    "stats": {
+      "closed": "Closed",
+      "inProgress": "In Progress",
+      "open": "Open",
+      "resolved": "Resolved",
+      "total": "Total"
+    },
+    "status": "Status",
+    "statusError": "Error updating status",
+    "statusUpdated": "Status updated!",
+    "subject": "Subject",
+    "title": "Support Management",
+    "user": "User",
+    "send": "Send"
+  },
+  "ai": {
+    "apply": "Apply",
+    "button": "Fix spelling and grammar",
+    "cancel": "Cancel",
+    "error": "Error during correction",
+    "noCorrection": "No corrections needed",
+    "preview": "{count, plural, one {# correction found} other {# corrections found}}",
+    "selectionButton": "Fix selected text",
+    "success": "{count, plural, one {# correction applied} other {# corrections applied}}",
+    "tooShort": "Text is too short to correct",
+    "unavailable": "AI correction (coming soon)"
+  },
+  "annotations": {
+    "color": {
+      "BLUE": "Blue",
+      "GREEN": "Green",
+      "label": "Color",
+      "PINK": "Pink",
+      "YELLOW": "Yellow"
+    },
+    "content": "Content",
+    "contentPlaceholder": "Write your annotation...",
+    "created": "Annotation added!",
+    "createTitle": "Create annotation",
+    "deleted": "Annotation deleted",
+    "deleteError": "Error deleting annotation",
+    "description": "Contextual notes and comments on your data",
+    "editTitle": "Edit annotation",
+    "emptyDesc": "Create your first annotation",
+    "emptyTitle": "No annotations",
+    "entityId": "Entity ID",
+    "entityType": "Entity type",
+    "entityTypePlaceholder": "e.g. bacteriology, mycology...",
+    "newAnnotation": "New annotation",
+    "owner": "Owner",
+    "saveError": "Error saving annotation",
+    "searchPlaceholder": "Search annotations...",
+    "settings": {
+      "defaultColor": "Default color",
+      "title": "Annotations"
+    },
+    "title": "Annotations",
+    "validation": {
+      "contentRequired": "Content is required",
+      "entityIdRequired": "Entity ID must be a positive number",
+      "entityTypeRequired": "Entity type is required"
+    }
+  },
+  "archive": {
+    "columns": {
+      "archivedAt": "Archived on",
+      "entityType": "Type",
+      "notes": "Notes",
+      "sourceModule": "Module",
+      "tags": "Tags"
+    },
+    "create": "Archive",
+    "created": "Archive created!",
+    "createTitle": "Create an archive",
+    "deleted": "Archive deleted",
+    "deleteError": "Failed to delete archive",
+    "description": "Browse historical data from all your modules",
+    "detail": {
+      "archivedAt": "Archived on",
+      "createdAt": "Created on",
+      "entityId": "Entity ID",
+      "entityType": "Entity type",
+      "metadata": "Information",
+      "notes": "Notes",
+      "snapshot": "Entity snapshot",
+      "source": "Source",
+      "sourceModule": "Source module",
+      "tags": "Tags"
+    },
+    "editor": {
+      "entityId": "Entity ID",
+      "entitySnapshot": "JSON snapshot",
+      "entityType": "Entity type",
+      "entityTypePlaceholder": "e.g. InventoryItem, Equipment...",
+      "notes": "Notes",
+      "notesPlaceholder": "Reason for archiving...",
+      "sourceModule": "Source module",
+      "sourceModulePlaceholder": "e.g. inventory, equipment...",
+      "snapshotPlaceholder": "{\"id\": 1, \"name\": \"...\"}",
+      "tags": "Tags",
+      "tagsPlaceholder": "tag1, tag2, tag3"
+    },
+    "emptyDesc": "Archive your first data to get started",
+    "emptyTitle": "No archives",
+    "newItem": "New archive",
+    "saveError": "Failed to save",
+    "searchPlaceholder": "Search archives...",
+    "stats": {
+      "total": "Total"
+    },
+    "title": "Archives",
+    "validation": {
+      "entityIdRequired": "Entity ID is required",
+      "entityTypeRequired": "Entity type is required",
+      "snapshotRequired": "Snapshot is required",
+      "sourceModuleRequired": "Source module is required"
+    }
+  },
+  "atlas": {
+    "error": "Unable to load modules",
+    "goToLab": "See Hugin Lab",
+    "loading": "Loading modules...",
+    "modulesCount": "{count, plural, one {# interactive learning module} other {# interactive learning modules}}",
+    "noModules": "No modules available",
+    "subtitle": "Comprehensive medical biology learning platform",
+    "title": "Munin Atlas"
+  },
+  "auth": {
+    "acceptTerms": "I accept the",
+    "and": "and",
+    "backToLogin": "Back to login",
+    "comingSoon": "Coming soon",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "••••••••",
+    "continueAsGuest": "Continue as guest",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithUniversity": "University Sign-In",
+    "createAccount": "Create Account",
+    "discoverPlatform": "Discover the platform",
+    "email": "Email",
+    "emailInvalid": "Please enter a valid email",
+    "emailPlaceholder": "you@example.com",
+    "emailRequired": "Email is required",
+    "firstName": "First Name",
+    "firstNameRequired": "First name is required",
+    "forgotPassword": "Forgot your password?",
+    "forgotPasswordDesc": "Enter your email address and we'll send you a reset link.",
+    "forgotPasswordSent": "If an account exists with this email, you will receive a reset link shortly.",
+    "forgotPasswordTitle": "Reset password",
+    "hasAccount": "Already have an account?",
+    "hidePassword": "Hide password",
+    "lastName": "Last Name",
+    "lastNameRequired": "Last name is required",
+    "loginFailed": "Invalid credentials. Please check your email and password.",
+    "mustAcceptTerms": "You must accept the terms",
+    "newPassword": "New password",
+    "noAccount": "Don't have an account?",
+    "oauthError": {
+      "cas_error": "Error with university sign-in.",
+      "default": "Authentication error. Please try again.",
+      "google_error": "Error signing in with Google.",
+      "oauth_failed": "Sign-in via the external provider failed. Try again or use a different method.",
+      "provider_conflict": "This account uses a different sign-in method."
+    },
+    "or": "or",
+    "password": "Password",
+    "passwordMin": "At least 12 characters",
+    "passwordMismatch": "Passwords do not match",
+    "passwordNumber": "At least 1 number",
+    "passwordSpecial": "At least 1 special character",
+    "passwordUppercase": "At least 1 uppercase letter",
+    "passwordPlaceholder": "••••••••",
+    "privacyPolicy": "Privacy Policy",
+    "registerFailed": "Registration failed. Please try again.",
+    "requestNewResetLink": "Request a new link",
+    "resetPassword": "Reset password",
+    "resetPasswordError": "Could not reset your password. Please try again.",
+    "resetPasswordInvalidToken": "This reset link is invalid or has expired.",
+    "resetPasswordSuccess": "Password reset successfully! Redirecting to login...",
+    "resetPasswordTitle": "New password",
+    "revokeSessionError": "Unable to revoke the session. Please try again in a moment.",
+    "sendResetLink": "Send reset link",
+    "sessionLimitMessage": "You already have {max} active sessions. Revoke a session to sign in.",
+    "sessionLimitTitle": "Session limit reached",
+    "showPassword": "Show password",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "termsOfService": "Terms of Service",
+    "verifyEmailExpired": "This verification link is invalid or has expired.",
+    "verifyEmailLoading": "Verifying...",
+    "verifyEmailResend": "Resend verification email",
+    "verifyEmailResendSent": "If that address needs verification, we've sent a new link.",
+    "verifyEmailSuccess": "Your email has been verified! Redirecting...",
+    "mfa": {
+      "title": "Two-step verification",
+      "totpDesc": "Enter the 6-digit code from your authenticator app.",
+      "recoveryDesc": "Enter one of your recovery codes (20 characters).",
+      "codeLabel": "Verification code",
+      "recoveryCodeLabel": "Recovery code",
+      "recoveryCodePlaceholder": "xxxxxxxxxxxxxxxxxxxx",
+      "verify": "Verify",
+      "useRecovery": "Use a recovery code",
+      "useTotp": "Use my authenticator app",
+      "invalidCode": "Invalid or expired code"
+    }
+  },
+  "virology": {
+    "title": "Virology",
+    "description": "Reference catalog of virus strains classified by the ICTV taxonomy.",
+    "realm": "Realm",
+    "family": "Family",
+    "genus": "Genus",
+    "genomeComposition": "Genome composition",
+    "genomeAndEcology": "Genome & ecology",
+    "segments": "Genome segments",
+    "segmentsShort": "Segments",
+    "segmented": "Segmented",
+    "vector": "Vector",
+    "vectorShort": "Vector",
+    "host": "Host range",
+    "molecularReferences": "Molecular references",
+    "genbankAccessions": "GenBank accessions",
+    "pdbStructures": "PDB structures",
+    "uniprotAccessions": "UniProt accessions",
+    "dnaViruses": "DNA viruses",
+    "rnaViruses": "RNA viruses",
+    "genome": {
+      "dsDna": "dsDNA",
+      "dsDnaRt": "dsDNA-RT",
+      "dsRna": "dsRNA",
+      "ssDna": "ssDNA",
+      "ssRnaNegative": "ssRNA(-)",
+      "ssRnaPositive": "ssRNA(+)",
+      "ssRnaRt": "ssRNA-RT"
+    },
+    "newViralStrain": "New strain",
+    "createTitle": "Add a viral strain",
+    "created": "Viral strain added!",
+    "saveError": "Error saving viral strain",
+    "deleteError": "Failed to delete viral strain",
+    "cancel": "Cancel",
+    "create": "Create",
+    "name": "Strain name",
+    "namePlaceholder": "e.g. Wuhan-Hu-1",
+    "externalId": "External ID",
+    "externalIdPlaceholder": "Per-source anchor id",
+    "taxonId": "Taxon ID",
+    "taxonIdPlaceholder": "Existing ViralTaxon id",
+    "vectorPlaceholder": "e.g. Aedes mosquito",
+    "validation": {
+      "externalIdRequired": "External ID is required",
+      "nameRequired": "Strain name is required",
+      "taxonIdRequired": "A valid taxon id is required"
+    }
+  },
+  "bacteriology": {
+    "apiCodePlaceholder": "5144572",
+    "catalase": "Catalase",
+    "catalaseShort": "Cat.",
+    "coagulase": "Coagulase",
+    "confidence": "Confidence",
+    "description": "Identify, culture and analyse micro-organisms",
+    "indole": "Indole",
+    "lactose": "Lactose",
+    "mannitol": "Mannitol",
+    "mobility": "Mobility",
+    "oxydase": "Oxydase",
+    "oxydaseShort": "Oxy.",
+    "resistance": "Resistance",
+    "settings": {
+      "maxResults": "Max identification results",
+      "scoreFormat": "Score format",
+      "scoreFraction": "Fraction (x/y)",
+      "scorePercent": "Percentage (%)",
+      "title": "Bacteriology"
+    },
+    "title": "Bacteriology",
+    "newBacterium": "New bacterium",
+    "createTitle": "Add a bacterium",
+    "created": "Bacterium added!",
+    "saveError": "Error saving bacterium",
+    "deleteError": "Failed to delete bacterium",
+    "cancel": "Cancel",
+    "create": "Create",
+    "species": "Species",
+    "speciesPlaceholder": "e.g. Escherichia coli",
+    "strain": "Strain",
+    "strainPlaceholder": "e.g. K-12",
+    "mlst": "MLST",
+    "mlstPlaceholder": "Sequence type...",
+    "pathogenicity": "Pathogenicity",
+    "pathogenicityPlaceholder": "Pathogenic, commensal...",
+    "habitat": "Habitat",
+    "habitatPlaceholder": "Gut, soil, water...",
+    "validation": {
+      "speciesRequired": "Species is required"
+    }
+  },
+  "beta": {
+    "badge": "BETA",
+    "bannerDescription": "OLS is under active development. Some features may change and bugs may occur. Your feedback is invaluable to improve the platform.",
+    "bannerDismiss": "Got it",
+    "bannerTitle": "Welcome to the beta version",
+    "conditionsData": "Data protection",
+    "conditionsDataDesc": "Your data is stored securely. Regular backups are performed. In case of issues, contact our support team.",
+    "conditionsFeedback": "Feedback and support",
+    "conditionsFeedbackDesc": "Use the built-in feedback button or contact our support team for any questions or issues.",
+    "conditionsIncluded": "What's included",
+    "conditionsIncludedDesc": "Access to all available modules on the Munin Atlas and Hugin Lab platforms, including sample management, microbiological identification, messaging and collaborative tools.",
+    "conditionsInProgress": "Under development",
+    "conditionsInProgressDesc": "New features are added regularly. Check updates to discover what's new.",
+    "conditionsLimitations": "Known limitations",
+    "conditionsLimitationsDesc": "Some features are being improved. Occasional bugs may occur. Performance is being progressively optimized.",
+    "conditionsLink": "View beta terms",
+    "conditionsSla": "Availability",
+    "conditionsSlaDesc": "We aim for maximum platform availability. In case of planned maintenance, you will be notified in advance.",
+    "conditionsTitle": "Beta version terms"
+  },
+  "biotools": {
+    "title": "BioTools",
+    "description": "Scientific calculators for the laboratory",
+    "common": {
+      "result": "Result",
+      "calculated": "Calculated"
+    },
+    "dilution": {
+      "title": "Dilutions",
+      "description": "C₁V₁ = C₂V₂ calculator — enter 3 values, the 4th is calculated automatically.",
+      "c1": "C₁ (initial concentration)",
+      "v1": "V₁ (initial volume)",
+      "c2": "C₂ (final concentration)",
+      "v2": "V₂ (final volume)",
+      "solveFor": "Solve for"
+    },
+    "concentration": {
+      "title": "Concentrations",
+      "description": "Calculate concentration from mass and volume. Add molar mass to get molarity.",
+      "mass": "Mass (g)",
+      "volume": "Volume (mL)",
+      "molarMass": "Molar mass (g/mol)"
+    },
+    "molecularWeight": {
+      "title": "Molecular weight",
+      "description": "Enter a chemical formula to calculate its molar mass. Supports parentheses.",
+      "formula": "Chemical formula",
+      "invalid": "Invalid formula — check element symbols.",
+      "elementsAvailable": "Available elements"
+    },
+    "serialDilution": {
+      "title": "Serial dilutions",
+      "description": "Cascade dilution calculation from an initial concentration.",
+      "initialConc": "Initial concentration",
+      "factor": "Dilution factor",
+      "steps": "Number of steps",
+      "initial": "Initial",
+      "stepHeader": "Step",
+      "dilutionHeader": "Dilution",
+      "concHeader": "Concentration"
+    },
+    "phBuffer": {
+      "title": "pH & Buffers",
+      "description": "Henderson-Hasselbalch equation — calculate pH, acid or conjugate base concentration.",
+      "acid": "Acid",
+      "base": "Conjugate base"
+    },
+    "opticalDensity": {
+      "title": "Optical density",
+      "description": "Beer-Lambert law — calculate concentration, absorbance or extinction coefficient.",
+      "absorbance": "Absorbance",
+      "concentration": "Concentration",
+      "pathLength": "Path length",
+      "epsilon": "Extinction coefficient"
+    },
+    "imageAnalysis": {
+      "title": "Image analysis",
+      "description": "Load a microscopy or lab image to analyze: zoom, filters, histogram, contrast.",
+      "dropzone": "Drag an image here or click to select",
+      "dropzoneHint": "JPEG, PNG, WebP, TIFF",
+      "selectFile": "Choose a file",
+      "reset": "Remove",
+      "loadError": "Unable to load the image"
+    },
+    "tour": {
+      "dilution": {
+        "title": "Dilution calculator",
+        "description": "Use C₁V₁ = C₂V₂ to quickly calculate your dilutions."
+      },
+      "molecularWeight": {
+        "title": "Molecular weight",
+        "description": "Enter a chemical formula like NaCl or C₆H₁₂O₆ to get the molar mass."
+      }
+    }
+  },
+  "bottomPanel": {
+    "alignCenter": "Center",
+    "alignJustify": "Justify",
+    "alignLeft": "Left",
+    "alignment": "Panel Alignment",
+    "alignRight": "Right",
+    "clearLog": "Clear",
+    "close": "Close panel",
+    "fungusOverview": {
+      "allergens": "Allerg.",
+      "biochemProfile": "Biochemical Profile",
+      "characteristics": "Characteristics",
+      "clinicalProfile": "Clinical Profile",
+      "enzymes": "Enzymes",
+      "enzymesShort": "Enz",
+      "hosts": "Hosts",
+      "metabolites": "Secondary metabolites",
+      "metabolitesShort": "Met",
+      "noData": "No mycology data loaded",
+      "substrates": "Degradable substrates",
+      "substratesShort": "Sub",
+      "tab": "Fungus Overview",
+      "toxins": "Toxins",
+      "typeDistribution": "Type Distribution"
+    },
+    "gramOverview": {
+      "betaHemolysis": "β-hemo.",
+      "biochemProfile": "Biochemical profile (% positive)",
+      "clinicalIndicators": "Clinical indicators",
+      "gramDistribution": "Gram Distribution",
+      "noData": "No bacteriology data loaded",
+      "resistance": "Resist.",
+      "tab": "Gram Overview"
+    },
+    "hide": "Hide Panel",
+    "maximize": "Maximize",
+    "minimize": "Minimize",
+    "noOutput": "No output yet",
+    "output": "Output",
+    "show": "Show Panel",
+    "title": "Panel"
+  },
+  "breadcrumbs": {
+    "home": "Home"
+  },
+  "budget": {
+    "cancel": "Cancel",
+    "create": "Create",
+    "created": "Budget created!",
+    "createdAt": "Created",
+    "createTitle": "Create a budget",
+    "currency": "Currency",
+    "deleteError": "Failed to delete budget",
+    "deleted": "Budget deleted",
+    "description": "Track expenses and manage your lab finances",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Budget description...",
+    "emptyDesc": "Create your first budget to start tracking",
+    "emptyTitle": "No budgets",
+    "expense": {
+      "amount": "Amount",
+      "category": "Category",
+      "create": "Create",
+      "created": "Expense created!",
+      "createTitle": "New expense",
+      "date": "Date",
+      "deleted": "Expense deleted",
+      "description": "Description",
+      "descriptionPlaceholder": "Expense description...",
+      "emptyDesc": "Add your first expense to this budget",
+      "emptyTitle": "No expenses",
+      "linkedItem": "Linked item",
+      "newExpense": "New expense",
+      "notes": "Notes",
+      "notesPlaceholder": "Additional notes...",
+      "saveError": "Error saving expense",
+      "searchPlaceholder": "Search expenses...",
+      "validation": {
+        "amountPositive": "Amount must be positive",
+        "categoryRequired": "Category is required",
+        "dateRequired": "Date is required",
+        "descriptionRequired": "Description is required"
+      }
+    },
+    "expenseCount": "Expenses",
+    "expenses": "Expenses",
+    "info": "Information",
+    "name": "Name",
+    "namePlaceholder": "Budget name",
+    "newBudget": "New budget",
+    "period": "Period",
+    "remainingAmount": "Remaining",
+    "saveError": "Error saving budget",
+    "searchPlaceholder": "Search budgets...",
+    "stats": {
+      "avgUtilization": "Average utilization",
+      "budgets": "Total budgets",
+      "totalSpent": "Total spent"
+    },
+    "title": "Budgets",
+    "totalAmount": "Total amount",
+    "totalSpent": "Spent",
+    "updatedAt": "Updated",
+    "utilization": "Utilization",
+    "validation": {
+      "amountPositive": "Amount must be positive",
+      "nameRequired": "Name is required",
+      "capAmountNonNegative": "Cap cannot be negative"
+    },
+    "cap": "Cap",
+    "chartTitle": "Spending by category",
+    "categoryBudgetCaps": "Category budget caps",
+    "categoryBudgetCapsHint": "Set a spending cap per category (optional).",
+    "capCategoryPlaceholder": "Category (e.g. reagents)",
+    "capAmountPlaceholder": "Cap",
+    "capAddRow": "Add category",
+    "capRemove": "Remove row",
+    "linkedProjectId": "Linked project",
+    "viewExpenses": "View expenses"
+  },
+  "biblioWatch": {
+    "title": "Bibliographic Watch",
+    "description": "Receive new publications from your research field",
+    "name": "Name",
+    "namePlaceholder": "Alert name...",
+    "keywords": "Keywords",
+    "keywordsLabel": "Keywords",
+    "keywordsPlaceholder": "pcr, crispr, microbiome...\n(one per line or comma-separated)",
+    "keywordsHint": "One keyword per line or separated by commas/semicolons",
+    "sources": "Sources",
+    "sourcesLabel": "Sources",
+    "sourcesPlaceholder": "PubMed, bioRxiv...",
+    "sourcesHint": "One source per line or comma-separated",
+    "frequency": "Frequency",
+    "frequencyValues": {
+      "DAILY": "Daily",
+      "WEEKLY": "Weekly"
+    },
+    "lastRun": "Last run",
+    "info": "Information",
+    "createdAt": "Created",
+    "updatedAt": "Updated",
+    "newAlert": "New alert",
+    "createTitle": "Create a watch alert",
+    "create": "Create",
+    "created": "Alert created!",
+    "cancel": "Cancel",
+    "deleted": "Alert deleted",
+    "deleteError": "Failed to delete alert",
+    "saveError": "Error saving alert",
+    "searchPlaceholder": "Search alerts...",
+    "emptyTitle": "No alerts",
+    "emptyDesc": "Create your first bibliographic watch alert",
+    "stats": {
+      "total": "Total alerts",
+      "daily": "Daily",
+      "weekly": "Weekly"
+    },
+    "validation": {
+      "nameRequired": "Name is required"
+    }
+  },
+  "bufferCalc": {
+    "title": "Buffer Calculator",
+    "description": "Buffer solution preparation assistant",
+    "sections": {
+      "choice": "Buffer selection",
+      "choiceDescription": "Select a predefined buffer, then enter the desired pH, volume and concentration.",
+      "volumes": "Volume calculation",
+      "volumesEmpty": "Select a buffer and enter the parameters to calculate volumes.",
+      "volumesWarning": "Water volume is negative — concentration is too high for the requested volume.",
+      "stock": "Solutions in stock",
+      "stockDescription": "Solutions and buffers available in your inventory.",
+      "stockEmpty": "No solutions in stock. Solutions come from your inventory —",
+      "stockEmptyCta": "add one to the inventory"
+    },
+    "inputs": {
+      "volume": "Volume",
+      "concentration": "Concentration"
+    },
+    "table": {
+      "component": "Component",
+      "volume": "Volume",
+      "acidComponent": "Acid component (HA)",
+      "baseComponent": "Base component (A⁻)",
+      "water": "Distilled water",
+      "total": "Total"
+    },
+    "stock": {
+      "name": "Name",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "location": "Location"
+    },
+    "recipes": {
+      "phosphate": "Phosphate Buffer",
+      "acetate": "Acetate Buffer",
+      "tris": "Tris Buffer",
+      "citrate": "Citrate Buffer",
+      "hepes": "HEPES Buffer",
+      "carbonate": "Carbonate Buffer"
+    },
+    "dilution": {
+      "title": "Dilution (C1V1=C2V2)",
+      "c1": "C₁",
+      "v1": "V₁",
+      "c2": "C₂",
+      "v2": "V₂",
+      "hint": "Leave one field empty: it is computed automatically."
+    },
+    "series": {
+      "title": "Dilution series",
+      "stock": "Stock concentration",
+      "factor": "Factor",
+      "steps": "Steps",
+      "step": "Step",
+      "conc": "Concentration",
+      "1to2": "1:2",
+      "1to5": "1:5",
+      "1to10": "1:10 (log)"
+    },
+    "ph": {
+      "title": "pH calculator",
+      "mode": "Type",
+      "conc": "Concentration (mol/L)",
+      "pk": "pKa / pKb",
+      "modes": {
+        "strongAcid": "Strong acid",
+        "strongBase": "Strong base",
+        "weakAcid": "Weak acid",
+        "weakBase": "Weak base"
+      }
+    },
+    "convert": {
+      "title": "Unit conversion",
+      "kind": {
+        "volume": "Volume",
+        "mass": "Mass",
+        "amount": "Amount (mol)",
+        "concentration": "Concentration"
+      }
+    },
+    "recipe": {
+      "title": "Recipe calculator",
+      "volume": "Final volume (mL)",
+      "name": "Component",
+      "add": "Add component",
+      "remove": "Remove"
+    }
+  },
+  "button": {
+    "click": "Click"
+  },
+  "cellCount": {
+    "columns": {
+      "concentration": "Concentration",
+      "date": "Date",
+      "notes": "Notes",
+      "sampleId": "Sample",
+      "totalWbc": "WBC"
+    },
+    "create": "Create",
+    "created": "Count added!",
+    "createTitle": "New cell count",
+    "deleted": "Count deleted",
+    "deleteError": "Failed to delete count",
+    "description": "Complete blood counts, differentials and hemograms",
+    "detail": {
+      "basophils": "Basophils",
+      "concentration": "Concentration",
+      "createdAt": "Created on",
+      "date": "Date",
+      "dilutionFactor": "Dilution factor",
+      "eosinophils": "Eosinophils",
+      "erythrocyteAnomalies": "Erythrocyte anomalies",
+      "erythrocytes": "Erythrocytes",
+      "leukocyteAnomalies": "Leukocyte anomalies",
+      "lymphocytes": "Lymphocytes",
+      "monocytes": "Monocytes",
+      "neutrophils": "Neutrophils",
+      "notes": "Notes",
+      "platelets": "Platelets",
+      "sampleId": "Sample ID",
+      "totalWbc": "Total WBC",
+      "updatedAt": "Updated on",
+      "volume": "Volume",
+      "bacteria": "Bacteria",
+      "chamberType": "Chamber"
+    },
+    "editor": {
+      "basophils": "Basophils",
+      "date": "Date",
+      "dilutionFactor": "Dilution factor",
+      "eosinophils": "Eosinophils",
+      "erythrocyteAnomalies": "Erythrocyte anomalies...",
+      "erythrocytes": "Erythrocytes",
+      "leukocyteAnomalies": "Leukocyte anomalies...",
+      "lymphocytes": "Lymphocytes",
+      "monocytes": "Monocytes",
+      "neutrophils": "Neutrophils",
+      "notes": "Notes about this count...",
+      "platelets": "Platelets",
+      "sampleId": "Sample ID",
+      "totalWbc": "Total WBC",
+      "volume": "Volume",
+      "chamberType": "Counting chamber",
+      "chamberPlaceholder": "Choose a chamber",
+      "noChamber": "Not specified",
+      "bacteria": "Bacteria",
+      "countSections": "Cells to count"
+    },
+    "emptyDesc": "Add your first cell count to get started",
+    "emptyTitle": "No counts",
+    "newItem": "New count",
+    "saveError": "Error saving count",
+    "searchPlaceholder": "Search counts...",
+    "sections": {
+      "anomalies": "Anomalies",
+      "erythrocytes": "Erythrocytes & Platelets",
+      "leukocytes": "Leukocytes",
+      "notes": "Notes",
+      "sample": "Sample",
+      "bacteria": "Bacteria",
+      "platelets": "Platelets",
+      "erythrocytesShort": "Erythrocytes"
+    },
+    "stats": {
+      "averageWbc": "Average WBC",
+      "total": "Total",
+      "withAnomalies": "With anomalies"
+    },
+    "title": "Cell Count",
+    "units": {
+      "cellsPerUl": "cells/µL",
+      "ul": "µL"
+    },
+    "validation": {
+      "dateRequired": "Date is required"
+    },
+    "chambers": {
+      "MALASSEZ": "Malassez",
+      "THOMA": "Thoma"
+    }
+  },
+  "chat": {
+    "description": "Instant messaging between users",
+    "directMessage": "Direct message",
+    "mentionsLabel": "Mentions",
+    "edited": "edited",
+    "members": "members",
+    "newConversation": "New conversation",
+    "noConversations": "No conversations",
+    "noMessages": "No messages",
+    "noResults": "No results",
+    "offline": "Offline",
+    "online": "Online",
+    "openChat": "Open messaging",
+    "searchUsers": "Search for a user...",
+    "selectConversation": "Select a conversation",
+    "send": "Send",
+    "title": "Messages",
+    "today": "Today",
+    "typeMessage": "Type a message...",
+    "unread": "unread",
+    "loadingOlder": "Loading older messages...",
+    "yesterday": "Yesterday",
+    "you": "You",
+    "settings": "Conversation settings",
+    "mute": "Mute notifications",
+    "unmute": "Unmute notifications",
+    "rename": "Rename group",
+    "addMembers": "Add members",
+    "removeMembers": "Remove members",
+    "leave": "Leave group",
+    "blockUser": "Block user",
+    "unblockUser": "Unblock user",
+    "deleteConversation": "Delete conversation",
+    "deleteConversationTitle": "Delete conversation",
+    "deleteConversationDesc": "Are you sure you want to delete this conversation? This action cannot be undone.",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "leaveTitle": "Leave group",
+    "leaveDesc": "Are you sure you want to leave this group? You will no longer receive messages.",
+    "blockUserTitle": "Block user",
+    "blockUserDesc": "Are you sure you want to block {name}? You will no longer receive messages from this user.",
+    "block": "Block",
+    "renameTitle": "Rename group",
+    "renameDesc": "Enter a new name for this group.",
+    "groupName": "Group name",
+    "save": "Save",
+    "addMembersTitle": "Add members",
+    "removeMembersTitle": "Remove members",
+    "noMembersToRemove": "No members to remove",
+    "remove": "Remove",
+    "createGroup": "Create group",
+    "dmTab": "Direct message",
+    "groupTab": "Group",
+    "groupNamePlaceholder": "Enter group name...",
+    "selectMembers": "Select members",
+    "selectedCount": "{count} selected",
+    "minMembersRequired": "Select at least 2 members",
+    "creating": "Creating...",
+    "featureComingSoon": "Feature coming soon",
+    "attachFile": "Attach a file",
+    "attachImage": "Attach image",
+    "removeAttachment": "Remove attachment",
+    "downloadAttachment": "Download attachment",
+    "attachmentTypeError": "\"{filename}\" — file type not allowed",
+    "attachmentSizeError": "\"{filename}\" exceeds the {max} limit",
+    "attachmentCountError": "Up to {max} files per message",
+    "attachmentUploadError": "Failed to send attachments. Your message was kept.",
+    "emoji": "Emoji",
+    "tour": {
+      "welcome": {
+        "title": "Welcome to Messages",
+        "description": "Chat in real time with your collaborators. Let's discover the main features together."
+      },
+      "conversationList": {
+        "title": "Conversation list",
+        "description": "Find all your conversations here. Unread messages are highlighted."
+      },
+      "newConversation": {
+        "title": "New conversation",
+        "description": "Click here to start a new direct conversation or create a group."
+      },
+      "messageInput": {
+        "title": "Message input",
+        "description": "Type your message here and press Enter to send. You can use Markdown for formatting."
+      },
+      "settings": {
+        "title": "Conversation settings",
+        "description": "Manage settings: mute notifications, rename the group, add or remove members."
+      }
+    },
+    "retry": "Retry",
+    "sendFailed": "Failed to send",
+    "deleteUnsent": "Delete",
+    "messageDeleted": "Message deleted",
+    "editMessage": "Edit",
+    "deleteMessage": "Delete",
+    "showEdits": "Show edits",
+    "hideEdits": "Hide edits",
+    "previousVersion": "Previous version",
+    "confirmDelete": "Are you sure you want to delete this message?",
+    "confirmDeleteTitle": "Delete this message?",
+    "confirmDeleteDesc": "This action cannot be undone.",
+    "emptyMessageDelete": "The message is empty. Do you want to delete it?",
+    "copyText": "Copy text",
+    "muteConversation": "Mute conversation",
+    "unmuteConversation": "Unmute conversation",
+    "muteMessages": "Mute messages",
+    "unmuteMessages": "Unmute messages",
+    "muteMentions": "Mute mentions",
+    "unmuteMentions": "Unmute mentions",
+    "mention": "Mention",
+    "mentionsCount": "{count} mentions",
+    "leaveGroup": "Leave group",
+    "newDirectMessage": "New direct message",
+    "admin": "Admin",
+    "owner": "Owner",
+    "promoteToAdmin": "Promote to admin",
+    "demoteToMember": "Demote to member",
+    "relativeTime": {
+      "minutes": "{count}m",
+      "hours": "{count}h",
+      "days": "{count}d"
+    },
+    "changeColor": "Change color",
+    "blockedUser": "Blocked user",
+    "updateRole": "Manage roles",
+    "channel": "Channel",
+    "conversationType": {
+      "DIRECT": "Direct",
+      "GROUP": "Group",
+      "CHANNEL": "Channel"
+    },
+    "channels": "Channels",
+    "createChannel": "Create a channel",
+    "joinChannel": "Join",
+    "browseChannels": "Browse channels",
+    "channelDescription": "Channel description",
+    "publicChannel": "Public channel",
+    "privateChannel": "Private channel",
+    "topic": "Topic",
+    "channelTab": "Channel",
+    "join": "Join",
+    "membersPanel": "Members",
+    "noPublicChannels": "No public channels available",
+    "directMessages": "Direct messages",
+    "groups": "Groups",
+    "reply": "Reply",
+    "replyingTo": "Replying to",
+    "addReaction": "Add reaction",
+    "searchResultType": "Conversations"
+  },
+  "aiAnswer": {
+    "tab": "AI Assistant",
+    "empty": "Ask the assistant from the command palette (? prefix) to see results here.",
+    "answerTitle": "Answer",
+    "searchTitle": "Catalogue entry",
+    "compareTitle": "Comparison",
+    "compareHint": "Open each entry below, then use the module's Compare action to see the field-by-field comparison.",
+    "searching": "Looking up the catalogue…",
+    "noEntities": "No catalogue entry found for: {terms}"
+  },
+  "commandPalette": {
+    "actions": "Actions",
+    "ask": "Ask the AI",
+    "askError": "The AI assistant could not respond. Try again.",
+    "askHint": "Describe what you are looking for…",
+    "close": "close",
+    "emptyHint": "Start typing to search, or pick a mode above.",
+    "hideFilters": "Hide Tools Panel",
+    "hideNotes": "Hide Notes Panel",
+    "hints": {
+      "ask": "? AI",
+      "commands": "> commands",
+      "entities": "@ entities",
+      "label": "Tips:",
+      "tags": "# tags"
+    },
+    "keywords": {
+      "account": "account",
+      "activityBar": "activity bar",
+      "atlas": "atlas",
+      "avatar": "avatar",
+      "base": "base",
+      "compare": "compare",
+      "comparison": "comparison",
+      "config": "configuration",
+      "dark": "dark",
+      "english": "english",
+      "filters": "filters",
+      "focus": "focus",
+      "french": "french",
+      "fullscreen": "fullscreen",
+      "hide": "hide",
+      "home": "home",
+      "homeAlt": "main",
+      "hugin": "hugin",
+      "ide": "ide advanced",
+      "keybindings": "keybindings",
+      "keyboard": "keyboard",
+      "knowledge": "knowledge",
+      "lab": "lab",
+      "language": "language",
+      "layoutClassic": "classic simple",
+      "light": "light",
+      "menuBar": "menu bar",
+      "mode": "mode",
+      "munin": "munin",
+      "password": "password",
+      "pinned": "pinned",
+      "preferences": "preferences",
+      "profile": "profile",
+      "recent": "recent",
+      "select": "select",
+      "settings": "settings",
+      "shortcuts": "shortcuts",
+      "show": "show",
+      "sidebar": "sidebar",
+      "statusBar": "status bar",
+      "tabs": "tabs",
+      "theme": "theme",
+      "toggle": "toggle",
+      "tools": "tools",
+      "zen": "zen"
+    },
+    "modes": {
+      "command": "Commands",
+      "entity": "Entities",
+      "tag": "Tags"
+    },
+    "modules": "Modules",
+    "utilities": "Utilities",
+    "navigate": "navigate",
+    "navigation": "Navigation",
+    "noResults": "No results found",
+    "pinned": "Pinned",
+    "sections": "Sections",
+    "placeholder": "Search modules, actions, settings...",
+    "placeholders": {
+      "ask": "Describe your intent in natural language…",
+      "commands": "Filter commands...",
+      "entities": "Search bacteria, fungi, contacts, notes...",
+      "tags": "Search by tag..."
+    },
+    "recent": "Recent",
+    "recentActions": "Recent Actions",
+    "resultCount": "{count, plural, one {# result} other {# results}}",
+    "search": "Search...",
+    "searching": "Searching...",
+    "select": "select",
+    "showFilters": "Show Tools Panel",
+    "showNotes": "Show Notes Panel",
+    "switchToClassic": "Switch to Classic mode",
+    "switchToIde": "Switch to IDE mode",
+    "title": "Command Palette",
+    "toggleSelection": "Toggle selection mode"
+  },
+  "common": {
+    "add": "Add",
+    "addFavorite": "Add to favorites",
+    "appName": "Odin La Science",
+    "logoAlt": "{name} logo",
+    "back": "Back",
+    "batchDeleteConfirm": "{count, plural, one {Delete # item?} other {Delete # items?}}",
+    "batchDeleteError": "Failed to delete items",
+    "batchDeleteSuccess": "{count, plural, one {# item deleted} other {# items deleted}}",
+    "breadcrumb": "Breadcrumb",
+    "cancel": "Cancel",
+    "clearProfile": "Clear profile",
+    "clearSearch": "Clear search",
+    "close": "Close",
+    "confidenceScorePercent": "Confidence score (%)",
+    "confirm": "Confirm",
+    "contextMenu": "Context menu",
+    "copied": "Copied to clipboard",
+    "create": "Create",
+    "dangerZone": "Danger zone",
+    "delete": "Delete",
+    "deleteConfirmDescription": "You can undo this right after, from the history panel or with Ctrl+Z.",
+    "deleteConfirmTitle": "Confirm deletion?",
+    "deleteError": "Failed to delete",
+    "deleteSelected": "Delete selected",
+    "description": "Description",
+    "detail": "Detail",
+    "edit": "Edit",
+    "enterCode": "Enter code",
+    "error": "An error occurred",
+    "export": "Export",
+    "favorites": "Favorites",
+    "favoritesOnly": "Favorites only",
+    "filters": "Filters",
+    "home": "Home",
+    "id": "ID",
+    "identify": "Identify",
+    "information": "Information",
+    "invalidCode": "Invalid code",
+    "label": "Label",
+    "loading": "Loading...",
+    "logout": "Logout",
+    "more": "More",
+    "nextMonth": "Next month, {month}",
+    "no": "No",
+    "noResults": "No results found",
+    "none": "None",
+    "of": "of",
+    "online": "Online",
+    "page": "Page",
+    "panels": "Panels",
+    "prevMonth": "Previous month, {month}",
+    "reconnected": "Connection restored",
+    "remove": "Remove",
+    "removeFavorite": "Remove from favorites",
+    "retry": "Retry",
+    "retrying": "{count, plural, one {Reconnecting... (attempt #)} other {Reconnecting... (attempt #)}}",
+    "save": "Save",
+    "saveError": "Save failed",
+    "sending": "Sending...",
+    "uploading": "Uploading...",
+    "downloading": "Downloading...",
+    "download": "Download",
+    "search": "Search",
+    "searchPlaceholder": "Search...",
+    "select": "Select...",
+    "selectAll": "Select all",
+    "selectRow": "Select row",
+    "selection": "Selection",
+    "skipToContent": "Skip to content",
+    "tagline": "Laboratory Management System",
+    "today": "Today",
+    "total": "Total",
+    "value": "Value",
+    "apiCode": "API Code",
+    "identificationProfile": "Identification profile",
+    "viewCalendar": "Calendar",
+    "viewCards": "Card view",
+    "viewGantt": "Gantt",
+    "viewGraph": "Graph",
+    "viewKanban": "Kanban",
+    "viewMode": "View mode",
+    "viewTable": "Table view",
+    "viewTimeline": "Timeline",
+    "yes": "Yes",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
+  },
+  "calendar": {
+    "emptyDesc": "Create your first event",
+    "emptyTitle": "No events",
+    "searchPlaceholder": "Search an event…",
+    "cancel": "Cancel",
+    "color": "Color",
+    "colors": {
+      "blue": "Blue",
+      "red": "Red",
+      "green": "Green",
+      "yellow": "Yellow",
+      "orange": "Orange",
+      "purple": "Purple",
+      "pink": "Pink",
+      "gray": "Gray"
+    },
+    "create": "Create",
+    "created": "Event created!",
+    "createTitle": "New event",
+    "delete": "Delete",
+    "deleteError": "Error deleting event",
+    "deleted": "Event deleted",
+    "description": "Schedule experiments, meetings and team events",
+    "descriptionPlaceholder": "Event description...",
+    "edit": "Edit",
+    "editTitle": "Edit event",
+    "endAt": "End",
+    "loading": "Loading...",
+    "location": "Location",
+    "locationPlaceholder": "Event location",
+    "noEvents": "No events in this range",
+    "recurrence": {
+      "daily": "Daily",
+      "label": "Recurrence",
+      "monthly": "Monthly",
+      "none": "None",
+      "weekly": "Weekly",
+      "yearly": "Yearly"
+    },
+    "restored": "Event restored",
+    "save": "Save",
+    "startAt": "Start",
+    "title": "Calendar",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Event title",
+    "updated": "Event updated!",
+    "validation": {
+      "startRequired": "Start date is required",
+      "titleRequired": "Title is required"
+    },
+    "searchResultType": "Events"
+  },
+  "contacts": {
+    "cancel": "Cancel",
+    "create": "Create",
+    "created": "Contact added!",
+    "createdAt": "Added",
+    "createTitle": "Add a contact",
+    "delete": "Delete",
+    "deleted": "Contact deleted",
+    "deleteError": "Failed to delete contact",
+    "description": "Professional contacts and lab collaborators directory",
+    "email": "Email",
+    "emailPlaceholder": "email@example.com",
+    "emptyDesc": "Add your first contact to get started",
+    "emptyTitle": "No contacts",
+    "favorite": "Favorite",
+    "favorites": "Favorites",
+    "firstName": "First name",
+    "firstNamePlaceholder": "Contact's first name",
+    "jobTitle": "Job title",
+    "jobTitlePlaceholder": "Researcher, technician...",
+    "lastName": "Last name",
+    "lastNamePlaceholder": "Contact's last name",
+    "name": "Name",
+    "newContact": "New contact",
+    "notes": "Notes",
+    "notesPlaceholder": "Free-form notes about this contact...",
+    "olsUsers": "OLS Users",
+    "organization": "Organization",
+    "organizationPlaceholder": "Lab, institution...",
+    "phone": "Phone",
+    "phonePlaceholder": "+1 234 567 8901",
+    "save": "Save",
+    "saveError": "Error saving contact",
+    "searchPlaceholder": "Search...",
+    "tips": {
+      "tryCards": {
+        "description": "You have a lot of contacts! Try the Cards view for a more visual layout."
+      }
+    },
+    "title": "Contacts",
+    "unfavorite": "Remove from favorites",
+    "updated": "Contact updated!",
+    "updatedAt": "Updated",
+    "validation": {
+      "atLeastOneField": "At least one field must be filled",
+      "emailInvalid": "Invalid email address"
+    },
+    "withOrganization": "With organization"
+  },
+  "contextMenu": {
+    "breadcrumbs": "Breadcrumbs",
+    "moduleLabel": "Module Label",
+    "network": "Network",
+    "notifications": "Notifications"
+  },
+  "dashboard": {
+    "addShortcut": "Add",
+    "customize": "Customize",
+    "doneEditing": "Done",
+    "hiddenWidgets": "Hidden widgets",
+    "hideWidget": "Hide widget",
+    "markAllRead": "Mark all as read",
+    "noNotes": "No notes yet",
+    "noNotifications": "No notifications",
+    "noRecentActivity": "No recent activity yet",
+    "noWidgets": "No widgets visible. Click Customize to add some.",
+    "reset": "Reset",
+    "settings": {
+      "iconOnly": "Icons only"
+    },
+    "showWidget": "Show",
+    "timeDays": "{count, plural, one {#d ago} other {#d ago}}",
+    "timeHours": "{count, plural, one {#h ago} other {#h ago}}",
+    "timeJustNow": "Just now",
+    "timeMinutes": "{count, plural, one {#m ago} other {#m ago}}",
+    "viewAll": "View all",
+    "widgetSettings": "Widget settings",
+    "widgets": {
+      "latestNotes": "Latest Notes",
+      "notifications": "Notifications",
+      "quickShortcuts": "Quick Shortcuts",
+      "recentActivity": "Recent Activity"
+    }
+  },
+  "editorGroups": {
+    "closeSplit": "Close split view",
+    "moduleNotAvailable": "Module not available in split view",
+    "splitEmpty": "Drag a tab here or use right-click → Split",
+    "splitHorizontal": "Split editor right",
+    "splitVertical": "Split editor down"
+  },
+  "entityActions": {
+    "addAnnotation": "Add annotation",
+    "addedToSignet": "Added to signet",
+    "addToSignet": "Add to signet",
+    "alreadyInSignet": "Already in this signet",
+    "annotationColor": "Color",
+    "colors": {
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "pink": "Pink"
+    },
+    "annotations": "Annotations",
+    "auditTrail": "Audit trail",
+    "auditAction": "{entity} {verb}",
+    "auditVerb": {
+      "create": "created",
+      "update": "updated",
+      "delete": "deleted",
+      "restore": "restored",
+      "batchDelete": "bulk-deleted",
+      "batchRestore": "bulk-restored"
+    },
+    "createSignet": "Create new signet",
+    "seeAll": "See all {surface}",
+    "noAnnotations": "No annotations yet",
+    "noAuditTrail": "No audit entries yet",
+    "writeAnnotation": "Write an annotation..."
+  },
+  "equipment": {
+    "cancel": "Cancel",
+    "columns": {
+      "brand": "Brand",
+      "location": "Location",
+      "maintenance": "Maintenance",
+      "name": "Name",
+      "status": "Status",
+      "type": "Type"
+    },
+    "create": "Create",
+    "created": "Equipment added!",
+    "createTitle": "Add equipment",
+    "delete": "Delete",
+    "deleted": "Equipment deleted",
+    "deleteError": "Failed to delete equipment",
+    "description": "Track instruments, devices and tools in your lab",
+    "detail": {
+      "brand": "Brand",
+      "createdAt": "Added on",
+      "info": "Information",
+      "location": "Location",
+      "maintenance": "Maintenance",
+      "model": "Model",
+      "name": "Name",
+      "nextMaintenanceDate": "Next maintenance",
+      "notes": "Notes",
+      "serialNumber": "Serial number",
+      "status": "Status",
+      "type": "Type",
+      "updatedAt": "Updated on"
+    },
+    "editor": {
+      "brand": "Brand",
+      "location": "Location",
+      "model": "Model",
+      "name": "Equipment name",
+      "nextMaintenanceDate": "Next maintenance",
+      "notes": "Notes about this equipment...",
+      "serialNumber": "Serial number",
+      "status": "Status",
+      "type": "Equipment type",
+      "locationPlaceholder": "Choose a location",
+      "noLocation": "No location"
+    },
+    "emptyDesc": "Add your first equipment to get started",
+    "emptyTitle": "No equipment",
+    "filters": {
+      "status": "Status"
+    },
+    "newItem": "New equipment",
+    "overdue": "Overdue",
+    "saveError": "Error saving equipment",
+    "searchPlaceholder": "Search equipment...",
+    "stats": {
+      "maintenance": "In maintenance",
+      "operational": "Operational",
+      "outOfService": "Out of service",
+      "total": "Total"
+    },
+    "status": {
+      "MAINTENANCE": "Maintenance",
+      "OPERATIONAL": "Operational",
+      "OUT_OF_SERVICE": "Out of service"
+    },
+    "title": "Equipment",
+    "validation": {
+      "nameRequired": "Name is required"
+    }
+  },
+  "errors": {
+    "forbidden": "Access forbidden. You don't have the necessary permissions.",
+    "generic": "An error occurred",
+    "goHome": "Back to home",
+    "networkError": "Unable to reach the server. Check your connection or try again later.",
+    "notFound": "Resource not found.",
+    "oops": "Oops!",
+    "pageNotFound": "Page Not Found",
+    "pageNotFoundDesc": "The page you're looking for doesn't exist or has been moved.",
+    "rateLimited": "Too many requests. Please try again in a moment.",
+    "serverError": "The server encountered an error. Please try again later.",
+    "timeout": "Request timed out. Please try again.",
+    "unauthorized": "Unauthorized. Please sign in.",
+    "unexpected": "Unexpected Error",
+    "unknown": "Unknown error",
+    "validationError": "Invalid data. Please check your input.",
+    "emailInvalid": "Invalid email",
+    "noLocalPassword": "This account does not use a local password"
+  },
+  "fileStorage": {
+    "columns": {
+      "createdAt": "Added",
+      "name": "Name",
+      "path": "Path",
+      "size": "Size",
+      "type": "Type"
+    },
+    "deleted": "File deleted",
+    "description": "Share and organize your files in the cloud",
+    "detail": {
+      "createdAt": "Added",
+      "description": "Description",
+      "fileInfo": "File information",
+      "mimeType": "MIME type",
+      "name": "Name",
+      "originalFilename": "Original filename",
+      "path": "Path",
+      "size": "Size",
+      "updatedAt": "Modified"
+    },
+    "editor": {
+      "description": "File description...",
+      "dropzone": "Click to select a file",
+      "file": "File",
+      "name": "Display name",
+      "path": "Virtual path",
+      "pathPlaceholder": "/projects/my-project"
+    },
+    "emptyDesc": "Upload your first file to get started",
+    "emptyTitle": "No files",
+    "newFile": "New file",
+    "searchPlaceholder": "Search files...",
+    "stats": {
+      "totalFiles": "Files",
+      "totalSize": "Total size"
+    },
+    "title": "Cloud Storage",
+    "fileTooLarge": "File too large (max 50 MB)",
+    "maxSize": "50 MB maximum",
+    "quotaExceeded": "Quota exceeded — maximum {quota} per account",
+    "storageUsed": "Storage used",
+    "upload": "Upload",
+    "uploadError": "Upload error",
+    "uploadTitle": "Upload a file",
+    "uploaded": "File uploaded!",
+    "deleteTitle": "Delete file",
+    "deleteDesc": "Delete \"{name}\"? You can undo this right after."
+  },
+  "pdfToolkit": {
+    "title": "PDF Toolkit",
+    "description": "Merge, split and manage your PDF documents in-app",
+    "searchPlaceholder": "Search PDF documents...",
+    "emptyTitle": "No PDF documents",
+    "emptyDesc": "Upload a PDF to get started, then merge or split it",
+    "newDocument": "New PDF",
+    "uploadTitle": "Upload a PDF",
+    "upload": "Upload",
+    "uploaded": "PDF uploaded!",
+    "uploadError": "Upload error",
+    "fileTooLarge": "File too large (max 50 MB)",
+    "notPdf": "Only PDF files are accepted",
+    "maxSize": "50 MB maximum",
+    "deleted": "PDF deleted",
+    "deleteTitle": "Delete PDF",
+    "deleteDesc": "Delete \"{name}\"? This action cannot be undone.",
+    "columns": {
+      "name": "Name",
+      "pages": "Pages",
+      "size": "Size",
+      "createdAt": "Added"
+    },
+    "stats": {
+      "totalDocs": "Documents",
+      "totalPages": "Pages",
+      "totalSize": "Total size"
+    },
+    "editor": {
+      "file": "PDF file",
+      "name": "Display name",
+      "dropzone": "Click to select a PDF"
+    },
+    "detail": {
+      "name": "Name",
+      "info": "Document",
+      "pages": "Pages",
+      "size": "Size",
+      "pageCount": "{count} pages",
+      "createdAt": "Added",
+      "updatedAt": "Modified"
+    },
+    "split": {
+      "title": "Split",
+      "perPage": "Split into single pages",
+      "from": "From",
+      "to": "To",
+      "extract": "Extract",
+      "done": "Split into {count} documents",
+      "error": "Split failed",
+      "invalidRange": "Invalid page range"
+    },
+    "merge": {
+      "button": "Merge",
+      "title": "Merge PDFs",
+      "desc": "Select the documents to combine, in order.",
+      "namePlaceholder": "Merged document name (optional)",
+      "confirm": "Merge",
+      "done": "PDFs merged!",
+      "error": "Merge failed",
+      "needTwo": "Select at least two documents"
+    }
+  },
+  "focusMode": {
+    "enter": "Enter Focus Mode",
+    "exit": "Exit Focus Mode",
+    "exitHint": "Exit Focus Mode"
+  },
+  "graph": {
+    "loading": "Loading graph…",
+    "autoLayout": "Auto-layout",
+    "canvasAriaLabel": "Relationship graph — drag nodes to reposition them",
+    "empty": {
+      "title": "Nothing to graph yet",
+      "description": "Items and their links appear here as a node-edge graph."
+    }
+  },
+  "guest": {
+    "banner": {
+      "cta": "Create a free account",
+      "dismiss": "Dismiss",
+      "exit": "Exit",
+      "message": "You are exploring OLS as a guest"
+    },
+    "dataLimited": "Limited preview — sign up to access all data",
+    "settingsHint": "Create an account to customize your settings",
+    "signUp": "Sign up"
+  },
+  "history": {
+    "clear": "Clear history",
+    "clearConfirm": "History cleared",
+    "contacts": {
+      "create": "Create contact",
+      "delete": "Delete contact",
+      "restore": "Restore contact",
+      "toggleFavorite": "Toggle favorite",
+      "update": "Update contact"
+    },
+    "deletedToast": "Item deleted",
+    "deletedToastMany": "{total} items deleted",
+    "empty": "No actions recorded",
+    "generic": {
+      "create": "Created",
+      "delete": "Deleted",
+      "update": "Updated"
+    },
+    "jumpTo": "Jump to this action",
+    "jumpToFailed": "Some jump steps failed",
+    "nothingToRedo": "Nothing to redo",
+    "nothingToUndo": "Nothing to undo",
+    "notes": {
+      "create": "Create note",
+      "delete": "Delete note",
+      "restore": "Restore note",
+      "togglePin": "Toggle pin",
+      "update": "Update note"
+    },
+    "persistOff": "Keep history this session only",
+    "persistOn": "History saved on this device",
+    "quickshare": {
+      "createText": "Create text share"
+    },
+    "redo": "Redo",
+    "redoFailed": "Redo failed",
+    "signets": {
+      "create": "Create signet",
+      "delete": "Delete signet",
+      "update": "Update signet"
+    },
+    "stale": "This action can no longer be replayed",
+    "staleHint": "The item changed on the server — this entry is view-only",
+    "support": {
+      "create": "Create ticket",
+      "delete": "Delete ticket",
+      "update": "Update ticket"
+    },
+    "title": "History",
+    "undo": "Undo",
+    "undoFailed": "Undo failed",
+    "undoneLabel": "Undone"
+  },
+  "home": {
+    "atlasDescription": "Knowledge base",
+    "huginLab": "Hugin Lab",
+    "labDescription": "Laboratory tools"
+  },
+  "hub": {
+    "categories": {
+      "sciences": "Sciences",
+      "labo": "Laboratory",
+      "outils": "Tools",
+      "organisation": "Organization",
+      "qualite": "Quality",
+      "communication": "Communication",
+      "systeme": "System"
+    }
+  },
+  "imageViewer": {
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetZoom": "Reset view",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "toggleHistogram": "Show/hide histogram",
+    "toggleControls": "Show/hide controls",
+    "autoContrast": "Auto-contrast",
+    "resetFilters": "Reset filters",
+    "brightness": "Brightness",
+    "contrast": "Contrast",
+    "gamma": "Gamma",
+    "grayscale": "Grayscale",
+    "invert": "Invert",
+    "threshold": "Threshold",
+    "thresholdEnable": "Enable",
+    "noImage": "No image"
+  },
+  "inventory": {
+    "cancel": "Cancel",
+    "columns": {
+      "expiration": "Expiration",
+      "location": "Location",
+      "name": "Name",
+      "quantity": "Quantity",
+      "supplier": "Supplier",
+      "type": "Type"
+    },
+    "create": "Create",
+    "created": "Item added!",
+    "createTitle": "Add an item",
+    "delete": "Delete",
+    "deleteDesc": "Delete \"{name}\"? You can undo this right after.",
+    "deleted": "Item deleted",
+    "deleteError": "Failed to delete item",
+    "deleteTitle": "Delete item",
+    "description": "Reagents, consumables and solutions in one place",
+    "detail": {
+      "createdAt": "Added on",
+      "expirationDate": "Expiration date",
+      "location": "Location",
+      "lotNumber": "Lot number",
+      "minQuantity": "Minimum quantity",
+      "notes": "Notes",
+      "quantity": "Quantity",
+      "supplier": "Supplier",
+      "title": "Name",
+      "type": "Type",
+      "unit": "Unit",
+      "updatedAt": "Updated on"
+    },
+    "editor": {
+      "expirationDate": "Expiration date",
+      "location": "Storage location",
+      "lotNumber": "Lot number",
+      "minQuantity": "Minimum quantity",
+      "name": "Item name",
+      "notes": "Notes about this item...",
+      "quantity": "Quantity",
+      "supplier": "Supplier",
+      "type": "Type",
+      "unit": "Unit",
+      "supplierPlaceholder": "Choose a supplier",
+      "noSupplier": "No supplier",
+      "locationPlaceholder": "Choose a location",
+      "noLocation": "No location"
+    },
+    "emptyDesc": "Add your first item to get started",
+    "emptyTitle": "No items",
+    "expired": "Expired",
+    "filters": {
+      "all": "All",
+      "expired": "Expired",
+      "lowStock": "Low stock",
+      "status": "Status",
+      "type": "Type"
+    },
+    "lowStock": "Low stock",
+    "newItem": "New item",
+    "saveError": "Error saving item",
+    "searchPlaceholder": "Search items...",
+    "stats": {
+      "expired": "Expired",
+      "lowStock": "Low stock",
+      "total": "Total"
+    },
+    "title": "Inventory",
+    "types": {
+      "CONSUMABLE": "Consumable",
+      "OTHER": "Other",
+      "REAGENT": "Reagent",
+      "SOLUTION": "Solution"
+    },
+    "units": {
+      "G": "g",
+      "KG": "kg",
+      "L": "L",
+      "ML": "mL",
+      "PACK": "pack",
+      "UNIT": "unit"
+    },
+    "updated": "Item updated!",
+    "validation": {
+      "nameRequired": "Name is required",
+      "quantityMin": "Quantity must be positive"
+    }
+  },
+  "meeting": {
+    "title": "Meetings",
+    "description": "Organize reviews, team sessions and meeting notes",
+    "columns": {
+      "title": "Title",
+      "date": "Date",
+      "startTime": "Start",
+      "status": "Status",
+      "location": "Location",
+      "organizer": "Organizer"
+    },
+    "status": {
+      "SCHEDULED": "Scheduled",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "filters": {
+      "status": "Status"
+    },
+    "detail": {
+      "title": "Title",
+      "description": "Description",
+      "schedule": "Schedule",
+      "date": "Date",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "duration": "Duration",
+      "location": "Location",
+      "organizer": "Organizer",
+      "participants": "Participants",
+      "notes": "Notes",
+      "info": "Information",
+      "createdAt": "Created on",
+      "updatedAt": "Updated on"
+    },
+    "editor": {
+      "title": "Meeting title",
+      "description": "Description...",
+      "date": "Date",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "duration": "Duration (min)",
+      "location": "Location",
+      "participants": "Participants",
+      "participantsPlaceholder": "User IDs separated by commas (e.g. 1,2,3)",
+      "notes": "Meeting notes..."
+    },
+    "create": "Create",
+    "created": "Meeting scheduled!",
+    "createTitle": "Schedule a meeting",
+    "deleted": "Meeting deleted",
+    "deleteError": "Failed to delete meeting",
+    "saveError": "Error saving meeting",
+    "newItem": "New meeting",
+    "emptyTitle": "No meetings",
+    "emptyDesc": "Schedule your first meeting to get started",
+    "searchPlaceholder": "Search meetings...",
+    "validation": {
+      "titleRequired": "Title is required",
+      "dateRequired": "Date is required",
+      "startTimeRequired": "Start time is required"
+    }
+  },
+  "keybindings": {
+    "actions": {
+      "commandPalette": "Command Palette",
+      "goToTab": "Go to Tab",
+      "historyRedo": "Redo",
+      "historyUndo": "Undo",
+      "lastTab": "Last Tab",
+      "nextTab": "Next Tab",
+      "previousTab": "Previous Tab",
+      "quickCapture": "Quick Capture (Notes)",
+      "toggleActivityBar": "Toggle Activity Bar",
+      "toggleBottomPanel": "Toggle Bottom Panel",
+      "toggleFocusMode": "Toggle Focus Mode",
+      "toggleSidebar": "Toggle Sidebar",
+      "toggleSplit": "Toggle Split View",
+      "toggleTabBar": "Toggle Tab Bar"
+    },
+    "descriptions": {
+      "commandPalette": "Open the command palette",
+      "goToTab": "Switch to a specific tab by number",
+      "historyRedo": "Redo the last undone action",
+      "historyUndo": "Undo the last action",
+      "lastTab": "Switch to the last tab",
+      "nextTab": "Switch to the next tab",
+      "previousTab": "Switch to the previous tab",
+      "quickCapture": "Open the quick capture for notes",
+      "toggleActivityBar": "Show or hide the activity bar",
+      "toggleBottomPanel": "Show or hide the bottom panel",
+      "toggleFocusMode": "Enter or exit focus mode",
+      "toggleSidebar": "Show or hide the sidebar",
+      "toggleSplit": "Enable or disable split view",
+      "toggleTabBar": "Show or hide the tab bar"
+    }
+  },
+  "lab": {
+    "error": "Unable to load tools",
+    "goToAtlas": "See Munin Atlas",
+    "loading": "Loading tools...",
+    "modulesCount": "{count, plural, one {# interactive tool available} other {# interactive tools available}}",
+    "noModules": "No tools available",
+    "subtitle": "Practical tools and lab simulations",
+    "title": "Hugin Lab"
+  },
+  "labels": {
+    "newValuePlaceholder": "New value..."
+  },
+  "landing": {
+    "scrollProgress": "Scroll progress",
+    "cta": {
+      "button": "Sign up now",
+      "subtitle": "Join the first researchers adopting Odin to accelerate their discoveries.",
+      "title": "Ready to revolutionize your research?",
+      "tryGuest": "Or try without account"
+    },
+    "features": {
+      "browser": {
+        "description": "Compatible with Chrome, Firefox, Safari and Edge. A smooth and fast experience on all your devices.",
+        "title": "Optimized for all browsers"
+      },
+      "share": {
+        "description": "Share your results and reports with a simple link. Collaborate without technical barriers.",
+        "title": "Universal sharing"
+      },
+      "subtitle": "Accessible from any browser, no installation required.",
+      "title": "A web platform built for performance",
+      "updates": {
+        "description": "Always the latest version, without any action on your part. New features arrive instantly.",
+        "title": "Automatic updates"
+      }
+    },
+    "footer": {
+      "company": {
+        "about": "About",
+        "careers": "Careers",
+        "contact": "Contact",
+        "title": "Company"
+      },
+      "legal": {
+        "mentions": "Legal notices",
+        "privacy": "Privacy",
+        "terms": "Terms",
+        "title": "Legal"
+      },
+      "product": {
+        "features": "Features",
+        "modules": "Modules",
+        "pricing": "Pricing",
+        "title": "Product"
+      }
+    },
+    "hero": {
+      "description": "Revolutionize your scientific research with an integrated platform. Odin centralizes your data, optimizes your experiments and facilitates global collaboration.",
+      "flip": {
+        "hand": "fingertips"
+      },
+      "stats": {
+        "disciplines": "Disciplines",
+        "modules": "Modules",
+        "security": "Protections"
+      },
+      "tagline": "Innovating for tomorrow",
+      "title": "Science at your fingertips",
+      "titleStart": "Science at your",
+      "tryGuest": "Explore"
+    },
+    "modules": {
+      "coming": {
+        "lims": "LIMS",
+        "virology": "Virology",
+        "immunology": "Immunology"
+      },
+      "existing": {
+        "annotations": "Annotations",
+        "bacteriology": "Bacteriology",
+        "calendar": "Calendar",
+        "chat": "Messaging",
+        "collections": "Collections",
+        "signets": "Signets",
+        "contacts": "Contacts",
+        "inventory": "Inventory",
+        "mycology": "Mycology",
+        "notes": "Notes",
+        "notifications": "Notifications",
+        "organizations": "Organizations",
+        "quickshare": "QuickShare",
+        "references": "References",
+        "storage": "Storage Locations",
+        "suppliers": "Suppliers",
+        "support": "Support",
+        "biotools": "BioTools",
+        "equipment": "Equipment",
+        "bufferCalc": "Buffer Calculator",
+        "cellCount": "Cell Count",
+        "sop": "Procedures (SOP)",
+        "validation": "Quality Validation",
+        "oosAlert": "OOS Alerts",
+        "reservation": "Reservations",
+        "projects": "Project Management",
+        "archive": "Archives",
+        "fileStorage": "Cloud Storage",
+        "biblioWatch": "Bibliographic Watch",
+        "videoCall": "Video Call",
+        "mail": "Mail",
+        "notebook": "Lab Notebooks",
+        "microplate": "Microplates",
+        "cellCulture": "Cell Cultures",
+        "meeting": "Meetings",
+        "phylogeny": "Phylogeny",
+        "budget": "Budget"
+      },
+      "filters": {
+        "all": "All",
+        "atlas": "Atlas",
+        "lab": "Lab"
+      },
+      "noResults": "No module found",
+      "searchPlaceholder": "Search modules...",
+      "subtitle": "Specialized modules for every aspect of your scientific work.",
+      "title": "A complete ecosystem"
+    },
+    "nav": {
+      "menuClose": "Close menu",
+      "menuOpen": "Open menu",
+      "pricing": "Pricing",
+      "security": "Security",
+      "start": "Get started",
+      "tools": "Product"
+    },
+    "origin": {
+      "mission": {
+        "description": "Replace these fragmented tools with a single, integrated platform: Hugin Lab for operations, Munin Atlas for scientific knowledge.",
+        "title": "Our mission"
+      },
+      "problem": {
+        "description": "Laboratories use a multitude of isolated and incompatible tools. Data is scattered, entered multiple times, and traceability remains complex.",
+        "title": "The problem"
+      },
+      "subtitle": "Born from a field observation, driven by passionate students.",
+      "team": {
+        "description": "Students in Biological Engineering and Computer Science, we combined our skills to address the real needs of the field.",
+        "title": "Who we are"
+      },
+      "title": "The origin of our project"
+    },
+    "platforms": {
+      "subtitle": "A responsive web application that adapts to your device: desktop, tablet or smartphone.",
+      "title": "Accessible everywhere, on all your screens",
+      "web": {
+        "description": "Odin is a mobile-first web application. The interface adapts to your screen size for an optimal experience, whether you are at the office or in the field.",
+        "features": {
+          "accessibility": "Universal accessibility 24/7",
+          "autoUpdate": "Seamless automatic updates",
+          "noInstall": "No installation required",
+          "responsive": "Mobile-first responsive interface"
+        },
+        "title": "One app, all your screens"
+      }
+    },
+    "pricing": {
+      "title": "Per-seat pricing",
+      "subtitle": "Each seat is a user account your lab can create. Manual management during beta — contact us.",
+      "discount": "Volume discounts available from 10 seats. Custom quotes on request.",
+      "perSeat": "/ seat",
+      "ctaContact": "Contact us",
+      "beta": {
+        "title": "Beta partner",
+        "price": "300",
+        "badge": "Launch offer",
+        "features": {
+          "modules": "Access to all modules",
+          "support": "Direct founder support",
+          "influence": "Roadmap influence",
+          "price": "Preferred rate guaranteed"
+        }
+      },
+      "public": {
+        "title": "Public institution",
+        "price": "1,050",
+        "features": {
+          "modules": "Access to all modules",
+          "support": "Priority support",
+          "university": "Universities, hospitals, CNRS",
+          "invoice": "Institutional invoicing"
+        }
+      },
+      "private": {
+        "title": "Private structure",
+        "price": "1,500",
+        "features": {
+          "modules": "Access to all modules",
+          "support": "Priority support",
+          "sla": "Guaranteed SLA",
+          "custom": "Custom options available"
+        }
+      }
+    },
+    "security": {
+      "description": "End-to-end European sovereignty. Your data and the AI never leave the EU: sovereign infrastructure and storage, no transfer outside Europe. Self-hosting coming soon.",
+      "european": {
+        "title": "EU Sovereignty"
+      },
+      "headers": {
+        "title": "Security Headers"
+      },
+      "https": {
+        "title": "HTTPS/TLS Encryption"
+      },
+      "jwt": {
+        "title": "JWT Authentication"
+      },
+      "rgpd": {
+        "title": "GDPR Compliance"
+      },
+      "sanitization": {
+        "title": "Data Validation"
+      },
+      "title": "Sovereign and secure, by construction"
+    },
+    "tools": {
+      "huginLab": {
+        "description": "Complete management of stocks, protocols and sample tracking in the laboratory.",
+        "title": "Hugin Lab"
+      },
+      "muninAtlas": {
+        "description": "Cartographic visualization of your experimental data and real-time spatial collaboration.",
+        "title": "Munin Atlas"
+      }
+    },
+    "trust": {
+      "partners": {
+        "bioEcoAgro": "BioEcoAgro",
+        "univLille": "University of Lille"
+      },
+      "title": "Trusted by"
+    },
+    "why": {
+      "after": "With OLS",
+      "before": "Without OLS",
+      "comparisons": {
+        "data": {
+          "after": "Complete centralization",
+          "before": "Scattered and re-entered data"
+        },
+        "knowledge": {
+          "after": "Structured scientific atlas",
+          "before": "Limited access to knowledge"
+        },
+        "tools": {
+          "after": "Single integrated platform",
+          "before": "Isolated and incompatible tools"
+        },
+        "tracking": {
+          "after": "Automatic tracking",
+          "before": "Complex traceability"
+        },
+        "aiTrust": {
+          "after": "Traceable AI, human-validated",
+          "before": "Opaque, untraceable AI"
+        },
+        "sovereignty": {
+          "after": "Data stays 100% in the EU",
+          "before": "Data hosted outside the EU"
+        }
+      },
+      "subtitle": "More than software, a partner to accelerate discovery.",
+      "title": "Why choose Odin?"
+    }
+  },
+  "legal": {
+    "footerMentions": "Legal notices",
+    "footerPrivacy": "Privacy",
+    "footerTerms": "ToU",
+    "mentions": {
+      "cookiesContent1": "The OLS website uses only strictly necessary cookies for authentication: two httpOnly cookies (access_token and refresh_token) holding the session tokens. They are inaccessible to JavaScript (protection against XSS attacks), sent only over HTTPS (Secure attribute), and restricted to the originating site (SameSite=Lax, CSRF protection). Being strictly necessary to provide the service, they are exempt from consent under Article 82 of the French Data Protection Act and CNIL guidance: no consent banner is required.",
+      "cookiesContent2": "No advertising, tracking, or analytics cookies are deposited during browsing as of the last update of these notices.",
+      "cookiesContent3": "Should cookies for audience analysis or performance measurement be deployed in the future, this section will be updated in compliance with applicable regulations (GDPR and CNIL recommendations). User consent will be obtained prior to any non-essential cookie deposit.",
+      "cookiesTitle": "5. Cookies and trackers",
+      "creditsContent": "Design and development: Odin La Science",
+      "creditsTitle": "8. Credits",
+      "dataCnil": "You also have the right to lodge a complaint with the French Data Protection Authority (CNIL): https://www.cnil.fr.",
+      "dataContactEmail": "By email: contact@odinlascience.fr",
+      "dataContactMail": "By mail: —",
+      "dataContent1": "In accordance with the General Data Protection Regulation (GDPR - EU Regulation 2016/679) and the French Data Protection Act of January 6, 1978, users have rights regarding their personal data (access, rectification, deletion, portability, restriction, objection).",
+      "dataContent2": "For any information regarding the processing of your personal data, please consult our Privacy Policy. To exercise your rights or for any questions regarding data protection, you can contact us:",
+      "dataTitle": "6. Personal data protection",
+      "editor": {
+        "address": "Registered office",
+        "addressValue": "—",
+        "capital": "Share capital",
+        "capitalValue": "—",
+        "companyName": "Company name",
+        "companyNameValue": "Odin La Science",
+        "director": "Publication director",
+        "directorValue": "—",
+        "email": "Contact email",
+        "emailValue": "—",
+        "legalForm": "Legal form",
+        "legalFormValue": "—",
+        "phone": "Phone",
+        "phoneValue": "—",
+        "rcs": "Trade register",
+        "rcsValue": "—",
+        "siret": "SIRET number",
+        "siretValue": "—",
+        "vat": "Intra-community VAT number",
+        "vatValue": "—"
+      },
+      "editorIntro": "The website Odin La Science (hereinafter \"OLS\") is a web-based learning platform for sciences (bacteriology, mycology, etc.).",
+      "editorTitle": "1. Site editor",
+      "host": {
+        "address": "Address",
+        "addressValue": "—",
+        "companyName": "Company name",
+        "companyNameValue": "Odin La Science",
+        "name": "Host name",
+        "nameValue": "—",
+        "phone": "Phone",
+        "phoneValue": "—",
+        "website": "Website",
+        "websiteValue": "—"
+      },
+      "hostTitle": "2. Hosting provider",
+      "ipContent1": "All content on the OLS website (texts, images, illustrations, photographs, logos, icons, sounds, videos, software, databases, layouts) is the exclusive property of Odin La Science or its partners and is protected by French and international intellectual property laws.",
+      "ipContent2": "Any reproduction, representation, modification, publication, or adaptation, in whole or in part, of any of these elements, by any means or process, is prohibited without the prior written authorization of Odin La Science.",
+      "ipContent3": "Any unauthorized use of the website or any of its elements shall be considered as counterfeiting and prosecuted in accordance with articles L.335-2 and following of the French Intellectual Property Code.",
+      "ipTitle": "3. Intellectual property",
+      "jurisdictionContent": "These legal notices are governed by French law. In the event of a dispute relating to the use of the OLS website, and failing amicable resolution, the competent courts of — shall have sole jurisdiction.",
+      "jurisdictionTitle": "7. Applicable law and jurisdiction",
+      "lastUpdate": "Last updated: April 22, 2026",
+      "liabilityCookieNote": "The user is informed that during visits to the site, one or more cookies may be automatically installed on their browser software (see section 5).",
+      "liabilityIntro": "The information on the OLS website is as accurate as possible and the site is regularly updated. However, Odin La Science cannot guarantee the accuracy, completeness, or timeliness of the information published on the site. Odin La Science shall not be held liable for:",
+      "liabilityItem1": "Direct or indirect damage caused to the user's equipment when accessing the site",
+      "liabilityItem2": "Direct or indirect damage resulting from the use of information provided on the site",
+      "liabilityItem3": "Any malfunction, inability to access, or poor conditions of use of the site attributable to force majeure, scheduled or unscheduled maintenance, or events beyond the control of Odin La Science",
+      "liabilityItem4": "The content of external websites to which hyperlinks on the site may refer",
+      "liabilityTitle": "4. Limitation of liability",
+      "title": "Legal notices",
+      "updateNotice": "These legal notices may be modified at any time. Users are invited to consult them regularly."
+    },
+    "privacy": {
+      "accountData": {
+        "authProvider": "Authentication provider",
+        "authProviderPurpose": "Login management — Contract performance",
+        "avatar": "Avatar",
+        "avatarPurpose": "Profile personalization — Consent",
+        "email": "Email",
+        "emailPurpose": "Identification, communication — Contract performance",
+        "name": "First and last name",
+        "namePurpose": "Profile personalization — Contract performance",
+        "password": "Password (hashed)",
+        "passwordNote": "The password is never stored in plain text. Only an irreversible cryptographic hash is retained.",
+        "passwordPurpose": "Authentication — Contract performance"
+      },
+      "accountDataTitle": "3.1 Account data",
+      "annotationsContent": "Users can add text notes to platform entities (modules, results, etc.). These annotations are linked to the user's account. Legal basis: Contract performance.",
+      "annotationsTitle": "3.5 Annotations",
+      "authMechanismContent": "OLS uses a stateless JWT (JSON Web Token) Bearer Token system: access token with a 15-minute lifetime, refresh token with a 7-day lifetime.",
+      "authMechanismTitle": "4.1 Authentication mechanism",
+      "authTitle": "4. Authentication and session management",
+      "changesContent": "We reserve the right to modify this privacy policy at any time. In the event of a substantial change, users will be notified via a notification on the platform. The last update date appears at the top of this document.",
+      "changesTitle": "10. Changes to this policy",
+      "complaintContent": "If you believe that the processing of your personal data constitutes a violation of the GDPR, you have the right to lodge a complaint with the French Data Protection Authority (CNIL): https://www.cnil.fr — 3 Place de Fontenoy, TSA 80715, 75334 Paris Cedex 07.",
+      "complaintTitle": "9. Complaint to the supervisory authority",
+      "contactContent": "For any questions regarding this privacy policy or the processing of your personal data:",
+      "contactDpo": "DPO: —",
+      "contactEmail": "Email: contact@odinlascience.fr",
+      "contactsData": {
+        "nameEmail": "Name, email, phone",
+        "nameEmailPurpose": "Professional contacts management — Contract performance",
+        "notes": "Notes",
+        "notesPurpose": "Free-form information entered by the user — Contract performance",
+        "orgPosition": "Organization, position",
+        "orgPositionPurpose": "Contact contextualization — Contract performance"
+      },
+      "contactsDataTitle": "3.3 Contact book",
+      "contactTitle": "11. Contact",
+      "controller": {
+        "address": "Address",
+        "addressValue": "—",
+        "companyName": "Company name",
+        "companyNameValue": "Odin La Science",
+        "dpo": "Data Protection Officer (DPO)",
+        "dpoValue": "—",
+        "email": "Contact email",
+        "emailValue": "—",
+        "siret": "SIRET",
+        "siretValue": "—"
+      },
+      "controllerTitle": "1. Data controller",
+      "dataCollectedTitle": "3. Personal data collected",
+      "historyContent": "Actions performed on the platform are tracked with JSON snapshots of the state before and after modification. This traceability enables auditing, educational tracking, and incident resolution. Legal basis: Legitimate interest (service security and quality).",
+      "historyTitle": "3.4 Action history",
+      "lastUpdate": "Last updated: April 22, 2026",
+      "noCookiesContent": "Authentication relies on two strictly necessary httpOnly cookies (access_token and refresh_token), inaccessible to JavaScript, sent over HTTPS (Secure) and restricted to the originating site (SameSite=Lax). No tracking, advertising, or analytics cookies are stored. These cookies, essential to the operation of the service, are exempt from consent (Article 82 of the French Data Protection Act).",
+      "noCookiesTitle": "4.2 Strictly necessary cookies",
+      "notifications": {
+        "metadata": "Associated metadata",
+        "metadataPurpose": "Routing and contextual display — Contract performance",
+        "titleMessage": "Title and message",
+        "titleMessagePurpose": "User information — Contract performance"
+      },
+      "notificationsTitle": "3.6 Notifications",
+      "organizations": {
+        "members": "Member list",
+        "membersPurpose": "Access and role management — Contract performance",
+        "nameDesc": "Name, description, type",
+        "nameDescPurpose": "Group structuring — Contract performance",
+        "website": "Website",
+        "websitePurpose": "Additional information — Contract performance"
+      },
+      "organizationsTitle": "3.7 Organizations",
+      "retention": {
+        "accountData": "Account data",
+        "accountDataDuration": "Account lifetime + 30 days after deletion",
+        "annotations": "Annotations",
+        "annotationsDuration": "Account lifetime",
+        "contacts": "Contacts",
+        "contactsDuration": "Account lifetime",
+        "history": "Action history",
+        "historyDuration": "Rolling 12 months",
+        "notifications": "Notifications",
+        "notificationsDuration": "90 days",
+        "sessionData": "Session data",
+        "sessionDataDuration": "7 days after session expiration"
+      },
+      "retentionNote": "Upon expiration of these periods, data is deleted or irreversibly anonymized.",
+      "retentionTitle": "5. Data retention periods",
+      "rights": {
+        "access": "Access",
+        "accessDesc": "Obtain a copy of all your personal data.",
+        "erasure": "Erasure",
+        "erasureDesc": "Request the deletion of your personal data.",
+        "objection": "Objection",
+        "objectionDesc": "Object to the processing of your data on legitimate grounds.",
+        "portability": "Portability",
+        "portabilityDesc": "Receive your data in a structured, machine-readable format.",
+        "rectification": "Rectification",
+        "rectificationDesc": "Correct inaccurate or incomplete data.",
+        "restriction": "Restriction",
+        "restrictionDesc": "Request the restriction of processing of your data."
+      },
+      "rightsExerciseContent": "To exercise any of these rights, contact us at: contact@odinlascience.fr. We commit to responding within one month of receiving your request, in accordance with regulations.",
+      "rightsExerciseTitle": "8.1 How to exercise your rights",
+      "rightsFeatures": {
+        "deletion": "Account deletion: this feature is under development. In the meantime, any deletion request can be sent by email to the address indicated above.",
+        "export": "Data export: this feature is under development and will be available soon.",
+        "sessions": "Session management: you can view your active sessions and revoke them directly from your personal space."
+      },
+      "rightsFeaturesTitle": "8.2 Features available in the application",
+      "rightsIntro": "In accordance with the General Data Protection Regulation (GDPR), you have the following rights:",
+      "rightsTitle": "8. User rights",
+      "security": {
+        "hash": "Cryptographic password hashing",
+        "https": "Encrypted communications via HTTPS/TLS",
+        "logging": "Action logging for anomaly detection",
+        "rbac": "Role-based access control (RBAC)",
+        "sessionLimit": "Limited to 3 concurrent sessions per user",
+        "tokenLifetime": "Short-lived access tokens (15 minutes)"
+      },
+      "securityTitle": "7. Data security",
+      "serviceContent": "Odin La Science (OLS) is a SaaS learning platform for sciences (bacteriology, mycology, among others) intended for laboratories and universities. It offers interactive educational modules and an integrated instant messaging system.",
+      "serviceTitle": "2. Service description",
+      "sessionData": {
+        "dates": "Login dates",
+        "datesPurpose": "Security audit — Legitimate interest",
+        "device": "Device information",
+        "devicePurpose": "Security, session management — Legitimate interest",
+        "ip": "IP address",
+        "ipPurpose": "Security, anomaly detection — Legitimate interest",
+        "limitNote": "The number of concurrent sessions is limited to 3 per user. Each user can view and revoke their active sessions from their personal space."
+      },
+      "sessionDataTitle": "3.2 Session data",
+      "subprocessors": {
+        "cas": "University authentication — France (EU) — No transfer outside EU",
+        "casLabel": "CAS University of Lille",
+        "google": "External authentication — US / EU — Standard Contractual Clauses (SCC)",
+        "googleLabel": "Google (OAuth2)",
+        "infomaniak": "Email sending (SMTP) — Switzerland — EU adequacy decision",
+        "infomaniakLabel": "Infomaniak"
+      },
+      "subprocessorsNote": "No subprocessor has access to user passwords (these are hashed before any storage).",
+      "subprocessorsTitle": "6. Subprocessors and data transfers",
+      "title": "Privacy policy"
+    },
+    "terms": {
+      "acceptanceContent1": "Registration for the Service and its use imply full and complete acceptance of these ToU. The user acknowledges having read them and agrees to comply with them.",
+      "acceptanceContent2": "Any registration or use of the Service constitutes unreserved acceptance of these ToU in their version in force at the time of registration or use.",
+      "acceptanceTitle": "2. Acceptance of the ToU",
+      "accessTitle": "3. Access to the service",
+      "accountTitle": "4. User account",
+      "accuracyContent": "The user agrees to keep their personal information up to date. The editor shall not be held liable for consequences related to erroneous or outdated information.",
+      "accuracyTitle": "4.3 Information accuracy",
+      "authMethods": {
+        "cas": "University CAS: authentication via the CAS system of the user's institution",
+        "google": "Google OAuth: authentication via a Google account",
+        "local": "Local account: creation of an account with email address and password"
+      },
+      "authMethodsTitle": "3.2 Authentication methods",
+      "authorized": {
+        "educational": "Educational: learning and training in sciences",
+        "professional": "Professional: continuing education and skill development in laboratory",
+        "research": "Research: support for scientific research activities"
+      },
+      "authorizedTitle": "5.1 Authorized uses",
+      "availabilityTitle": "8. Service availability",
+      "bestEffortContent": "The editor commits to implementing the necessary means for the proper functioning of the Service. This is a best-effort obligation, not a guarantee of results. The editor does not guarantee that the Service will be free from interruptions, errors, or defects.",
+      "bestEffortTitle": "8.1 Best-effort obligation",
+      "betaStatus": {
+        "bugs": "The Service may present malfunctions, errors, or incomplete features",
+        "changes": "The editor reserves the right to modify, suspend, or remove features without notice during the beta phase",
+        "conditions": "Specific conditions for the beta phase are presented to the user during their use of the Service",
+        "stability": "The editor does not guarantee the stability or permanence of features offered in beta version"
+      },
+      "betaStatusTitle": "8.3 Beta status",
+      "changes": {
+        "email": "An email sent to the address associated with the user account",
+        "notification": "A notification within the Service"
+      },
+      "changesContent1": "The editor reserves the right to modify these ToU at any time. Users will be informed of any substantial change by:",
+      "changesContent2": "Continued use of the Service after notification of changes constitutes acceptance of the new ToU. In case of disagreement, the user may proceed with account deletion in accordance with article 11.",
+      "changesTitle": "12. Changes to the ToU",
+      "contact": {
+        "address": "Registered office: —",
+        "companyName": "Company name: Odin La Science",
+        "email": "Email: contact@odinlascience.fr",
+        "representative": "Legal representative: —"
+      },
+      "contactIntro": "For any questions regarding these ToU or the Service, the user can contact the editor:",
+      "contactTitle": "14. Contact",
+      "contentResponsibilityContent": "The user is solely responsible for content they publish or share via the Service, particularly via the QuickShare feature. The editor shall not be held liable for user-generated content.",
+      "contentResponsibilityTitle": "6.3 Content responsibility",
+      "dataProtectionContent1": "The editor commits to processing users' personal data in accordance with the General Data Protection Regulation (GDPR) and the French Data Protection Act.",
+      "dataProtectionContent2": "The terms of collection, processing, and retention of personal data are detailed in the Privacy Policy, accessible at https://odinlascience.fr/privacy. For any questions regarding data protection, the user can contact the data controller at —.",
+      "dataProtectionTitle": "9. Personal data protection",
+      "draftNotice": "DRAFT — This document must be validated by a legal professional before publication.",
+      "editorLiability": {
+        "damages": "Direct or indirect damages resulting from the use or inability to use the Service",
+        "dataLoss": "Loss of data or user content, particularly during the beta phase",
+        "interruptions": "Temporary interruptions of the Service, regardless of cause",
+        "scientific": "Damages related to the use of scientific content for diagnostic or therapeutic purposes",
+        "technical": "Any malfunction related to the user's technical environment (browser, internet connection, etc.)",
+        "userContent": "Content published or shared by users"
+      },
+      "editorLiabilityTitle": "10.1 Limitation of editor liability",
+      "editorTermination": {
+        "abuse": "Fraudulent or abusive use of the Service",
+        "authority": "Request from a competent judicial or administrative authority",
+        "inactivity": "Prolonged account inactivity (duration to be defined)",
+        "violation": "Violation of these ToU"
+      },
+      "editorTerminationNote": "The editor will endeavor to inform the user in advance, except in case of emergency or legal obligation.",
+      "editorTerminationTitle": "11.2 At the editor's initiative",
+      "emailVerificationContent": "Account activation is subject to verification of the email address provided during registration. A verification email is sent to the user, who must confirm their address before accessing the Service.",
+      "emailVerificationTitle": "3.3 Email verification",
+      "ipPedagogicalContent": "All educational content made available on the Service (texts, images, diagrams, scientific data, learning modules, species databases) is the exclusive property of the editor or its rights holders. Any reproduction, representation, modification, or distribution, in whole or in part, is prohibited without prior written authorization from the editor.",
+      "ipPedagogicalTitle": "7.1 Educational content",
+      "ipSoftwareContent": "The source code, software architecture, user interface, graphic elements, and the name \"Odin La Science\" are the exclusive property of the editor. They are protected by the provisions of the French Intellectual Property Code relating to copyright and trademark law.",
+      "ipSoftwareTitle": "7.2 Software and interface",
+      "ipTitle": "7. Intellectual property",
+      "jurisdictionContent1": "These ToU are subject to French law.",
+      "jurisdictionContent2": "In the event of a dispute relating to the interpretation or performance of these ToU, the parties agree to seek an amicable solution prior to any legal action.",
+      "jurisdictionContent3": "Failing amicable resolution, any dispute shall be submitted to the exclusive jurisdiction of the courts of —.",
+      "jurisdictionTitle": "13. Applicable law and jurisdiction",
+      "lastUpdate": "Last updated: April 22, 2026",
+      "liabilityTitle": "10. Liability",
+      "licenseContent": "By using the Service, the user grants the editor a non-exclusive, worldwide license limited to the duration of Service use, solely for the purposes of providing, maintaining, and improving the Service. This license terminates upon deletion of the user account.",
+      "licenseTitle": "6.2 License of use",
+      "maintenanceContent": "The editor reserves the right to temporarily interrupt access to the Service for maintenance, update, or improvement purposes. The editor will endeavor to notify users within a reasonable timeframe before any scheduled interruption.",
+      "maintenanceTitle": "8.2 Maintenance and interruptions",
+      "ownership": {
+        "contacts": "Contacts stored in the contact book",
+        "notes": "Notes and annotations",
+        "other": "Any other user-generated content",
+        "progress": "Progress and scoring data"
+      },
+      "ownershipContent": "The user remains the owner of all content they create, import, or enter as part of using the Service, including:",
+      "ownershipTitle": "6.1 User data ownership",
+      "passwordContent1": "The user is solely responsible for the confidentiality of their login credentials (email address and password). Any activity carried out from their account is presumed to have been performed by them.",
+      "passwordContent2": "The user agrees to immediately inform the editor of any unauthorized use of their account or any breach of its security.",
+      "passwordTitle": "4.1 Password responsibility",
+      "prohibited": {
+        "bypass": "Circumventing technical protection or access restriction measures implemented by the editor",
+        "commercial": "Using the Service for commercial purposes not authorized by the editor",
+        "disrupt": "Disrupting or attempting to disrupt the normal operation of the Service",
+        "harmful": "Distributing illegal, defamatory, insulting, discriminatory content, or content contrary to public order",
+        "illegal": "Using the Service for illegal, fraudulent purposes or infringing the rights of third parties",
+        "scraping": "Collecting, extracting, or automatically exploiting Service data (scraping, crawling, etc.)",
+        "shareCredentials": "Sharing login credentials with third parties",
+        "unauthorized": "Attempting unauthorized access to systems, servers, or networks related to the Service"
+      },
+      "prohibitedTitle": "5.2 Prohibited uses",
+      "purposeContent1": "These Terms of Use (hereinafter \"ToU\") define the terms and conditions of use of the Odin La Science platform (hereinafter \"OLS\" or \"the Service\"), accessible at https://odinlascience.fr.",
+      "purposeContent2": "OLS is a SaaS web platform dedicated to learning in sciences, particularly bacteriology and mycology. It offers species identification modules with scoring systems, a contact book, note-taking and annotation features, a notification system, a quick sharing mechanism (QuickShare), and organization and team management.",
+      "purposeContent3": "The Service is intended for laboratories, universities, students, and scientific professionals.",
+      "purposeTitle": "1. Purpose",
+      "registrationContent1": "Access to the Service requires the creation of a user account. Registration is open to any natural or legal person wishing to use the Service for educational, research, or professional purposes.",
+      "registrationContent2": "The user agrees to provide accurate, complete, and up-to-date information during registration.",
+      "registrationTitle": "3.1 Registration conditions",
+      "sessionsContent": "The number of concurrent sessions is limited to three (3) per user account. Beyond this limit, the oldest session may be automatically disconnected.",
+      "sessionsTitle": "4.2 Concurrent sessions",
+      "terminationTitle": "11. Termination",
+      "title": "Terms of Use",
+      "usageTitle": "5. Use of the service",
+      "userContentTitle": "6. User content",
+      "userLiabilityContent": "The user is responsible for their use of the Service and agrees to indemnify the editor for any damage resulting from non-compliance with these ToU.",
+      "userLiabilityTitle": "10.2 User liability",
+      "userTerminationContent": "The user may request account deletion at any time. This feature is being deployed. In the meantime, any deletion request can be sent to —. Account deletion results in the permanent deletion of associated data, subject to legal retention obligations.",
+      "userTerminationTitle": "11.1 At the user's initiative"
+    }
+  },
+  "megaMenu": {
+    "moduleCount": "{count, plural, one {# module} other {# modules}}",
+    "noModules": "No modules available"
+  },
+  "menuBar": {
+    "about": "About OLS",
+    "activityBar": "Activity Bar",
+    "adminView": "Administration view",
+    "breadcrumbs": "Breadcrumbs",
+    "explorerPanel": "Activity Side Bar",
+    "focusMode": "Focus Mode",
+    "help": "Help",
+    "hide": "Hide Menu Bar",
+    "keyboardShortcuts": "Keyboard Shortcuts",
+    "menuBar": "Menu Bar",
+    "module": "Module",
+    "primarySidebar": "Primary Side Bar",
+    "secondarySidebar": "Secondary Side Bar",
+    "show": "Show Menu Bar",
+    "statusBar": "Status Bar",
+    "support": "Support",
+    "tabBar": "Tab Bar",
+    "userView": "User view",
+    "view": "View",
+    "viewAll": "View all",
+    "documentation": "Documentation"
+  },
+  "modules": {
+    "clearFilters": "Reset filters",
+    "comparison": {
+      "categories": {
+        "characteristics": "Characteristics",
+        "classification": "Classification"
+      },
+      "copiedToClipboard": "Comparison copied to clipboard",
+      "copyComparison": "Copy comparison",
+      "copyFailed": "Failed to copy comparison",
+      "differences": "Differences",
+      "maxReached": "Limit reached ({max} max)",
+      "title": "Comparison",
+      "selectAtLeast": "Select at least 2 items to compare",
+      "compare": "Compare"
+    },
+    "emptyDatabase": "The database is empty",
+    "emptyTitle": "No data",
+    "filterNoMatch": "No items match the selected filters",
+    "filtersActive": "{count, plural, one {1 active filter} other {# active filters}}",
+    "identification": "Identification",
+    "identificationResults": "{count, plural, one {1 identification result} other {# identification results}}",
+    "loadError": "Error loading",
+    "loadErrorDesc": "Unable to load data",
+    "noMatchFound": "No match found",
+    "searchNoResults": "No results found for \"{query}\"",
+    "selection": {
+      "deselectAll": "Deselect all",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "selectItems": "Select items",
+      "selectMin": "Select at least 2 items"
+    },
+    "showAll": "Show all",
+    "tour": {
+      "table": {
+        "title": "Your data",
+        "description": "Browse and manage your items in this table. Click a row to see details."
+      },
+      "detail": {
+        "title": "Detail panel",
+        "description": "View and edit detailed information for the selected item."
+      },
+      "filters": {
+        "title": "Filters",
+        "description": "Narrow down your search by combining different filter criteria."
+      },
+      "stats": {
+        "title": "Statistics",
+        "description": "See key metrics about your data at a glance."
+      },
+      "name": "Overview"
+    }
+  },
+  "mycology": {
+    "aerobic": "Aerobic",
+    "aerobicShort": "Aer.",
+    "apiCodePlaceholder": "SAC001",
+    "culture": "Culture",
+    "description": "Identify and study fungi, moulds and yeasts",
+    "diagnostic": "Diagnostic",
+    "dimorphic": "Dimorphic",
+    "dimorphicShort": "Dim.",
+    "edible": "Edible",
+    "encapsulated": "Encapsulated",
+    "encapsulatedShort": "Enc.",
+    "fermentation": "Fermentation",
+    "filamentous": "Filamentous",
+    "medicinal": "Medicinal",
+    "melanin": "Melanin",
+    "melaninProducer": "Melanin Producer",
+    "melaninShort": "Mel.",
+    "molds": "Molds",
+    "pathogens": "Pathogens",
+    "profileSectionTitle": "Mycological Profile",
+    "settings": {
+      "maxResults": "Max identification results",
+      "scoreFormat": "Score format",
+      "scoreFraction": "Fraction (x/y)",
+      "scorePercent": "Percentage (%)",
+      "title": "Mycology"
+    },
+    "title": "Mycology",
+    "toxic": "Toxic",
+    "yeasts": "Yeasts",
+    "newFungus": "New fungus",
+    "createTitle": "Add a fungus",
+    "created": "Fungus added!",
+    "saveError": "Error saving fungus",
+    "deleteError": "Failed to delete fungus",
+    "cancel": "Cancel",
+    "create": "Create",
+    "speciesPlaceholder": "Saccharomyces cerevisiae",
+    "morphologyPlaceholder": "Budding yeast, ovoid cells",
+    "habitatPlaceholder": "Soil, decaying plant matter",
+    "pathogenicityPlaceholder": "Non-pathogenic",
+    "descriptionPlaceholder": "Notes, characteristics, observations…",
+    "validation": {
+      "speciesRequired": "Species name is required"
+    }
+  },
+  "navigation": {
+    "back": "Go back",
+    "forward": "Go forward"
+  },
+  "microplate": {
+    "cancel": "Cancel",
+    "create": "Create",
+    "created": "Plate created!",
+    "createdAt": "Created",
+    "createTitle": "Create a plate",
+    "deleteError": "Failed to delete plate",
+    "deleted": "Plate deleted",
+    "description": "Design and track multi-well plate assays",
+    "descriptionPlaceholder": "Plate description...",
+    "emptyDesc": "Create your first microplate to get started",
+    "emptyTitle": "No plates",
+    "filters": {
+      "format": "Format"
+    },
+    "format": "Format",
+    "info": "Information",
+    "name": "Name",
+    "namePlaceholder": "Plate name",
+    "newPlate": "New plate",
+    "saveError": "Error saving plate",
+    "searchPlaceholder": "Search plates...",
+    "stats": {
+      "plates": "Total plates",
+      "wells": "Total wells"
+    },
+    "title": "Microplates",
+    "updatedAt": "Updated",
+    "validation": {
+      "formatRequired": "Format is required",
+      "nameRequired": "Name is required"
+    },
+    "viewWells": "View wells",
+    "well": {
+      "columnLabel": "Column",
+      "concentration": "Concentration",
+      "content": "Content",
+      "contentPlaceholder": "Well content...",
+      "create": "Create",
+      "created": "Well created!",
+      "createTitle": "New well",
+      "deleted": "Well deleted",
+      "emptyDesc": "Add your first well to this plate",
+      "emptyTitle": "No wells",
+      "newWell": "New well",
+      "notes": "Notes",
+      "notesPlaceholder": "Notes about this well...",
+      "row": "Row",
+      "sampleId": "Sample ID",
+      "sampleIdPlaceholder": "Sample identifier",
+      "sampleType": "Sample type",
+      "sampleTypePlaceholder": "Select a type",
+      "saveError": "Error saving well",
+      "searchPlaceholder": "Search wells...",
+      "validation": {
+        "columnRequired": "Column is required",
+        "rowRequired": "Row is required"
+      },
+      "viability": "Viability (%)",
+      "viabilityPlaceholder": "0-100",
+      "viabilityHigh": "≥80%",
+      "viabilityMedium": "50–79%",
+      "condition": "Condition",
+      "conditionPlaceholder": "e.g. normal, lysed...",
+      "volume": "Volume",
+      "addWell": "Add well",
+      "legend": "Legend",
+      "empty": "Empty",
+      "wellsUsed": "wells used"
+    },
+    "wellCount": "Wells",
+    "wells": "wells",
+    "wellsLabel": "Wells",
+    "view": {
+      "list": "List",
+      "grid": "Grid",
+      "toggle": "View",
+      "threeD": "3D view"
+    },
+    "formatPlaceholder": "Choose a format",
+    "selection": {
+      "select": "Select",
+      "cancel": "Cancel selection",
+      "hint": "Click on filled wells to select them",
+      "clickSelect": "Click to select",
+      "clickDeselect": "Click to deselect",
+      "wellsSelected": "{count} well(s) selected",
+      "copyTo": "Copy to...",
+      "copyToTitle": "Copy wells to another plate",
+      "copyDesc": "{count} wells will be copied at the same positions",
+      "targetPlate": "Target plate",
+      "selectTarget": "Choose a plate...",
+      "noOtherPlates": "No other plate available",
+      "copy": "Copy",
+      "copySuccess": "{count} wells copied successfully",
+      "copyPartial": "{success} wells copied, {failed} failed (positions already taken?)"
+    },
+    "content": {
+      "title": "Contents",
+      "empty": "No content",
+      "remove": "Remove",
+      "color": "Color",
+      "kind": "Kind",
+      "label": "Element name",
+      "apply": "Apply",
+      "applied": "Content applied to {count} wells",
+      "applyError": "Failed to apply content",
+      "fillTitle": "Fill selection",
+      "fillDesc": "Add an element to {count} selected wells.",
+      "fillSelection": "Fill"
+    },
+    "result": {
+      "title": "Results",
+      "empty": "No result",
+      "remove": "Delete",
+      "name": "Name",
+      "value": "Value",
+      "unit": "Unit"
+    },
+    "template": {
+      "save": "Save template",
+      "saveTitle": "Save as template",
+      "namePlaceholder": "Template name",
+      "saved": "Template saved",
+      "saveError": "Failed to save template",
+      "apply": "Apply template",
+      "applied": "Template applied",
+      "applyError": "Failed to apply template"
+    },
+    "export": {
+      "pdf": "Export PDF",
+      "excel": "Export Excel",
+      "error": "Export failed"
+    }
+  },
+  "notebook": {
+    "cancel": "Cancel",
+    "create": "Create",
+    "created": "Notebook created!",
+    "createdAt": "Created",
+    "createTitle": "Create a notebook",
+    "deleteError": "Failed to delete notebook",
+    "deleted": "Notebook deleted",
+    "description": "Record protocols, experiments and observations",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Notebook description...",
+    "emptyDesc": "Create your first lab notebook to get started",
+    "emptyTitle": "No notebooks",
+    "entries": "Entries",
+    "entry": {
+      "addTag": "Add a tag",
+      "content": "Content",
+      "contentPlaceholder": "Describe your observations, protocols, results...",
+      "create": "Create",
+      "created": "Entry created!",
+      "createTitle": "New entry",
+      "deleted": "Entry deleted",
+      "emptyDesc": "Add your first entry to this notebook",
+      "emptyTitle": "No entries",
+      "entryDate": "Date",
+      "newEntry": "New entry",
+      "saveError": "Error saving entry",
+      "searchPlaceholder": "Search entries...",
+      "tagPlaceholder": "Add a tag (Enter to confirm)",
+      "tags": "Tags",
+      "title": "Title",
+      "titlePlaceholder": "Entry title",
+      "updatedAt": "Updated",
+      "template": "Template",
+      "templateValues": {
+        "BLANK": "Blank",
+        "PROTOCOL": "Protocol",
+        "OBSERVATION": "Observation",
+        "RESULT": "Result"
+      },
+      "status": "Status",
+      "statusValues": {
+        "DRAFT": "Draft",
+        "IN_REVIEW": "In Review",
+        "SIGNED": "Signed"
+      },
+      "alertPriority": "Alert priority",
+      "priorityValues": {
+        "LOW": "Low",
+        "MEDIUM": "Medium",
+        "HIGH": "High",
+        "CRITICAL": "Critical"
+      },
+      "dueDate": "Due date",
+      "signedBy": "Signed by",
+      "signedAt": "Signed on",
+      "validation": {
+        "dateRequired": "Date is required",
+        "titleRequired": "Title is required"
+      },
+      "linkedSop": "Linked Protocol (SOP)",
+      "linkedSopPlaceholder": "Choose a protocol...",
+      "noSop": "No protocol",
+      "duplicate": "Duplicate",
+      "duplicated": "Entry duplicated!",
+      "duplicateError": "Error duplicating entry",
+      "counterSignedBy": "Counter-signed by",
+      "counterSignedAt": "Counter-signed at",
+      "lifecycle": {
+        "submit": "Submit for review",
+        "submitted": "Entry submitted for review",
+        "sign": "Sign",
+        "signed": "Entry signed",
+        "reopen": "Reopen",
+        "reopened": "Entry reopened as draft",
+        "counterSign": "Counter-sign",
+        "counterSigned": "Entry counter-signed",
+        "awaitingCounterSign": "Awaiting counter-signature by another user (four-eyes rule)",
+        "error": "The action could not be completed"
+      }
+    },
+    "entryCount": "Entries",
+    "info": "Information",
+    "name": "Name",
+    "namePlaceholder": "Notebook name",
+    "newNotebook": "New notebook",
+    "saveError": "Error saving notebook",
+    "searchPlaceholder": "Search notebooks...",
+    "stats": {
+      "entries": "Total entries",
+      "notebooks": "Total notebooks"
+    },
+    "title": "Lab Notebooks",
+    "updatedAt": "Updated",
+    "validation": {
+      "nameRequired": "Name is required"
+    },
+    "viewEntries": "View entries",
+    "reviewQueue": {
+      "title": "To sign",
+      "toSign": "To sign",
+      "emptyTitle": "Nothing to sign",
+      "emptyDesc": "No entry is awaiting your signature right now."
+    },
+    "back": "Back",
+    "canvas": {
+      "title": "Canvas",
+      "open": "Open canvas",
+      "readOnly": "Read-only (signed entry)"
+    },
+    "block": {
+      "delete": "Delete block",
+      "contentPlaceholder": "Enter content…",
+      "types": {
+        "PROJECT": "Project",
+        "MISSION": "Mission",
+        "MANIP": "Experiment",
+        "OBJECTIVE": "Objective",
+        "PRINCIPLE": "Principle",
+        "MATERIAL": "Material",
+        "RESULT": "Result",
+        "DISCUSSION": "Discussion",
+        "CONCLUSION": "Conclusion"
+      },
+      "material": {
+        "add": "Add material",
+        "remove": "Remove",
+        "added": "Material added (stock decremented)",
+        "addError": "Failed to add material",
+        "pickTitle": "Add material",
+        "pickItem": "Choose an item",
+        "quantity": "Quantity"
+      }
+    }
+  },
+  "notes": {
+    "addTag": "Add tag",
+    "cancel": "Cancel",
+    "color": "Color",
+    "colorLabel": "Color",
+    "colors": {
+      "blue": "Blue",
+      "green": "Green",
+      "orange": "Orange",
+      "purple": "Purple",
+      "red": "Red",
+      "yellow": "Yellow"
+    },
+    "content": "Content",
+    "contentPlaceholder": "Write your note content here...",
+    "create": "Create",
+    "created": "Note created!",
+    "createdAt": "Created",
+    "createTitle": "Create a note",
+    "delete": "Delete",
+    "deleted": "Note deleted",
+    "deleteError": "Failed to delete note",
+    "description": "Write, share and collaborate on your documents",
+    "edit": "Edit",
+    "emptyDesc": "Create your first note to get started",
+    "emptyTitle": "No notes",
+    "newNote": "New note",
+    "noColor": "None",
+    "pin": "Pin",
+    "pinned": "Pinned",
+    "save": "Save",
+    "saveError": "Error saving note",
+    "searchPlaceholder": "Search...",
+    "tagPlaceholder": "Add a tag (Enter to confirm)",
+    "tags": "Tags",
+    "tagsLabel": "Tags",
+    "title": "Notes",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Note title",
+    "image": "Image",
+    "uploadImage": "Add an image",
+    "deleteImage": "Delete image",
+    "deleteImageConfirm": "Are you sure you want to delete this note's image?",
+    "imageUploaded": "Image added",
+    "imageDeleted": "Image deleted",
+    "imageUploadError": "Error uploading image",
+    "viewImage": "View image",
+    "unpin": "Unpin",
+    "updated": "Note updated!",
+    "updatedAt": "Updated",
+    "validation": {
+      "titleRequired": "Title is required"
+    },
+    "withTags": "With tags"
+  },
+  "notifications": {
+    "date": "Date",
+    "delete": "Delete",
+    "deleted": "Notification deleted",
+    "description": "Manage your alerts and per-module preferences",
+    "emptyDesc": "You'll be notified about shares and other activity here",
+    "emptyTitle": "No notifications",
+    "entries": {
+      "INTERNAL_MAIL_RECEIVED": {
+        "title": "New mail from {sender}"
+      },
+      "MENTION_RECEIVED": {
+        "title": "{sender} mentioned you"
+      },
+      "OOS_ALERT_RAISED": {
+        "title": "Out-of-spec alert raised on {parameter}"
+      },
+      "VALIDATION_APPROVED": {
+        "title": "Validation approved by {validatedBy}"
+      },
+      "VALIDATION_REJECTED": {
+        "title": "Validation rejected by {validatedBy}"
+      }
+    },
+    "markAllRead": "Mark all as read",
+    "markAsRead": "Mark as read",
+    "message": "Message",
+    "open": "Open",
+    "title": "Notifications",
+    "titleLabel": "Title",
+    "type": "Type",
+    "types": {
+      "CONTACT_ADDED": "Contact added",
+      "INTERNAL_MAIL_RECEIVED": "Internal mail",
+      "MODULE_ACCESS_GRANTED": "Module access granted",
+      "NEW_LOGIN": "New login",
+      "ORGANIZATION_INVITED": "Organization invitation",
+      "ORGANIZATION_REMOVED": "Removed from organization",
+      "ORGANIZATION_ROLE_CHANGED": "Role changed",
+      "QUICKSHARE_RECEIVED": "Share received",
+      "SUPPORT_REPLY": "Support reply",
+      "SUPPORT_STATUS_CHANGED": "Ticket status changed",
+      "SYSTEM": "System",
+      "MESSAGE_RECEIVED": "Message received",
+      "MENTION_RECEIVED": "You were mentioned",
+      "OOS_ALERT_RAISED": "Out-of-spec alert",
+      "VALIDATION_APPROVED": "Validation approved",
+      "VALIDATION_REJECTED": "Validation rejected"
+    },
+    "unread": "unread",
+    "viewAll": "View all notifications"
+  },
+  "oosAlert": {
+    "actions": {
+      "investigate": "Investigate",
+      "resolve": "Resolve"
+    },
+    "columns": {
+      "actualValue": "Actual Value",
+      "detectedAt": "Detected",
+      "expectedMax": "Max Expected",
+      "expectedMin": "Min Expected",
+      "parameter": "Parameter",
+      "sourceModule": "Source Module",
+      "status": "Status"
+    },
+    "create": "Create",
+    "created": "OOS alert created!",
+    "createTitle": "New OOS Alert",
+    "deleted": "Alert deleted",
+    "deleteError": "Error deleting alert",
+    "description": "Detect and handle out-of-specification deviations",
+    "detail": {
+      "actionNotesPlaceholder": "Notes for this action...",
+      "actions": "Actions",
+      "actualValue": "Actual Value",
+      "createdAt": "Created on",
+      "detectedAt": "Detected on",
+      "entityId": "Entity ID",
+      "expectedMax": "Maximum expected",
+      "expectedMin": "Minimum expected",
+      "info": "Information",
+      "investigationNotes": "Investigation Notes",
+      "measurement": "Measurement",
+      "resolution": "Resolution",
+      "resolvedAt": "Resolved on",
+      "resolvedBy": "Resolved by",
+      "source": "Source",
+      "sourceModule": "Source Module",
+      "updatedAt": "Updated on"
+    },
+    "editor": {
+      "actualValue": "Actual value",
+      "detectedAt": "Detection date",
+      "entityId": "Entity ID",
+      "expectedMax": "Maximum expected",
+      "expectedMin": "Minimum expected",
+      "investigationNotes": "Investigation notes...",
+      "parameter": "Measured parameter",
+      "sourceModule": "Source module"
+    },
+    "emptyDesc": "No out-of-spec alerts at the moment",
+    "emptyTitle": "No OOS Alerts",
+    "filters": {
+      "status": "Status"
+    },
+    "investigated": "Alert under investigation",
+    "newAlert": "New alert",
+    "resolved": "Alert resolved",
+    "saveError": "Error saving alert",
+    "searchPlaceholder": "Search alerts...",
+    "stats": {
+      "investigated": "Investigated",
+      "open": "Open",
+      "resolved": "Resolved",
+      "total": "Total"
+    },
+    "status": {
+      "INVESTIGATED": "Investigated",
+      "OPEN": "Open",
+      "RESOLVED": "Resolved"
+    },
+    "title": "OOS Alerts",
+    "validation": {
+      "actualValueRequired": "Actual value is required",
+      "detectedAtRequired": "Detection date is required",
+      "entityIdRequired": "Entity ID is required",
+      "parameterRequired": "Parameter is required",
+      "sourceModuleRequired": "Source module is required"
+    }
+  },
+  "organization": {
+    "addMember": "Add member",
+    "addMemberTitle": "Add a member",
+    "addSupervisee": "Add supervisee",
+    "addSupervisor": "Add supervisor",
+    "changeRole": "Change role",
+    "createdAt": "Created on",
+    "createdBy": "Created by",
+    "description": "Manage members, roles and access rights",
+    "email": "Email",
+    "emptyDesc": "You are not a member of any organization",
+    "emptyTitle": "No organizations",
+    "info": "Information",
+    "joinedAt": "Joined on",
+    "manageMembers": "Manage members",
+    "memberAdded": "Member added",
+    "memberEmail": "Member email",
+    "validation": {
+      "emailInvalid": "Invalid email address",
+      "roleRequired": "Select a role"
+    },
+    "memberRemoved": "Member removed",
+    "memberRoleChanged": "Role updated",
+    "members": "Members",
+    "membersSearchPlaceholder": "Search members...",
+    "name": "Name",
+    "noMembers": "No members",
+    "noSupervisions": "No supervision relationships",
+    "removeMember": "Remove",
+    "role": "Role",
+    "roles": {
+      "admin": "Admin",
+      "intern": "Intern",
+      "manager": "Manager",
+      "member": "Member",
+      "owner": "Owner"
+    },
+    "searchPlaceholder": "Search an organization...",
+    "status": "Status",
+    "statuses": {
+      "active": "Active",
+      "invited": "Invited",
+      "removed": "Removed",
+      "suspended": "Suspended"
+    },
+    "supervisedBy": "Supervised by",
+    "supervises": "Supervises",
+    "supervisionAdded": "Supervision added",
+    "supervisionRemoved": "Supervision removed",
+    "supervisions": "Supervisions",
+    "title": "Organizations",
+    "type": "Type",
+    "types": {
+      "association": "Association",
+      "company": "Company",
+      "hospital": "Hospital",
+      "institute": "Institute",
+      "laboratory": "Laboratory",
+      "other": "Other",
+      "researchCenter": "Research Center",
+      "university": "University"
+    },
+    "website": "Website"
+  },
+  "phylogeny": {
+    "cancel": "Cancel",
+    "create": "Create",
+    "created": "Tree created!",
+    "createdAt": "Created",
+    "createTitle": "Create a tree",
+    "deleteError": "Failed to delete tree",
+    "deleted": "Tree deleted",
+    "description": "Visualize evolutionary relationships between organisms",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Tree description...",
+    "emptyDesc": "Create your first phylogenetic tree to get started",
+    "emptyTitle": "No trees",
+    "info": "Information",
+    "method": {
+      "ML": "Maximum Likelihood",
+      "NJ": "Neighbor-Joining",
+      "UPGMA": "UPGMA"
+    },
+    "methodLabel": "Method",
+    "name": "Name",
+    "namePlaceholder": "Tree name",
+    "newTree": "New tree",
+    "node": {
+      "branchLength": "Branch length",
+      "children": "Children",
+      "create": "Create",
+      "created": "Node created!",
+      "createTitle": "New node",
+      "deleted": "Node deleted",
+      "emptyDesc": "Create the root node to start building your tree",
+      "emptyTitle": "No nodes",
+      "label": "Label",
+      "labelPlaceholder": "Species or clade name",
+      "linkedModule": "Linked module",
+      "linkedModulePlaceholder": "bacteriology, mycology...",
+      "newNode": "New node",
+      "parentNodeId": "Parent node",
+      "parentNodePlaceholder": "Parent node ID",
+      "properties": "Properties",
+      "deleteError": "Failed to delete node",
+      "saveError": "Error saving node",
+      "searchPlaceholder": "Search nodes...",
+      "unlabeled": "Unlabeled",
+      "rootNodeHint": "Root node (no parent)"
+    },
+    "nodeCount": "Nodes",
+    "nodes": "Nodes",
+    "saveError": "Error saving tree",
+    "searchPlaceholder": "Search trees...",
+    "title": "Phylogeny",
+    "updatedAt": "Updated",
+    "validation": {
+      "methodRequired": "Method is required",
+      "nameRequired": "Name is required"
+    },
+    "drawingMode": {
+      "CONVENTIONAL": "Conventional",
+      "CLADOGRAM": "Cladogram",
+      "PHENOGRAM": "Phenogram"
+    },
+    "drawingModeLabel": "Drawing mode",
+    "viewNodes": "View nodes",
+    "view": {
+      "list": "List",
+      "visual": "Visual",
+      "toggle": "View",
+      "noRoot": "No root node — create a first node without a parent",
+      "ariaLabel": "Phylogenetic tree",
+      "modeLabel": "Mode"
+    }
+  },
+  "profile": {
+    "allSessionsRevoked": "All other sessions have been revoked",
+    "avatarCategoryEmojis": "Emojis",
+    "avatarCategoryRobots": "Robots",
+    "avatarChanged": "Avatar updated!",
+    "avatars": {
+      "atom": "Atom",
+      "bacteria": "Bacteria",
+      "cell": "Cell",
+      "chemistry": "Chemistry",
+      "dna": "DNA",
+      "erlenmeyer": "Erlenmeyer flask",
+      "microscope": "Microscope",
+      "molecule": "Molecule",
+      "mushroom": "Mushroom",
+      "neuron": "Neuron",
+      "petri": "Petri dish",
+      "pipette": "Pipette",
+      "scientist": "Scientist",
+      "virus": "Virus"
+    },
+    "changePassword": "Change password",
+    "confirmPassword": "Confirm password",
+    "currentPassword": "Current password",
+    "currentSession": "Current session",
+    "email": "Email Address",
+    "emailHint": "Email address cannot be changed",
+    "firstName": "First Name",
+    "identity": "Identity",
+    "lastActive": "Last active",
+    "lastName": "Last Name",
+    "newPassword": "New password",
+    "noSessions": "No active sessions",
+    "passwordChanged": "Password changed!",
+    "passwordHint": "Click the button above to change your password.",
+    "passwordIncorrect": "Current password is incorrect",
+    "passwordMismatch": "Passwords do not match",
+    "passwordRequired": "All fields are required",
+    "passwordTooShort": "Password must be at least 12 characters",
+    "personalInfo": "Personal Information",
+    "personalInfoDesc": "Manage your account information",
+    "pickAvatar": "Choose an avatar",
+    "removeAvatar": "Remove avatar",
+    "revokeAllOther": "Revoke others",
+    "revokeSession": "Revoke",
+    "revokeSessionConfirm": "Revoke",
+    "revokeSessionConfirmDesc": "This will disconnect \"{device}\". The device will need to sign in again.",
+    "revokeSessionConfirmTitle": "Revoke this session?",
+    "role": "Role",
+    "save": "Save",
+    "saved": "Profile updated!",
+    "saveError": "Error saving profile",
+    "security": "Security",
+    "securityDesc": "Manage your password",
+    "sessionRevoked": "Session revoked",
+    "sessions": "Active sessions",
+    "sessionsDesc": "Manage devices connected to your account",
+    "title": "Account",
+    "tour": {
+      "avatar": {
+        "description": "Customize your avatar by clicking the camera icon.",
+        "title": "Profile Picture"
+      },
+      "info": {
+        "description": "Edit your name and view your role.",
+        "title": "Personal Information"
+      },
+      "name": "Profile Tour",
+      "security": {
+        "description": "Change your password in this section.",
+        "title": "Security"
+      },
+      "sessions": {
+        "description": "Manage your sessions and sign out from other devices.",
+        "title": "Active Sessions"
+      }
+    },
+    "mfa": {
+      "title": "Two-Factor Authentication (2FA)",
+      "sectionDesc": "Protect your account with TOTP authentication via a dedicated app",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "enabledDesc": "Your account is protected by two-factor authentication.",
+      "disabledDesc": "Enable two-factor authentication to strengthen your account security.",
+      "enable": "Enable 2FA",
+      "disable": "Disable 2FA",
+      "activate": "Activate",
+      "setupDesc": "Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.), then enter the generated code to confirm.",
+      "enterCode": "Verification code",
+      "recoveryCodes": "Recovery codes",
+      "codesWarning": "Store these codes in a safe, offline place. Each code can only be used once if you lose access to your app.",
+      "codesSaved": "I have saved my codes",
+      "codesCopied": "Codes copied!",
+      "regenerateCodes": "Regenerate codes",
+      "regenerateDesc": "Regenerating will immediately invalidate all existing codes. Confirm with your current TOTP code.",
+      "codesRegenerated": "Recovery codes regenerated",
+      "disableDesc": "Disabling 2FA reduces your account security. Confirm with your current password and TOTP code.",
+      "disabledSuccess": "Two-factor authentication disabled",
+      "invalidCode": "Invalid or expired code",
+      "invalidPasswordOrCode": "Incorrect password or code",
+      "remainingCodes": "You have {count} unused recovery code(s) remaining.",
+      "setupError": "Error initializing 2FA",
+      "enableError": "Error enabling 2FA",
+      "disableError": "Error disabling 2FA",
+      "regenerateError": "Error regenerating codes"
+    }
+  },
+  "profiles": {
+    "activate": "Switch to this profile",
+    "activated": "Switched to profile: {name}",
+    "active": "Active",
+    "cancel": "Cancel",
+    "chooseIcon": "Choose an icon",
+    "create": "New profile",
+    "created": "Profile created!",
+    "createDesc": "Save the current workspace configuration as a new profile",
+    "createTitle": "Create a profile",
+    "defaultDesc": "Default workspace configuration",
+    "defaultName": "Default",
+    "delete": "Delete",
+    "deleted": "Profile deleted",
+    "descriptionPlaceholder": "Brief description (optional)",
+    "export": "Export",
+    "exported": "Profile copied to clipboard!",
+    "exportError": "Failed to export profile",
+    "import": "Import",
+    "importDesc": "Paste a profile JSON to import it",
+    "imported": "Profile imported!",
+    "importError": "Invalid profile format",
+    "importPlaceholder": "Paste profile JSON here...",
+    "importTitle": "Import a profile",
+    "namePlaceholder": "Profile name",
+    "resetAll": "Reset profiles",
+    "resetDone": "Profiles reset to defaults",
+    "save": "Save",
+    "selectIcon": "Select icon {icon}",
+    "switchProfile": "Switch profile",
+    "title": "Workspace Profiles",
+    "switchModeTitle": "Switch shell mode?",
+    "switchModeDesc": "Activating \"{name}\" will switch the shell from {from} to {to}. Continue?",
+    "switchModeConfirm": "Switch",
+    "modeIde": "IDE",
+    "modeClassic": "Classic"
+  },
+  "progress": {
+    "badges": {
+      "completionist": "Completionist",
+      "creator10": "Productive",
+      "creator100": "Expert",
+      "explorer": "Explorer",
+      "firstCreation": "Creator",
+      "firstId": "Identifier",
+      "firstVisit": "First steps",
+      "scientist": "Scientist",
+      "streak3": "Regular",
+      "streak7": "Dedicated",
+      "streak30": "Unstoppable"
+    },
+    "widget": {
+      "badges": "Badges",
+      "entitiesCreated": "Entities created",
+      "identifications": "Identifications",
+      "modulesExplored": "Modules explored",
+      "streak": "{count, plural, one {# day} other {# days}}",
+      "streakLabel": "Streak",
+      "title": "Progress"
+    }
+  },
+  "references": {
+    "columns": {
+      "authors": "Authors",
+      "doi": "DOI",
+      "journal": "Journal",
+      "title": "Title",
+      "type": "Type",
+      "year": "Year"
+    },
+    "create": "Create",
+    "created": "Reference added!",
+    "createTitle": "Add a reference",
+    "deleted": "Reference deleted",
+    "deleteError": "Failed to delete reference",
+    "description": "Articles, books, theses and reports in one place",
+    "detail": {
+      "abstract": "Abstract",
+      "authors": "Authors",
+      "createdAt": "Added on",
+      "doi": "DOI",
+      "journal": "Journal",
+      "notes": "Notes",
+      "openDoi": "Open on doi.org",
+      "openPdf": "Open PDF",
+      "pdfUrl": "PDF URL",
+      "tags": "Tags",
+      "title": "Title",
+      "type": "Type",
+      "updatedAt": "Updated on",
+      "year": "Year"
+    },
+    "editor": {
+      "abstract": "Abstract",
+      "abstractPlaceholder": "Reference abstract...",
+      "authors": "Authors",
+      "authorsPlaceholder": "E.g.: Smith J., Doe A.",
+      "doi": "DOI",
+      "journal": "Journal / Publication",
+      "notes": "Notes",
+      "notesPlaceholder": "Personal notes...",
+      "pdfUrl": "PDF URL",
+      "tags": "Tags",
+      "tagsPlaceholder": "E.g.: bacteriology,PCR,resistance",
+      "title": "Reference title",
+      "type": "Type",
+      "year": "Year",
+      "typePlaceholder": "Publication type"
+    },
+    "emptyDesc": "Add your first bibliographic reference",
+    "emptyTitle": "No references",
+    "filters": {
+      "type": "Type"
+    },
+    "newItem": "New reference",
+    "saveError": "Error saving reference",
+    "searchPlaceholder": "Search references...",
+    "stats": {
+      "total": "Total"
+    },
+    "title": "References",
+    "validation": {
+      "titleRequired": "Title is required"
+    },
+    "doiFound": "Reference found and filled!",
+    "doiNotFound": "DOI not found (check the format)",
+    "doiRequired": "Enter a DOI before searching",
+    "doiLookup": "Auto-fill from CrossRef",
+    "types": {
+      "ARTICLE": "Article",
+      "BOOK": "Book",
+      "THESIS": "Thesis",
+      "REPORT": "Report",
+      "PREPRINT": "Preprint",
+      "OTHER": "Other"
+    }
+  },
+  "projects": {
+    "cancel": "Cancel",
+    "columns": {
+      "endDate": "End",
+      "members": "Members",
+      "milestones": "Milestones",
+      "name": "Name",
+      "startDate": "Start",
+      "status": "Status"
+    },
+    "create": "Create",
+    "created": "Project created!",
+    "createdAt": "Created",
+    "createTitle": "Create a project",
+    "deleteError": "Failed to delete project",
+    "deleted": "Project deleted",
+    "description": "Drive your research with milestones and experiments",
+    "descriptionPlaceholder": "Project description...",
+    "emptyDesc": "Create your first project to get started",
+    "emptyTitle": "No projects",
+    "endDate": "End date",
+    "experiment": {
+      "assignee": "Assigned to",
+      "create": "Create",
+      "created": "Experiment created!",
+      "createTitle": "New experiment",
+      "deleted": "Experiment deleted",
+      "emptyDesc": "Add your first experiment to this project",
+      "emptyTitle": "No experiments",
+      "name": "Name",
+      "namePlaceholder": "Experiment name",
+      "newExperiment": "New experiment",
+      "notes": "Notes",
+      "notesPlaceholder": "Free notes...",
+      "protocol": "Protocol",
+      "protocolPlaceholder": "Describe the experimental protocol...",
+      "kanbanStatus": "Kanban status",
+      "kanban": {
+        "TODO": "To do",
+        "IN_PROGRESS": "In progress",
+        "DONE": "Done"
+      },
+      "saveError": "Error saving experiment",
+      "searchPlaceholder": "Search experiments...",
+      "validation": {
+        "nameRequired": "Name is required"
+      }
+    },
+    "experiments": "Experiments",
+    "filters": {
+      "status": "Status"
+    },
+    "info": "Information",
+    "members": "Members",
+    "milestone": {
+      "create": "Create",
+      "created": "Milestone created!",
+      "createTitle": "New milestone",
+      "deleted": "Milestone deleted",
+      "description": "Description",
+      "descriptionPlaceholder": "Milestone description...",
+      "dueDate": "Due date",
+      "emptyDesc": "Add your first milestone to this project",
+      "emptyTitle": "No milestones",
+      "name": "Name",
+      "namePlaceholder": "Milestone name",
+      "newMilestone": "New milestone",
+      "saveError": "Error saving milestone",
+      "searchPlaceholder": "Search milestones...",
+      "validation": {
+        "nameRequired": "Name is required"
+      }
+    },
+    "milestones": "Milestones",
+    "name": "Name",
+    "namePlaceholder": "Project name",
+    "newProject": "New project",
+    "role": {
+      "OWNER": "Owner",
+      "CONTRIBUTOR": "Contributor",
+      "LEAD": "Lead",
+      "OBSERVER": "Observer"
+    },
+    "team": {
+      "title": "Team",
+      "owners": "Owners",
+      "add": "Add",
+      "addMembers": "Initial members",
+      "searchUserPlaceholder": "Search for a user...",
+      "memberAdded": "Member added!",
+      "memberRemoved": "Member removed",
+      "addError": "Error adding member",
+      "empty": "No team members yet"
+    },
+    "saveError": "Error saving project",
+    "searchPlaceholder": "Search projects...",
+    "startDate": "Start date",
+    "stats": {
+      "active": "Active",
+      "milestones": "Total milestones",
+      "total": "Total projects"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived",
+      "COMPLETED": "Completed",
+      "DRAFT": "Draft"
+    },
+    "title": "Project Management",
+    "updatedAt": "Updated",
+    "validation": {
+      "nameRequired": "Name is required"
+    },
+    "view": {
+      "list": "List",
+      "kanban": "Kanban",
+      "gantt": "Gantt",
+      "toggle": "View"
+    },
+    "viewExperiments": "View experiments",
+    "viewMilestones": "View milestones",
+    "kanban": {
+      "boardLabel": "Kanban board",
+      "movePrevious": "Move {name} to previous column",
+      "moveNext": "Move {name} to next column"
+    },
+    "gantt": {
+      "label": "Gantt chart",
+      "rowLabel": "{name}: from {start} to {end}"
+    }
+  },
+  "quickshare": {
+    "active": "Active",
+    "addMore": "Add more",
+    "cancel": "Cancel",
+    "content": "Content",
+    "copyLink": "Copy link",
+    "copyText": "Copy",
+    "created": "Share created!",
+    "createdAt": "Created",
+    "createError": "Error creating share",
+    "createTitle": "Create a share",
+    "delete": "Delete",
+    "description": "Instant file and data sharing between collaborators",
+    "downloadAll": "Download all (.zip)",
+    "downloadError": "Download error",
+    "downloads": "Downloads",
+    "dropzone": "Drag a file here or click to select",
+    "emptyDesc": "Create your first share to get started",
+    "emptyTitle": "No shares",
+    "expiration": "Expiration",
+    "expiration1h": "1h",
+    "expiration24h": "24h",
+    "expiration7d": "7d",
+    "expirationNever": "Never",
+    "expired": "Expired",
+    "expiresLabel": "Expiration",
+    "file": "file",
+    "fileInfo": "File information",
+    "files": "files",
+    "link": "Link",
+    "linkCopied": "Link copied!",
+    "maxDownloads": "Max downloads",
+    "maxDownloadsLabel": "Max access",
+    "fileTooLarge": "File too large (max 50 MB)",
+    "maxSize": "50 MB maximum",
+    "modeFile": "File",
+    "modeText": "Text",
+    "never": "Never",
+    "newShare": "New share",
+    "public": {
+      "expiredDesc": "This share has expired and is no longer available.",
+      "expiredTitle": "Share expired",
+      "expiresOn": "Expires on",
+      "limitDesc": "This share has reached its maximum number of views.",
+      "limitTitle": "Limit reached",
+      "loading": "Loading share...",
+      "notFoundDesc": "This share link is invalid or the share has been deleted.",
+      "notFoundTitle": "Share not found",
+      "poweredBy": "Shared via OLS QuickShare",
+      "sharedBy": "Shared by {name}"
+    },
+    "recipientHint": "Press Enter to use this email",
+    "recipientLabel": "Send to a contact (optional)",
+    "recipientPlaceholder": "Search a contact or type an email...",
+    "searchPlaceholder": "Search shares...",
+    "settings": {
+      "defaultExpiration": "Default expiration",
+      "defaultMaxDownloads": "Default max downloads (0 = unlimited)",
+      "expiration1h": "1 hour",
+      "expiration24h": "24 hours",
+      "expiration7d": "7 days",
+      "expirationNever": "Never",
+      "title": "QuickShare"
+    },
+    "share": "Share",
+    "shareCode": "Share code",
+    "sharedTo": "Shared to",
+    "shareLink": "Share link",
+    "untitledShare": "Untitled share",
+    "textCopied": "Text copied!",
+    "textPlaceholder": "Paste or type your text here...",
+    "title": "QuickShare",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Title (optional)",
+    "totalDownloads": "Downloads",
+    "type": "Type",
+    "typeFile": "File",
+    "typeText": "Text",
+    "untitled": "Untitled",
+    "untitledText": "Untitled text",
+    "views": "Views"
+  },
+  "reservation": {
+    "cancel": "Cancel",
+    "cancelAction": "Cancel reservation",
+    "cancelled": "Reservation cancelled",
+    "columns": {
+      "endDate": "End",
+      "equipment": "Equipment",
+      "purpose": "Purpose",
+      "startDate": "Start",
+      "status": "Status"
+    },
+    "confirmAction": "Confirm",
+    "confirmed": "Reservation confirmed",
+    "create": "Book",
+    "created": "Reservation created!",
+    "createTitle": "New reservation",
+    "delete": "Delete",
+    "cancelError": "Failed to cancel reservation",
+    "confirmError": "Failed to confirm reservation",
+    "deleted": "Reservation deleted",
+    "deleteError": "Error deleting reservation",
+    "description": "Book and manage shared laboratory equipment",
+    "detail": {
+      "actions": "Actions",
+      "createdAt": "Created",
+      "dateRange": "Time slot",
+      "endDate": "End",
+      "equipment": "Equipment",
+      "notes": "Notes",
+      "purpose": "Purpose",
+      "startDate": "Start",
+      "updatedAt": "Updated"
+    },
+    "editor": {
+      "endDate": "End date",
+      "equipment": "Equipment",
+      "equipmentPlaceholder": "Equipment ID",
+      "notes": "Notes about this reservation...",
+      "purpose": "Reservation purpose",
+      "startDate": "Start date",
+      "noEquipment": "No equipment registered",
+      "available": "Available",
+      "busy": "Busy"
+    },
+    "emptyDesc": "Create your first reservation to get started",
+    "emptyTitle": "No reservations",
+    "filters": {
+      "status": "Status"
+    },
+    "newReservation": "New reservation",
+    "saveError": "Error saving reservation",
+    "searchPlaceholder": "Search reservations...",
+    "stats": {
+      "confirmed": "Confirmed",
+      "pending": "Pending",
+      "total": "Total"
+    },
+    "status": {
+      "CANCELLED": "Cancelled",
+      "CONFIRMED": "Confirmed",
+      "PENDING": "Pending"
+    },
+    "title": "Reservations",
+    "unknownEquipment": "Unknown equipment",
+    "validation": {
+      "endDateRequired": "End date is required",
+      "equipmentConflict": "This equipment is already booked for the selected time slot",
+      "equipmentRequired": "Equipment is required",
+      "startBeforeEnd": "End date must be after start date",
+      "startDateRequired": "Start date is required",
+      "startInFuture": "Start date must be in the future"
+    }
+  },
+  "register": {
+    "feature1Desc": "Bank-grade encryption keeps your data safe.",
+    "feature1Title": "Maximum security",
+    "feature2Desc": "Fast, reliable platform performance for your lab.",
+    "feature2Title": "Optimal performance",
+    "feature3Desc": "Collaborate with advanced sharing tools for your team.",
+    "feature3Title": "Easy collaboration",
+    "whyJoin": "Why join us?",
+    "whyJoinDesc": "Discover the benefits of our platform"
+  },
+  "scientific": {
+    "allergens": "Allergens",
+    "apiCode": "API Code",
+    "apiCodeLabel": "7-digit code",
+    "applications": "Applications",
+    "biochemicalProfile": "Biochemical Profile",
+    "category": "Category",
+    "characteristics": "Characteristics",
+    "classification": "Classification",
+    "clinicalInfo": "Clinical Information",
+    "cultureMedium": "Culture Medium",
+    "degradableSubstrates": "Degradable Substrates",
+    "enzymes": "Enzymes",
+    "genomeSize": "Genome Size",
+    "genomeSizeShort": "Genome",
+    "genomicData": "Genomic Data",
+    "gram": "Gram",
+    "gramNegative": "Gram -",
+    "gramPositive": "Gram +",
+    "gramVariable": "Gram ±",
+    "growthConditions": "Growth Conditions",
+    "habitat": "Habitat",
+    "hemolysis": "Hemolysis",
+    "hemolysisAlpha": "α",
+    "hemolysisB": "β",
+    "hemolysisGamma": "γ",
+    "hosts": "Hosts",
+    "identification": "Identification",
+    "maldiProfile": "MALDI Profile",
+    "maximalTemperature": "Maximal Temperature",
+    "metabolism": "Metabolism",
+    "mlst": "MLST",
+    "morphology": {
+      "bacilli": "Bacilli",
+      "cocci": "Cocci",
+      "coccobacilli": "Coccobacilli",
+      "label": "Morphology",
+      "spiral": "Spiral"
+    },
+    "optimalTemperature": "Optimal Temperature",
+    "optimalTemperatureShort": "°C opt.",
+    "pathogenicity": "Pathogenicity",
+    "plasmids": "Plasmids",
+    "reproduction": "Reproduction",
+    "resistanceGenes": "Resistance Genes",
+    "secondaryMetabolites": "Secondary Metabolites",
+    "species": "Species",
+    "strain": "Strain",
+    "toxins": "Toxins",
+    "type": "Type",
+    "virulenceFactors": "Virulence Factors"
+  },
+  "settings": {
+    "darkMode": "Dark mode",
+    "guest": "Guest",
+    "language": "Language",
+    "languages": {
+      "english": "English",
+      "french": "French",
+      "short": {
+        "english": "EN",
+        "french": "FR"
+      }
+    },
+    "lightMode": "Light mode",
+    "profile": "Account",
+    "roles": {
+      "admin": "Administrator",
+      "guest": "Guest",
+      "user": "User"
+    },
+    "title": "Settings",
+    "toggleTheme": "Toggle theme"
+  },
+  "settingsPage": {
+    "about": "About",
+    "activityBar": "Activity Bar",
+    "activityBarDesc": "Configure the vertical icon bar on the left side",
+    "activityBarItems": "Visible items",
+    "activityBarPosition": "Position",
+    "activityBarReset": "Activity Bar reset to defaults",
+    "appearance": "Appearance",
+    "appearanceDesc": "Customize the application look and feel",
+    "bottomPanel": "Bottom Panel",
+    "bottomPanelDesc": "Configure the bottom panel for activity logs and tasks",
+    "brightnessMode": "Brightness",
+    "classicSidebarAtlas": "Atlas",
+    "classicSidebarLab": "Lab",
+    "classicSidebarSearch": "Search...",
+    "classicSidebarSettings": "Settings",
+    "colorFamily": "Color theme",
+    "colorIntensity": "Color intensity",
+    "data": "My Data",
+    "dataDeleteButton": "Delete my account",
+    "dataDeleteConfirm": "Confirm deletion",
+    "dataDeleteConfirmLabel": "Enter your email address to confirm",
+    "dataDeleteDesc": "Permanently delete your account and all associated data.",
+    "dataDeleteEmailPlaceholder": "your@email.com",
+    "dataDeleteError": "Failed to delete account. Please verify the email address you entered.",
+    "dataDeleteSuccess": "Account deleted successfully",
+    "dataDeleteWarning": "This action is irreversible. All your data, modules, settings and content will be permanently deleted. This operation cannot be undone.",
+    "dataExportButton": "Export my data",
+    "dataExportDesc": "Download a copy of all your data in JSON format.",
+    "dataExportError": "Failed to export data",
+    "dataExportSuccess": "Data exported successfully",
+    "density": "Display density",
+    "densityComfortable": "Comfortable",
+    "densityCompact": "Compact",
+    "densityNormal": "Normal",
+    "densitySizing": "Density & Sizing",
+    "densitySizingDesc": "Adjust visual density and font size for your workflow",
+    "enableFocusMode": "Enable Focus Mode",
+    "enableFocusModeDesc": "Hide all navigation chrome (Ctrl+Shift+F)",
+    "enableSplitView": "Enable Split View",
+    "enableSplitViewDesc": "Split the editor to view two modules simultaneously",
+    "familyAmber": "Amber",
+    "familyBerry": "Berry",
+    "familyCoral": "Coral",
+    "familyForest": "Forest",
+    "familyJade": "Jade",
+    "familyOcean": "Ocean",
+    "familyOdin": "Odin",
+    "familyRose": "Rose",
+    "familySand": "Sand",
+    "familySlate": "Slate",
+    "focusMode": "Focus Mode",
+    "focusModeDesc": "Hide sidebar and tabs for a distraction-free experience",
+    "fontSize": "Font size",
+    "decreaseFontSize": "Decrease font size",
+    "increaseFontSize": "Increase font size",
+    "intensityNeutral": "Neutral",
+    "intensitySubtle": "Subtle",
+    "intensityVivid": "Vivid",
+    "keybindings": "Keyboard Shortcuts",
+    "keybindingsCatLayout": "Layout",
+    "keybindingsCatNavigation": "Navigation",
+    "keybindingsCatTabs": "Tabs",
+    "keybindingsClickToRecord": "Click to change shortcut",
+    "keybindingsConflict": "Shortcut conflict detected",
+    "keybindingsConflictDesc": "Two or more actions share the same keyboard shortcut.",
+    "keybindingsDesc": "Customize keyboard shortcuts for all actions",
+    "keybindingsRecording": "Press a key...",
+    "keybindingsReset": "All shortcuts reset to defaults",
+    "keybindingsResetAll": "Reset all shortcuts",
+    "keybindingsStopRecording": "Cancel recording",
+    "language": "Language",
+    "languageDesc": "Choose the interface language",
+    "layoutClassic": "Classic",
+    "layoutClassicDesc": "Simplified navigation with sidebar and content",
+    "layoutIde": "IDE",
+    "layoutIdeDesc": "Full interface with tabs, panels, and split view",
+    "layoutMode": "Layout Mode",
+    "layoutModeDesc": "Choose between the simplified classic interface and the full IDE interface",
+    "menuBarSection": "Menu Bar",
+    "menuBarSectionDesc": "Configure the application menu bar at the top",
+    "modeDark": "Dark",
+    "modeDim": "Dim",
+    "modeLight": "Light",
+    "modeOnyx": "Onyx",
+    "modeSystem": "System",
+    "moduleSettings": "Module Settings",
+    "navigation": "Navigation",
+    "navigationDesc": "Configure navigation display options",
+    "noResults": "No settings found",
+    "noResultsDesc": "Try a different search term",
+    "notifEmail": "Email",
+    "notifications": "Notifications",
+    "notificationsDesc": "Manage your notification preferences",
+    "notifInApp": "In-app",
+    "notifLogin": "Logins",
+    "notifLoginDesc": "New logins detected on your account",
+    "notifOrganization": "Organizations",
+    "notifOrganizationDesc": "Invitations and role changes",
+    "notifSecurityNote": "Security emails (password changed, email verification) are always sent.",
+    "notifShare": "Shares",
+    "notifShareDesc": "Content shared with you",
+    "notifSupport": "Support tickets",
+    "notifSupportDesc": "Replies and updates on your tickets",
+    "panelAlignment": "Panel Alignment",
+    "platform": "Platform",
+    "presetAmberDark": "Amber Dark",
+    "presetAmberDim": "Amber Dim",
+    "presetAmberLight": "Amber Light",
+    "presetAmberOnyx": "Amber Onyx",
+    "presetBerryDark": "Berry Dark",
+    "presetBerryDim": "Berry Dim",
+    "presetBerryLight": "Berry Light",
+    "presetBerryOnyx": "Berry Onyx",
+    "presetCoralDark": "Coral Dark",
+    "presetCoralDim": "Coral Dim",
+    "presetCoralLight": "Coral Light",
+    "presetCoralOnyx": "Coral Onyx",
+    "presetForestDark": "Forest Dark",
+    "presetForestDim": "Forest Dim",
+    "presetForestLight": "Forest Light",
+    "presetForestOnyx": "Forest Onyx",
+    "presetJadeDark": "Jade Dark",
+    "presetJadeDim": "Jade Dim",
+    "presetJadeLight": "Jade Light",
+    "presetJadeOnyx": "Jade Onyx",
+    "presetOceanDark": "Ocean Dark",
+    "presetOceanDim": "Ocean Dim",
+    "presetOceanLight": "Ocean Light",
+    "presetOceanOnyx": "Ocean Onyx",
+    "presetOdinDark": "Odin Dark",
+    "presetOdinDim": "Odin Dim",
+    "presetOdinLight": "Odin Light",
+    "presetOdinOnyx": "Odin Onyx",
+    "presetRoseDark": "Rose Dark",
+    "presetRoseDim": "Rose Dim",
+    "presetRoseLight": "Rose Light",
+    "presetRoseOnyx": "Rose Onyx",
+    "presetSandDark": "Sand Dark",
+    "presetSandDim": "Sand Dim",
+    "presetSandLight": "Sand Light",
+    "presetSandOnyx": "Sand Onyx",
+    "presetSlateDark": "Slate Dark",
+    "presetSlateDim": "Slate Dim",
+    "presetSlateLight": "Slate Light",
+    "presetSlateOnyx": "Slate Onyx",
+    "preview": "Preview",
+    "previewDescription": "This is how body text will appear across the application.",
+    "previewTitle": "Sample text at current size",
+    "primarySidebarMode": "Primary Sidebar",
+    "primarySidebarModeDesc": "Left sidebar (Explorer, Notes, Notifications)",
+    "profiles": "Profiles",
+    "profilesCount_zero": "No profiles",
+    "profilesCount": "{count, plural, one {# profile} other {# profiles}}",
+    "profilesDesc": "Save and restore complete workspace configurations",
+    "resetDefaults": "Reset",
+    "searchPlaceholder": "Search settings...",
+    "secondarySidebarMode": "Secondary Sidebar",
+    "secondarySidebarModeDesc": "Right sidebar (Detail panel)",
+    "sectionsVisible": "sections",
+    "showActivityBar": "Show Activity Bar",
+    "showActivityBarDesc": "Display the icon bar for quick navigation (Ctrl+J)",
+    "showBottomPanel": "Show Bottom Panel",
+    "showBottomPanelDesc": "Display the bottom panel with activity log and tasks",
+    "showBreadcrumbs": "Show breadcrumbs",
+    "showBreadcrumbsDesc": "Display a contextual navigation trail at the top of each page",
+    "showMenuBar": "Show Menu Bar",
+    "showMenuBarDesc": "Display the menu bar with platform navigation and view controls",
+    "showStatusBar": "Show Status Bar",
+    "showStatusBarDesc": "Display a contextual bar with module info and connection status",
+    "sidebarMode": "Sidebars",
+    "sidebarModeDesc": "Choose how each sidebar is displayed",
+    "sidebarModeDock": "Dock",
+    "sidebarModeLabel": "Mode",
+    "sidebarModeOverlay": "Overlay",
+    "sidebarModePinned": "Pin (no background)",
+    "sidebarSideLabel": "Side",
+    "sidebarViewLabel": "View",
+    "splitView": "Split View",
+    "splitViewDesc": "View multiple modules side by side",
+    "statusBar": "Status Bar",
+    "statusBarDesc": "Configure the contextual information bar at the bottom",
+    "title": "Settings",
+    "tour": {
+      "appearance": {
+        "description": "Choose a theme and customize accent colors.",
+        "title": "Appearance"
+      },
+      "density": {
+        "description": "Adjust interface size and font according to your preferences.",
+        "title": "Density"
+      },
+      "keybindings": {
+        "description": "View and customize keyboard shortcuts.",
+        "title": "Keyboard Shortcuts"
+      },
+      "name": "Settings Tour",
+      "profiles": {
+        "description": "Save and restore workspace configurations.",
+        "title": "Profiles"
+      }
+    },
+    "tours": "Guided Tours",
+    "toursCompleted_zero": "No tours completed",
+    "toursCompleted": "{count, plural, one {# tour completed} other {# tours completed}}",
+    "toursDesc": "Manage the platform's guided tours",
+    "toursReset": "Replay all",
+    "version": "Version",
+    "whatsNew": "What's New"
+  },
+  "shell": {
+    "errorBoundary": {
+      "description": "An unexpected error occurred in this module.",
+      "reload": "Reload",
+      "title": "Something went wrong"
+    },
+    "statusBar": {
+      "online": "{count, plural, one {# user online} other {# users online}}"
+    }
+  },
+  "shortcuts": {
+    "keys": {
+      "commandPalette": "Ctrl+K",
+      "restoreTab": "Ctrl+Shift+T"
+    }
+  },
+  "sop": {
+    "columns": {
+      "category": "Category",
+      "effectiveDate": "Effective Date",
+      "reviewDate": "Review",
+      "status": "Status",
+      "title": "Title",
+      "version": "Version"
+    },
+    "create": "Create",
+    "created": "Procedure created!",
+    "createTitle": "New Procedure",
+    "deleted": "Procedure deleted",
+    "deleteError": "Error deleting procedure",
+    "description": "Write and track your quality protocols",
+    "detail": {
+      "approval": "Approval",
+      "approvedAt": "Approved on",
+      "approvedBy": "Approved by",
+      "category": "Category",
+      "content": "Content",
+      "createdAt": "Created on",
+      "effectiveDate": "Effective date",
+      "notes": "Notes",
+      "reviewDate": "Review date",
+      "tags": "Tags",
+      "title": "Title",
+      "updatedAt": "Updated on"
+    },
+    "editor": {
+      "approvedAt": "Approval date",
+      "approvedBy": "Approved by",
+      "category": "Category",
+      "content": "Procedure content...",
+      "effectiveDate": "Effective date",
+      "notes": "Notes...",
+      "reviewDate": "Review date",
+      "status": "Status",
+      "tags": "Tags",
+      "tagsPlaceholder": "tag1, tag2, ...",
+      "title": "Procedure title",
+      "version": "Version"
+    },
+    "emptyDesc": "Add your first procedure to get started",
+    "emptyTitle": "No procedures",
+    "filters": {
+      "category": "Category",
+      "status": "Status"
+    },
+    "newProcedure": "New procedure",
+    "overdue": "Overdue",
+    "saveError": "Error saving procedure",
+    "searchPlaceholder": "Search procedures...",
+    "stats": {
+      "active": "Active",
+      "reviewDue": "Review due",
+      "total": "Total"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived",
+      "DRAFT": "Draft"
+    },
+    "title": "Procedures (SOP)",
+    "validation": {
+      "titleRequired": "Title is required",
+      "versionRequired": "Version is required"
+    }
+  },
+  "utilities": {
+    "menuLabel": "Utilities"
+  },
+  "validation": {
+    "approve": "Approve",
+    "approved": "Validation approved!",
+    "columns": {
+      "createdAt": "Date",
+      "entityId": "Entity",
+      "sourceModule": "Source Module",
+      "status": "Status",
+      "submittedBy": "Submitted By",
+      "validatedBy": "Validated By"
+    },
+    "create": "Create",
+    "created": "Validation created!",
+    "createTitle": "New Validation",
+    "deleted": "Validation deleted",
+    "deleteError": "Error deleting validation",
+    "description": "Ensure compliance and integrity of your data",
+    "detail": {
+      "comments": "Comments",
+      "createdAt": "Created on",
+      "entityId": "Entity ID",
+      "info": "Information",
+      "sourceModule": "Source Module",
+      "submittedBy": "Submitted by",
+      "updatedAt": "Updated on",
+      "validatedAt": "Validated on",
+      "validatedBy": "Validated by",
+      "validationInfo": "Validation"
+    },
+    "editor": {
+      "comments": "Comments...",
+      "commentsPlaceholder": "Details of the validation request...",
+      "entityId": "Entity ID",
+      "sourceModule": "Source Module",
+      "sourceModulePlaceholder": "e.g.: inventory, sop..."
+    },
+    "emptyDesc": "Add your first validation to get started",
+    "emptyTitle": "No validations",
+    "filters": {
+      "status": "Status"
+    },
+    "newValidation": "New validation",
+    "reject": "Reject",
+    "rejected": "Validation rejected",
+    "saveError": "Error saving validation",
+    "searchPlaceholder": "Search validations...",
+    "stats": {
+      "approved": "Approved",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "total": "Total"
+    },
+    "status": {
+      "APPROVED": "Approved",
+      "PENDING": "Pending",
+      "REJECTED": "Rejected"
+    },
+    "title": "Quality Validation",
+    "validationSchema": {
+      "entityIdRequired": "Entity ID is required",
+      "sourceModuleRequired": "Source module is required"
+    }
+  },
+  "statusBar": {
+    "filtered": "{count, plural, one {# filtered} other {# filtered}}",
+    "hide": "Hide Status Bar",
+    "landmark": "Status bar",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "newNotifications": "{count, plural, one {# notification} other {# notifications}}",
+    "newNotificationsTooltip": "{count, plural, one {# new notification} other {# new notifications}}",
+    "offline": "Offline",
+    "offlineLabel": "Offline",
+    "offlineTooltip": "No network connection — data may be stale",
+    "online": "Online",
+    "onlineTooltip": "Connected to server",
+    "pending": "{count, plural, one {# pending} other {# pending}}",
+    "selected": "{count, plural, one {# selected} other {# selected}}",
+    "show": "Show Status Bar",
+    "sort": "Sort: {field}",
+    "version": "v{version}",
+    "versionTooltip": "OLS v{version} — Beta version",
+    "view": "View: {mode}"
+  },
+  "storage": {
+    "cancel": "Cancel",
+    "columns": {
+      "name": "Name",
+      "path": "Path",
+      "temperature": "Temperature",
+      "type": "Type"
+    },
+    "create": "Create",
+    "created": "Location created!",
+    "createTitle": "Add a location",
+    "delete": "Delete",
+    "deleted": "Location deleted",
+    "deleteError": "Failed to delete location",
+    "description": "Organize locations, shelves and zones in your lab",
+    "detail": {
+      "createdAt": "Created on",
+      "description": "Description",
+      "name": "Name",
+      "path": "Full path",
+      "temperature": "Temperature",
+      "type": "Type",
+      "updatedAt": "Updated on"
+    },
+    "editor": {
+      "description": "Location description...",
+      "name": "Location name",
+      "noParent": "No parent",
+      "parentLocation": "Parent location",
+      "temperature": "Temperature",
+      "temperaturePlaceholder": "°C",
+      "type": "Type"
+    },
+    "emptyDesc": "Add your first location to get started",
+    "emptyTitle": "No locations",
+    "filters": {
+      "type": "Type"
+    },
+    "newItem": "New location",
+    "saveError": "Error saving location",
+    "searchPlaceholder": "Search locations...",
+    "stats": {
+      "total": "Total"
+    },
+    "title": "Storage Locations",
+    "types": {
+      "BOX": "Box",
+      "DRAWER": "Drawer",
+      "FREEZER": "Freezer",
+      "FRIDGE": "Fridge",
+      "ROOM": "Room",
+      "SHELF": "Shelf"
+    },
+    "updated": "Location updated!",
+    "validation": {
+      "nameRequired": "Name is required"
+    }
+  },
+  "collections": {
+    "selector": {
+      "label": "Collection",
+      "default": "My collection",
+      "defaultBadge": "Default",
+      "readOnly": "Read-only reference catalog",
+      "switch": "Switch collection",
+      "new": "New collection",
+      "fork": "Duplicate to my collections",
+      "settings": "Collection settings"
+    },
+    "visibility": {
+      "PRIVATE": "Private",
+      "TEAM": "Team",
+      "PUBLIC": "Public"
+    },
+    "editPolicy": {
+      "OWNER_ONLY": "Owner only",
+      "COLLABORATORS": "Collaborators",
+      "TEAM": "Team"
+    },
+    "role": {
+      "VIEWER": "Viewer",
+      "EDITOR": "Editor"
+    },
+    "settings": {
+      "title": "Collection settings",
+      "name": "Name",
+      "visibility": "Visibility",
+      "editPolicy": "Who can edit",
+      "forkable": "Allow duplication",
+      "members": "Members",
+      "readOnly": "Only the collection's creator can change these settings",
+      "systemManaged": "This is an OLS reference catalog — its settings are managed by the platform. Duplicate it to get your own editable copy.",
+      "widenConfirmTitle": "Widen access?",
+      "widenConfirmDescription": "More people will be able to see or edit this collection.",
+      "deleteConfirmDescription": "The collection will be deleted. The items it groups will not be deleted."
+    },
+    "members": {
+      "empty": "No members yet",
+      "user": "User #{id}",
+      "searchPlaceholder": "Search for a user...",
+      "remove": "Remove member",
+      "added": "Member added",
+      "addError": "Could not add the member",
+      "removed": "Member removed",
+      "removeError": "Could not remove the member"
+    },
+    "fork": {
+      "success": "Collection duplicated",
+      "error": "Could not duplicate the collection"
+    }
+  },
+  "inspection": {
+    "title": "Inspection & Evidence",
+    "description": "Always-on inspection-readiness score and an audit-review over the immutable activity log",
+    "sections": {
+      "readiness": "Readiness",
+      "auditReview": "Audit review"
+    },
+    "readiness": {
+      "scoreLabel": "Inspection readiness",
+      "outOf": "/ {max}",
+      "measuredAxes": "{measured} of {total} axes measured",
+      "computedAt": "Computed {at}",
+      "loading": "Computing readiness…",
+      "error": "Could not compute the readiness score",
+      "status": {
+        "pass": "Pass",
+        "partial": "Partial",
+        "fail": "Fail",
+        "notMeasured": "Not measured"
+      }
+    },
+    "audit": {
+      "empty": "No audit entries match these filters",
+      "filters": {
+        "allActors": "All actors",
+        "actionPlaceholder": "Filter by action…",
+        "from": "From date",
+        "to": "To date"
+      },
+      "actor": {
+        "human": "Human",
+        "ai": "AI",
+        "system": "System",
+        "user": "User",
+        "guest": "Guest"
+      },
+      "columns": {
+        "occurredAt": "When",
+        "actor": "Actor",
+        "action": "Action",
+        "target": "Target",
+        "ip": "IP address"
+      }
+    },
+    "export": {
+      "button": "Export evidence",
+      "pdfButton": "Export PDF",
+      "success": "Evidence bundle exported",
+      "successDesc": "{count, plural, one {# entry included} other {# entries included}}",
+      "error": "Export failed"
+    }
+  },
+  "signets": {
+    "addedAt": "Added",
+    "cancel": "Cancel",
+    "create": "Create",
+    "created": "Signet created!",
+    "createTitle": "Create signet",
+    "deleted": "Signet deleted",
+    "deleteError": "Error deleting signet",
+    "description": "Quickly find your favourite content across modules",
+    "duplicate": "Duplicate",
+    "duplicateSuccess": "Signet duplicated",
+    "descriptionPlaceholder": "Describe this signet...",
+    "edit": "Edit",
+    "editTitle": "Edit signet",
+    "emptyDesc": "Create your first study signet",
+    "emptyTitle": "No signets",
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "itemRemoved": "Item removed",
+    "items": "Items",
+    "name": "Name",
+    "namePlaceholder": "Signet name...",
+    "newCollection": "New signet",
+    "newSignet": "New signet",
+    "noItems": "No items in this signet",
+    "save": "Save",
+    "saveError": "Error saving signet",
+    "searchPlaceholder": "Search signets...",
+    "title": "Study Signets",
+    "updated": "Signet updated!",
+    "updatedAt": "Updated",
+    "validation": {
+      "nameRequired": "Name is required"
+    },
+    "itemType": "Type",
+    "itemRef": "Reference",
+    "browseItems": "{count, plural, one {Browse # item} other {Browse # items}}"
+  },
+  "suppliers": {
+    "columns": {
+      "email": "Email",
+      "name": "Name",
+      "paymentTerms": "Payment Terms",
+      "phone": "Phone"
+    },
+    "create": "Create",
+    "created": "Supplier added!",
+    "createTitle": "Add a supplier",
+    "delete": "Delete",
+    "deleted": "Supplier deleted",
+    "deleteError": "Failed to delete supplier",
+    "description": "Contacts, contracts and history for your suppliers",
+    "detail": {
+      "address": "Address",
+      "contacts": "Contacts",
+      "createdAt": "Added on",
+      "deliveryDelay": "Delivery delay",
+      "email": "Email",
+      "name": "Name",
+      "notes": "Notes",
+      "paymentTerms": "Payment terms",
+      "phone": "Phone",
+      "siret": "SIRET",
+      "updatedAt": "Updated on",
+      "website": "Website",
+      "inventoryItems": "Inventory items"
+    },
+    "editor": {
+      "address": "Postal address...",
+      "deliveryDelay": "Delivery delay",
+      "email": "Email",
+      "name": "Supplier name",
+      "notes": "Notes about this supplier...",
+      "paymentTerms": "Payment terms",
+      "phone": "Phone",
+      "siret": "SIRET",
+      "website": "Website"
+    },
+    "emptyDesc": "Add your first supplier to get started",
+    "emptyTitle": "No suppliers",
+    "newItem": "New supplier",
+    "saveError": "Error saving supplier",
+    "searchPlaceholder": "Search suppliers...",
+    "validation": {
+      "addressTooLong": "Address too long (max 500 characters)",
+      "deliveryDelayTooLong": "Delivery delay too long (max 100 characters)",
+      "emailInvalid": "Invalid email",
+      "nameRequired": "Name is required",
+      "nameTooLong": "Name too long (max 200 characters)",
+      "notesTooLong": "Notes too long (max 2000 characters)",
+      "paymentTermsTooLong": "Payment terms too long (max 200 characters)",
+      "phoneTooLong": "Phone number too long (max 50 characters)",
+      "siretTooLong": "SIRET too long (max 50 characters)",
+      "websiteInvalid": "Invalid URL (must start with http:// or https://)",
+      "websiteTooLong": "Website too long (max 500 characters)"
+    },
+    "stats": {
+      "total": "Total"
+    },
+    "title": "Suppliers"
+  },
+  "support": {
+    "cancel": "Cancel",
+    "categories": {
+      "ACCOUNT": "Account",
+      "BILLING": "Billing",
+      "BUG": "Bug",
+      "FEATURE_REQUEST": "Feature Request",
+      "OTHER": "Other",
+      "QUESTION": "Question"
+    },
+    "category": "Category",
+    "conversation": "Conversation",
+    "created": "Ticket created!",
+    "createdAt": "Created",
+    "createTitle": "New ticket",
+    "delete": "Delete",
+    "deleted": "Ticket deleted",
+    "deleteError": "Error deleting ticket",
+    "description": "Report an issue and track its resolution",
+    "descriptionPlaceholder": "Describe your issue in detail...",
+    "email": "Email",
+    "emptyDesc": "Create a ticket if you need help",
+    "emptyTitle": "No tickets",
+    "messageCount": "{count, plural, one {# message} other {# messages}}",
+    "messageError": "Error sending message",
+    "messagePlaceholder": "Write your message...",
+    "messageSent": "Message sent!",
+    "newTicket": "New ticket",
+    "noMessages": "No messages yet. Our team will handle your request shortly.",
+    "priorities": {
+      "CRITICAL": "Critical",
+      "HIGH": "High",
+      "LOW": "Low",
+      "MEDIUM": "Medium"
+    },
+    "save": "Save",
+    "saveError": "Error saving ticket",
+    "searchPlaceholder": "Search tickets...",
+    "stats": {
+      "inProgress": "In Progress",
+      "open": "Open",
+      "resolved": "Resolved",
+      "total": "Total"
+    },
+    "status": "Status",
+    "statuses": {
+      "CLOSED": "Closed",
+      "IN_PROGRESS": "In Progress",
+      "OPEN": "Open",
+      "REOPENED": "Reopened",
+      "RESOLVED": "Resolved"
+    },
+    "subject": "Subject",
+    "subjectPlaceholder": "Briefly describe your issue",
+    "submit": "Submit",
+    "title": "Support",
+    "updated": "Ticket updated!",
+    "updatedAt": "Updated",
+    "validation": {
+      "descriptionRequired": "Description is required",
+      "subjectRequired": "Subject is required"
+    },
+    "send": "Send"
+  },
+  "tabs": {
+    "closeAll": "Close All",
+    "closeOthers": "Close Others",
+    "closeTab": "Close Tab",
+    "closeToRight": "Close to the Right",
+    "copyPath": "Copy link",
+    "groups": {
+      "color": "Color",
+      "colors": {
+        "amber": "Amber",
+        "blue": "Blue",
+        "cyan": "Cyan",
+        "emerald": "Emerald",
+        "green": "Green",
+        "orange": "Orange",
+        "pink": "Pink",
+        "red": "Red",
+        "violet": "Violet"
+      },
+      "defaultName": "Group",
+      "deleteGroup": "Delete group",
+      "newGroup": "New group",
+      "removeFromGroup": "Remove from group",
+      "title": "Tab group"
+    },
+    "hideTabBar": "Hide Tab Bar",
+    "moveToOtherGroup": "Move to other group",
+    "noTabs": "No open tabs",
+    "openTabs": "Open tabs",
+    "pin": "Pin Tab",
+    "restoreTab": "Restore Closed Tab",
+    "title": "Tabs",
+    "titleCount_zero": "No tabs",
+    "titleCount": "{count, plural, one {# tab} other {# tabs}}",
+    "unpin": "Unpin tab"
+  },
+  "tour": {
+    "atlas": {
+      "modules": {
+        "description": "Each card represents a module. Click to open it and start working.",
+        "title": "Available Modules"
+      },
+      "name": "Munin Atlas Tour",
+      "welcome": {
+        "description": "Atlas hosts scientific identification tools: bacteriology, mycology, and more.",
+        "title": "Munin Atlas"
+      }
+    },
+    "buttons": {
+      "finish": "Finish",
+      "next": "Next",
+      "previous": "Previous"
+    },
+    "classic": {
+      "commandPalette": {
+        "description": "Press Ctrl+K to search for modules, run commands and navigate quickly.",
+        "title": "Command Palette"
+      },
+      "name": "Classic interface tour",
+      "search": {
+        "description": "Quickly find any module or action from the search bar.",
+        "title": "Quick search"
+      },
+      "sidebar": {
+        "description": "Navigate between your Atlas and Lab modules from this sidebar. Click the logo to go home.",
+        "title": "Navigation sidebar"
+      },
+      "welcome": {
+        "description": "Discover the simplified Odin La Science interface. Everything is accessible from the sidebar.",
+        "title": "Welcome!"
+      }
+    },
+    "global": {
+      "activityBar": {
+        "description": "Quickly access your favorite modules and activity panels.",
+        "title": "Activity Bar"
+      },
+      "commandPalette": {
+        "description": "Press Ctrl+K to search for modules, commands, and items from anywhere.",
+        "title": "Command Palette"
+      },
+      "menuBar": {
+        "description": "Navigate between Munin Atlas and Hugin Lab platforms, and access help.",
+        "title": "Menu Bar"
+      },
+      "name": "Interface Tour",
+      "statusBar": {
+        "description": "View contextual information about the active module.",
+        "title": "Status Bar"
+      },
+      "tabBar": {
+        "description": "Work on multiple modules in parallel using tabs.",
+        "title": "Tab Bar"
+      },
+      "welcome": {
+        "description": "Discover the navigation tools available on every module page.",
+        "title": "Welcome to your workspace!"
+      }
+    },
+    "home": {
+      "customize": {
+        "description": "Click Customize to rearrange, resize, and hide widgets with drag-and-drop.",
+        "title": "Customization"
+      },
+      "dashboard": {
+        "description": "Your widgets display key information from each module.",
+        "title": "Widgets"
+      },
+      "name": "Home Tour",
+      "platforms": {
+        "description": "Munin Atlas hosts scientific identification tools. Hugin Lab hosts your laboratory tools. Click to explore.",
+        "title": "Platforms"
+      },
+      "welcome": {
+        "description": "This is your personal dashboard. Let's explore it together.",
+        "title": "Welcome to Odin La Science!"
+      }
+    },
+    "lab": {
+      "modules": {
+        "description": "Each card represents a tool. Click to open it in your workspace.",
+        "title": "Available Tools"
+      },
+      "name": "Hugin Lab Tour",
+      "welcome": {
+        "description": "Lab hosts your laboratory tools: notes, contacts, file sharing, support, and more.",
+        "title": "Hugin Lab"
+      }
+    },
+    "replay": "Guided Tour",
+    "workspace": {
+      "actions": {
+        "description": "Use the command palette or go back to the home page to pick a module.",
+        "title": "Open a Module"
+      },
+      "activityBar": {
+        "description": "Pin your favorite modules here for one-click access.",
+        "title": "Activity Bar"
+      },
+      "menuBar": {
+        "description": "You can also navigate via the menu to access platforms and modules.",
+        "title": "Menu Bar"
+      },
+      "name": "Workspace Tour"
+    }
+  },
+  "whatsNew": {
+    "description": "Here's what's new in this version",
+    "dismiss": "Got it",
+    "features": {
+      "annotations": "Annotations on entities",
+      "batchDelete": "Batch delete",
+      "comparison": "Improved comparison (clipboard)",
+      "favorites": "Favorites",
+      "offlineMode": "Offline mode",
+      "pagination": "Pagination in signets",
+      "signets": "Cross-module study signets",
+      "tips": "Contextual tips per module"
+    },
+    "title": "What's new in v{version}",
+    "viewAgain": "What's New"
+  },
+  "workspace": {
+    "addPanel": "Add a panel",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "hideSidebar": "Hide panel",
+    "hideTabs": "Hide tabs",
+    "moveToLeft": "Move left",
+    "moveToRight": "Move right",
+    "openTabs": "Open Tabs",
+    "panels": "Panels",
+    "pin": "Pin",
+    "pinned": "Pinned",
+    "primarySidebar": "Primary",
+    "recent": "Recent",
+    "resume": "Resume my workspace",
+    "secondarySidebar": "Secondary",
+    "showTabs": "Show tabs",
+    "sidebarLayoutStacked": "Stacked view",
+    "sidebarLayoutTabs": "Tabs view",
+    "unknownPanel": "Unknown panel: {id}",
+    "unpin": "Unpin"
+  },
+  "workspacePage": {
+    "description": "Open a module from the sidebar or the command palette.",
+    "goHome": "Home",
+    "hint": "Press Ctrl+K to open the command palette",
+    "openPalette": "Open a module",
+    "title": "Empty workspace"
+  },
+  "cellCulture": {
+    "title": "Cell Cultures",
+    "description": "Manage passages, cryopreservation and cell viability",
+    "name": "Name",
+    "namePlaceholder": "Culture name...",
+    "species": "Species",
+    "speciesPlaceholder": "Select a species...",
+    "strain": "Strain",
+    "strainPlaceholder": "Strain / cell line...",
+    "status": "Status",
+    "statusValues": {
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived",
+      "CONTAMINATED": "Contaminated"
+    },
+    "passageNumber": "Passage",
+    "origin": "Origin",
+    "originPlaceholder": "Select an origin...",
+    "notes": "Notes",
+    "notesPlaceholder": "Notes about the culture...",
+    "details": "Details",
+    "info": "Information",
+    "createdAt": "Created",
+    "updatedAt": "Updated",
+    "passages": "Passages",
+    "cryoSamples": "Cryo samples",
+    "viewPassages": "View passages",
+    "viewCryo": "View cryo samples",
+    "newCulture": "New culture",
+    "createTitle": "Create a culture",
+    "create": "Create",
+    "created": "Culture created!",
+    "cancel": "Cancel",
+    "deleted": "Culture deleted",
+    "deleteError": "Error deleting culture",
+    "saveError": "Error saving",
+    "searchPlaceholder": "Search cultures...",
+    "emptyTitle": "No cultures",
+    "emptyDesc": "Create your first cell culture to get started",
+    "filters": {
+      "status": "Status",
+      "species": "Species"
+    },
+    "stats": {
+      "total": "Total cultures",
+      "active": "Active",
+      "contaminated": "Contaminated"
+    },
+    "confluencePercent": "Confluence (%)",
+    "flaskCount": "Flask count",
+    "nextPassageDate": "Next passage",
+    "mediumChanges": "Medium changes",
+    "validation": {
+      "nameRequired": "Name is required"
+    },
+    "mediumChange": {
+      "date": "Date",
+      "mediumType": "Medium type",
+      "mediumTypePlaceholder": "e.g. DMEM, RPMI...",
+      "volume": "Volume (mL)",
+      "performedBy": "Performed by",
+      "performedByPlaceholder": "Operator name...",
+      "notes": "Notes",
+      "notesPlaceholder": "Notes about the change...",
+      "newChange": "New change",
+      "createTitle": "New medium change",
+      "create": "Create",
+      "created": "Medium change created!",
+      "deleted": "Medium change deleted",
+      "saveError": "Error saving",
+      "searchPlaceholder": "Search medium changes...",
+      "emptyTitle": "No medium changes",
+      "emptyDesc": "Record your first medium change for this culture",
+      "volumeUnit": "mL",
+      "validation": {
+        "dateRequired": "Date is required"
+      }
+    },
+    "passage": {
+      "number": "Passage #",
+      "date": "Date",
+      "splitRatio": "Split ratio",
+      "splitRatioPlaceholder": "e.g. 1:3, 1:10...",
+      "performedBy": "Performed by",
+      "notes": "Notes",
+      "notesPlaceholder": "Notes about the passage...",
+      "newPassage": "New passage",
+      "createTitle": "Create a passage",
+      "create": "Create",
+      "created": "Passage created!",
+      "deleted": "Passage deleted",
+      "saveError": "Error saving",
+      "searchPlaceholder": "Search passages...",
+      "emptyTitle": "No passages",
+      "emptyDesc": "Add your first passage for this culture",
+      "validation": {
+        "dateRequired": "Date is required"
+      }
+    },
+    "cryo": {
+      "frozenAt": "Frozen date",
+      "frozenBy": "Frozen by",
+      "cellCount": "Cell count",
+      "cellCountPlaceholder": "e.g. 5000000",
+      "viability": "Viability (%)",
+      "viabilityPlaceholder": "e.g. 95.0",
+      "storageLocation": "Location",
+      "viewLocation": "View location",
+      "notes": "Notes",
+      "notesPlaceholder": "Notes about the cryo sample...",
+      "details": "Cryo details",
+      "newSample": "New cryo",
+      "createTitle": "Create a cryo sample",
+      "create": "Create",
+      "created": "Cryo sample created!",
+      "deleted": "Cryo sample deleted",
+      "saveError": "Error saving",
+      "searchPlaceholder": "Search cryo samples...",
+      "emptyTitle": "No cryo samples",
+      "emptyDesc": "Add your first cryo sample for this culture",
+      "validation": {
+        "dateRequired": "Frozen date is required"
+      }
+    }
+  },
+  "docs": {
+    "title": "Documentation",
+    "subtitle": "Module catalogue and platform features",
+    "atlas": "Munin Atlas",
+    "atlasDesc": "Scientific knowledge base — identifications, taxonomy, bioinformatics tools",
+    "lab": "Hugin Lab",
+    "labDesc": "Laboratory tools — management, tracking, communication and quality",
+    "open": "Open"
+  },
+  "videoCall": {
+    "title": "Call",
+    "description": "Audio and video calls with your team — camera optional",
+    "incoming": "Incoming call…",
+    "accept": "Accept",
+    "reject": "Decline",
+    "startCall": "Start a call",
+    "end": "Hang up",
+    "mute": "Mute microphone",
+    "unmute": "Unmute microphone",
+    "cameraOff": "Turn off camera",
+    "cameraOn": "Turn on camera",
+    "you": "You",
+    "inCall": "In call",
+    "minimize": "Minimize call",
+    "maximize": "Expand call",
+    "startFromChat": "Start a call from a conversation",
+    "startFromChatHint": "Click the camera icon in a conversation header.",
+    "mutedAnnouncement": "Microphone muted",
+    "unmutedAnnouncement": "Microphone unmuted",
+    "cameraOffAnnouncement": "Camera off",
+    "cameraOnAnnouncement": "Camera on",
+    "incomingCallFrom": "Incoming call from {name}",
+    "newCall": "New call",
+    "searchUsers": "Search a user...",
+    "callUser": "Call",
+    "mediaErrorNotFound": "No video/audio device detected. Check your hardware.",
+    "mediaErrorPermission": "Permission denied. Allow access to microphone and camera.",
+    "mediaErrorInUse": "Device is in use by another application.",
+    "mediaErrorGeneric": "Unable to access camera or microphone.",
+    "callFull": "Call full — max 4 participants"
+  },
+  "mail": {
+    "title": "Mail",
+    "description": "Send internal messages to your colleagues",
+    "compose": "New mail",
+    "inbox": "Inbox",
+    "sent": "Sent",
+    "to": "To",
+    "subject": "Subject",
+    "body": "Message",
+    "subjectPlaceholder": "Mail subject...",
+    "bodyPlaceholder": "Write your message...",
+    "addRecipient": "Add a recipient...",
+    "send": "Send",
+    "reply": "Reply",
+    "replyPlaceholder": "Your reply...",
+    "attachFile": "Attach file",
+    "selectThread": "Select a mail",
+    "empty": "No mail",
+    "noParticipants": "Unknown",
+    "invalidMimeType": "File type not allowed: {filename}",
+    "invalidMimeTypeDescription": "Accepted formats: images (JPEG, PNG, GIF, WebP), documents (PDF, Word, Excel, PowerPoint, TXT, CSV), archives (ZIP)",
+    "deleteTitle": "Delete conversation",
+    "deleteDesc": "Delete this conversation? This action cannot be undone."
+  }
+}

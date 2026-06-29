@@ -1,0 +1,47 @@
+name: Release
+
+# Repo-wide release pipeline: semantic-release on main. AgDR-0108 mandates
+# `@saithodev/semantic-release-gitea`. No path filters — releases always
+# cover the whole repo (AgDR-0107 §Workflow scoping primitive #1).
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  packages: write
+
+# AgDR-0107 §Workflow scoping primitive #2 — release is a singleton on main;
+# never cancel an in-flight release (cancel-in-progress: false). A second push
+# queues behind the first.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0 # semantic-release needs full git history
+      - uses: ./.forgejo/actions/setup
+
+      # AgDR-0107 §Workflow scoping primitive #3 — Turborepo task cache.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-main-
+            turbo-${{ runner.os }}-
+
+      - run: pnpm turbo run build
+      - name: semantic-release
+        env:
+          # @saithodev/semantic-release-gitea reads GITEA_TOKEN (works against
+          # Forgejo via Gitea 1.22 API compatibility per AgDR-0012). Alias the
+          # secret value to the env var name the plugin expects.
+          GITEA_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+        run: pnpm exec semantic-release

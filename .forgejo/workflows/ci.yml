@@ -1,0 +1,195 @@
+name: CI
+
+# Umbrella CI workflow: lint, format, typecheck, fitness functions (repo-wide,
+# always-run) + per-workspace tests (gated on changed-files per AgDR-0107
+# §Workflow scoping primitive #1 path filters).
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# AgDR-0107 §Workflow scoping primitive #2 — concurrency scoped to workflow + ref.
+# Workspace-specific tests live in separate jobs below, each adopting their own
+# concurrency via `concurrency:` at the job level when finer cancellation is
+# warranted.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Workflow-level env applied to every job's steps. NODE_OPTIONS caps the V8 heap to 3 GB so the
+# heavy Node jobs (lint, fitness, tests) use the runner pod's available memory instead of Node's
+# low container-misdetected default (~2 GB): they were OOMing the JS heap ("JavaScript heap out
+# of memory") under build pressure while the 4Gi pod sat mostly unused (no kernel/cgroup OOM-kill
+# in dmesg, the pod completes — only the node process dies). 3072 stays under the 4Gi pod limit.
+env:
+  NODE_OPTIONS: --max-old-space-size=3072
+
+jobs:
+  # AgDR-0107 §Workflow scoping primitive #1 — detect which workspaces changed
+  # so per-workspace test jobs can short-circuit.
+  changes:
+    runs-on: self-hosted
+    # timeout-minutes on every job: a hung step (e.g. testcontainers/Docker
+    # deadlocking under concurrent load) fails fast + retryable instead of
+    # lingering — test-api once hung ~19 min at 0% CPU. Values are generous
+    # headroom over healthy runtimes (full api suite ~2-2.5 min).
+    timeout-minutes: 5
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      web: ${{ steps.filter.outputs.web }}
+      packages: ${{ steps.filter.outputs.packages }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      # Full URL: third-party (non-actions/*) actions are NOT on the default
+      # DEFAULT_ACTIONS_URL (data.forgejo.org) — Forgejo docs recommend the fully
+      # qualified github.com URL to avoid the "repository not found" clone error.
+      - uses: https://github.com/dorny/paths-filter@6852f92c20ea7fd3b0c25de3b5112db3a98da050 # v3
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+              - 'packages/**'
+              - 'pnpm-lock.yaml'
+              - 'tsconfig*.json'
+            web:
+              - 'apps/web/**'
+              - 'packages/**'
+              - 'pnpm-lock.yaml'
+              - 'tsconfig*.json'
+            packages:
+              - 'packages/**'
+              - 'pnpm-lock.yaml'
+
+  lint:
+    runs-on: self-hosted
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+      - run: pnpm lint
+      - run: pnpm format:check
+
+  typecheck:
+    runs-on: self-hosted
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+      - run: pnpm typecheck
+
+  # Step-level path gating (NOT a job-level `if:`). Forgejo reports a job-level-
+  # SKIPPED job as a red commit-status (the gitea#23599 "skipped shown as failed"
+  # class — nominally fixed upstream in 1.19.1 but still observed on Forgejo's
+  # diverged Actions), which masquerades as a real test failure. Keeping the job
+  # un-skipped and gating every step on the path filter makes it RUN and PASS
+  # (green, no work) when the workspace is untouched, so a clean PR shows no
+  # phantom-red. AgDR-0107 §Workflow scoping primitive #1.
+  test-api:
+    needs: changes
+    runs-on: self-hosted
+    # 25 (was 15): jest --coverage instrumentation is slower than bare jest on
+    # the ~9x self-hosted runner (AgDR-0111 §8 coverage gate). Ceiling only.
+    timeout-minutes: 25
+    concurrency:
+      group: ci-test-api-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - if: needs.changes.outputs.api == 'true'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - if: needs.changes.outputs.api == 'true'
+        uses: ./.forgejo/actions/setup
+      # AgDR-0107 §gotcha #5 (DooD networking): feed the testcontainers helper the
+      # per-workflow Docker bridge network name so it attaches Postgres to the job's
+      # own net + waits on the readiness log (bridge-internal). WITHOUT this, the
+      # helper falls back to the default host-port wait, which kube-router (the k3s
+      # CNI, FORWARD policy DROP) drops from a KEDA runner pod → the integration
+      # suite hangs (test-api once hung ~19 min at 0% CPU; it passed only when it
+      # landed on the host runner — the intermittency). Mirrors the api-deploy
+      # `test` job, which already had it. (Testcontainers tier: AgDR-0111.)
+      - if: needs.changes.outputs.api == 'true'
+        name: Detect job network for testcontainers (AgDR-0111)
+        run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          NET=$(docker inspect "$(hostname)" \
+            --format '{{ range $k, $v := .NetworkSettings.Networks }}{{ $k }} {{ end }}' \
+            | tr ' ' '\n' | grep -v '^$' | head -n1)
+          echo "OLS_TEST_NETWORK=$NET" >> "$GITHUB_ENV"
+          echo "Detected job network: $NET"
+      # AgDR-0107 §Workflow scoping primitive #3 — workspace-private vitest cache
+      # keyed on workspace path + root lockfile hash.
+      - if: needs.changes.outputs.api == 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: apps/api/node_modules/.vitest
+          key: vitest-api-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/**/*.ts') }}
+          restore-keys: |
+            vitest-api-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            vitest-api-${{ runner.os }}-
+      # Coverage-gating run (AgDR-0111 §8): --coverage so the apps/api jest
+      # coverageThreshold ratchet fails the build on a regression.
+      - if: needs.changes.outputs.api == 'true'
+        run: pnpm --filter @ols/api test:cov
+
+  # Step-level path gating — see test-api above.
+  test-web:
+    needs: changes
+    runs-on: self-hosted
+    # 18 (was 10): vitest run --coverage is slower than bare vitest on the ~9x
+    # self-hosted runner (AgDR-0111 §8 coverage gate). Ceiling only.
+    timeout-minutes: 18
+    concurrency:
+      group: ci-test-web-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - if: needs.changes.outputs.web == 'true'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - if: needs.changes.outputs.web == 'true'
+        uses: ./.forgejo/actions/setup
+      - if: needs.changes.outputs.web == 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: apps/web/node_modules/.vitest
+          key: vitest-web-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/web/**/*.{ts,tsx}') }}
+          restore-keys: |
+            vitest-web-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            vitest-web-${{ runner.os }}-
+      # Coverage-gating run (AgDR-0111 §8): vitest run --coverage so the
+      # apps/web coverage ratchet fails the build on a regression. retry:3 +
+      # 20s testTimeout (vite.config.ts) absorb self-hosted-runner load flakiness.
+      - if: needs.changes.outputs.web == 'true'
+        run: pnpm --filter @ols/web test:coverage
+
+  # Step-level path gating — see test-api above.
+  test-packages:
+    needs: changes
+    runs-on: self-hosted
+    timeout-minutes: 10
+    steps:
+      - if: needs.changes.outputs.packages == 'true'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - if: needs.changes.outputs.packages == 'true'
+        uses: ./.forgejo/actions/setup
+      - if: needs.changes.outputs.packages == 'true'
+        run: pnpm --filter './packages/*' test
+
+  fitness:
+    runs-on: self-hosted
+    # 20 (was 10): fitness:check is healthy in ~2 min, but being repo-wide
+    # always-run it competes on every push-to-main with the always-on
+    # security/release/mirror suite for the capped self-hosted runner pool. A
+    # contention spike once starved it past the 10-min ceiling (a ~2-min job
+    # killed at 10m0s). timeout-minutes is only a catch-hung safety net, so it's
+    # set generously — ~10x the healthy runtime, in-family with test-api (25) /
+    # test-web (18) and still below them. A genuinely hung run fails in 20 min.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+      - run: pnpm fitness:check

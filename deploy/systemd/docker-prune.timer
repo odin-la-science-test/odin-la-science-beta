@@ -1,0 +1,23 @@
+[Unit]
+Description=Weekly Docker housekeeping (image + container + volume prune) — AgDR-0195
+Documentation=https://www.man7.org/linux/man-pages/man5/systemd.timer.5.html
+
+[Timer]
+# Weekly cadence — Sunday 03:00 local time.
+# Rationale (AgDR-0195): industry community examples converge on weekly
+# (bitExpert, shey.ca personal-blog) or daily; weekly is sufficient for a
+# single-node VPS with bounded CI churn (paved-road target scale = 4 associates).
+# Switch to daily only if disk pressure recurs.
+OnCalendar=Sun *-*-* 03:00:00
+
+# Catch up on missed runs if the host was offline at the scheduled time.
+Persistent=true
+
+# Stagger to avoid thundering-herd if the same timer is deployed on a fleet
+# of hosts (forward-looking — single-VPS today per AgDR-0107).
+RandomizedDelaySec=30min
+
+Unit=docker-prune.service
+
+[Install]
+WantedBy=timers.target

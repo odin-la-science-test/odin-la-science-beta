@@ -1,0 +1,70 @@
+{
+    servers {
+        protocols h1 h2
+    }
+}
+
+odinlascience.fr {
+    # Block Prometheus metrics from public access (scraping via Docker network only)
+    @metrics path /metrics /api/metrics /api/v1/metrics
+    respond @metrics 403
+
+    # Verbose health probe is internal-only (AgDR-0072): it exposes DB/Redis/MinIO
+    # state + per-indicator errors. 403 from the public internet; private ranges
+    # (Docker network, monitoring) still reach it. /live and /ready stay public.
+    @public_deep_health {
+        path /health/deep /api/health/deep /api/v1/health/deep
+        not remote_ip private_ranges
+    }
+    respond @public_deep_health 403
+
+    request_body {
+        max_size 52mb
+    }
+    reverse_proxy localhost:8081
+}
+
+staging.odinlascience.fr {
+    # Block Prometheus metrics from public access (scraping via Docker network only)
+    @metrics path /metrics /api/metrics /api/v1/metrics
+    respond @metrics 403
+
+    @public_deep_health {
+        path /health/deep /api/health/deep /api/v1/health/deep
+        not remote_ip private_ranges
+    }
+    respond @public_deep_health 403
+
+    request_body {
+        max_size 52mb
+    }
+    reverse_proxy localhost:8082
+}
+
+glitchtip.odinlascience.fr {
+    reverse_proxy localhost:8000
+}
+
+# Raw-IP / unmatched-host HTTP must NOT serve the app over plaintext (this block
+# used to `reverse_proxy localhost:8081`). Redirect every :80 request to per-host
+# HTTPS with a 308 (method-preserving, matching Caddy's automatic-HTTPS redirect).
+# Named vhosts keep their HTTPS handlers + /metrics & deep-health 403 guards, which
+# apply after the redirect on :443; raw-IP HTTP upgrades to HTTPS, never reaching
+# the app in clear. ({host}/{uri} are Caddy runtime placeholders, not odinlascience.fr.)
+:80 {
+    redir https://{host}{uri} 308
+}
+
+grafana.odinlascience.fr {
+    reverse_proxy localhost:3100
+}
+
+forgejo.odinlascience.fr {
+    reverse_proxy localhost:3300
+}
+
+# External product docs (Astro Starlight, AgDR-0145) — served by the ols-docs
+# nginx container on 8088. TLS auto via Let's Encrypt.
+docs.odinlascience.fr {
+    reverse_proxy localhost:8088
+}

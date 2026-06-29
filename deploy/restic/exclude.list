@@ -1,0 +1,26 @@
+# restic exclude patterns for the OLS host backup (ols-restic-backup.sh).
+# Goal: capture irreplaceable state, skip regenerable bulk and backups-of-backups.
+
+# restic's own cache + the local repo (never back the repo up into itself)
+**/.cache/restic
+/opt/ols/restic-repo
+
+# LUKS-encrypted volume container (AgDR-0234, #481): the at-rest-encrypted block
+# image backing /var/lib/docker/volumes — which restic ALREADY captures decrypted
+# (and re-encrypts in its own AES-256 repo). Backing up the raw blob is redundant,
+# non-dedupable (~100G high-entropy → one snapshot), and not granularly restorable.
+# Omitting this exclude bloated the local repo 17G->107G on the first post-cutover
+# backup (2026-06-19), filled the disk to 98% and DiskPressure-evicted the CI
+# autoscaler. AgDR-0089 "irreplaceable state only" exclusion principle.
+/opt/ols/data-crypt.luks
+
+# Regenerable observability / code-quality data (rebuilt from sources, not DR-critical)
+/var/lib/docker/volumes/ols_prometheus_data
+
+# Local logical dumps: already covered by the postgres-backup / WAL-G layers and by
+# postgres_data itself — excluding avoids duplicating them inside the restic repo.
+/opt/ols/backups
+
+# Transient
+*.tmp
+*.swp

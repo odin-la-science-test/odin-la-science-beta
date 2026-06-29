@@ -1,0 +1,50 @@
+---
+# `docker` role — install Docker Engine + Compose v2 plugin (AgDR-0099 / AgDR-0100).
+# Idempotent: keyring + repo are converge-once, packages are state: present.
+
+- name: Ensure apt keyrings directory exists
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Add Docker apt GPG key
+  ansible.builtin.get_url:
+    url: '{{ docker_apt_gpg_url }}'
+    dest: /etc/apt/keyrings/docker.asc
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Add Docker apt repository
+  ansible.builtin.apt_repository:
+    repo: '{{ docker_apt_repo }}'
+    filename: docker
+    state: present
+  notify: Restart docker
+
+- name: Install Docker Engine + Compose plugin
+  ansible.builtin.apt:
+    name: '{{ docker_packages }}'
+    state: present
+    update_cache: true
+
+- name: Enable and start the Docker service
+  ansible.builtin.service:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Add operator users to the docker group
+  ansible.builtin.user:
+    name: '{{ item }}'
+    groups: docker
+    append: true
+  loop: '{{ docker_users }}'
+
+- name: Verify the compose v2 plugin is available
+  ansible.builtin.command: docker compose version
+  changed_when: false
+  check_mode: false

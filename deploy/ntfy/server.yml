@@ -1,0 +1,37 @@
+# ntfy server config — per AgDR-0170. Documented schema:
+# https://docs.ntfy.sh/config/
+#
+# Hardening posture (B2B SaaS prod-grade per user_team_context):
+# - auth-default-access: deny-all  -> no public read/write
+# - enable-login: true             -> login required for both publish and subscribe
+# - Per-dev users + topic ACLs minted via `just ntfy-add-user <username>`
+# - Bearer tokens minted via `ntfy token add` (revokable per-token, unlike password)
+
+base-url: https://ntfy.odinlascience.fr
+listen-http: ':80'
+
+# Behind Caddy reverse proxy (templates/deploy/caddy/Caddyfile).
+behind-proxy: true
+
+# State files in named volumes (docker-compose.ntfy.yml).
+auth-file: /var/lib/ntfy/user.db
+auth-default-access: deny-all
+enable-login: true
+
+# Message cache for offline delivery. 12h matches typical phone backgrounding
+# window without bloating disk; tune per team in the runbook.
+cache-file: /var/cache/ntfy/cache.db
+cache-duration: 12h
+
+# Attachment storage (optional — useful for plugin pushing logs / screenshots).
+attachment-cache-dir: /var/cache/ntfy/attachments
+attachment-total-size-limit: '1G'
+attachment-file-size-limit: '15M'
+attachment-expiry-duration: 24h
+
+# No global rate limit override here — defaults are sane for solo / small-team use.
+# Re-evaluate at >10 devs or sustained high-frequency emission.
+
+# Logging: stdout + JSON for compose log aggregation.
+log-format: json
+log-level: info

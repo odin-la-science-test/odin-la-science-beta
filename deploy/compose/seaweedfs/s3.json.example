@@ -1,0 +1,21 @@
+{
+  "identities": [
+    {
+      "name": "ols",
+      "credentials": [{ "accessKey": "<MINIO_ROOT_USER>", "secretKey": "<MINIO_ROOT_PASSWORD>" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    {
+      "name": "ols-app",
+      "credentials": [{ "accessKey": "<S3_APP_ACCESS_KEY>", "secretKey": "<S3_APP_SECRET_KEY>" }],
+      "actions": ["Read", "Write", "List", "Tagging"]
+    },
+    {
+      "name": "ols-backup",
+      "credentials": [
+        { "accessKey": "<S3_BACKUP_ACCESS_KEY>", "secretKey": "<S3_BACKUP_SECRET_KEY>" }
+      ],
+      "actions": ["Read", "Write", "List"]
+    }
+  ]
+}

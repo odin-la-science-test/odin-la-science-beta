@@ -1,0 +1,15 @@
+# AgDR-0200 — codegen-with-markers target registry.
+#
+# Format (one per line):  <regenerator-command> <target-file>
+# The fitness verifier
+#   scripts/fitness/run-lychee-and-codegen-with-markers-cross-file-markdown-consistency.sh
+# runs each <regenerator-command>, then `git diff --exit-code <target-file>` — CI
+# fails on drift, telling the author to re-run the regenerator and commit.
+#
+# Add a derived-markdown section by APPENDING a line here (per AgDR-0200 §Consequences:
+# "New codegen targets are added by appending to the registry, not by modifying the
+# fitness script"). Blank lines and #-comments are ignored.
+#
+# NOTE: the verification catalogue (scripts/fitness/gen-verification-catalogue.ts)
+# writes to two files (AgDR-0156 + VERIFICATION-CATALOGUE.md) and is already gated
+# standalone in run-all.ts, so it is intentionally NOT duplicated here.

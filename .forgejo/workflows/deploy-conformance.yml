@@ -1,0 +1,69 @@
+name: Deployment conformance (AgDR-0156 §4)
+
+# Verifies that the engine each deploy AgDR declares (a `subject: deployment`
+# verifications entry, expect.image_contains) matches what is actually deployed.
+#
+#   Layer 2 (push/PR): declared engine vs the committed deploy/compose + Dockerfile
+#     FROM bases — gates changes that would diverge the repo from the AgDRs.
+#   Layer 3 (live-VPS drift) lives in deploy-conformance-vps.yml — a SEPARATE
+#     schedule/dispatch-only workflow so it can never be PR-triggered (a live-VPS
+#     snapshot is orthogonal to PR content and must not gate PRs; Forgejo did not
+#     honour a job-level `if: github.event_name == 'schedule'` guard reliably).
+#
+# Engine-level invariant only (redis-vs-Valkey, MinIO-vs-SeaweedFS); exact version /
+# digest pinning is AgDR-0134's concern. See scripts/fitness/check-deployed-image.ts.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/compose/**'
+      - 'deploy/dockerfiles/**'
+      - 'docs/agdr/AgDR-*.md'
+      - 'scripts/fitness/check-deployed-image.ts'
+      - '.forgejo/workflows/deploy-conformance.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'deploy/compose/**'
+      - 'deploy/dockerfiles/**'
+      - 'docs/agdr/AgDR-*.md'
+      - 'scripts/fitness/check-deployed-image.ts'
+      - '.forgejo/workflows/deploy-conformance.yml'
+
+concurrency:
+  group: deploy-conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  layer2-repo:
+    name: Layer 2 — declared engine vs repo compose
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: self-hosted
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Clean workspace
+        run: |
+          (sudo rm -rf "${GITHUB_WORKSPACE:?}" || rm -rf "${GITHUB_WORKSPACE:?}" || find "${GITHUB_WORKSPACE:?}" -mindepth 1 -delete) 2>/dev/null || true
+          mkdir -p "${GITHUB_WORKSPACE:?}"
+        working-directory: .
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+      - name: Declared engine vs repo compose + Dockerfile FROM
+        run: node scripts/fitness/check-deployed-image.ts
+      - name: Install docker CLI + Caddy (config validity, AgDR-0100/0103)
+        run: |
+          if ! command -v docker >/dev/null 2>&1; then
+            apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          fi
+          if ! command -v caddy >/dev/null 2>&1; then
+            curl -sfL https://github.com/caddyserver/caddy/releases/download/v2.11.3/caddy_2.11.3_linux_amd64.tar.gz | tar -xz -C /usr/local/bin caddy
+          fi
+      - name: Compose config validity (AgDR-0100)
+        run: bash scripts/fitness/run-compose-config.sh
+      - name: Caddyfile validity (AgDR-0103)
+        run: bash scripts/fitness/run-caddy-validate.sh

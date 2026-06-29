@@ -1,0 +1,9 @@
+# Reproducible tool versions for OLS — AgDR-0150 (devcontainer + mise).
+#
+# Single source of truth for the language/package-manager toolchain, honoured
+# both inside the devcontainer and on a host that runs `mise install`. The Node
+# pin mirrors .nvmrc (AgDR-0009 Node LTS); the pnpm pin mirrors the root
+# package.json `packageManager` field (AgDR-0020 pnpm workspaces).
+[tools]
+node = "24"
+pnpm = "10.33.4"

@@ -1,0 +1,10 @@
+# Canonical Ansible playbook — AgDR-0102 (Ansible as configuration management).
+# Configures freshly-provisioned OVH VPS for the paved-road stack.
+
+- name: Configure paved-road VPS
+  hosts: all
+  become: true
+  roles:
+    - role: common # base packages, fail2ban, ufw, unattended-upgrades
+    - role: docker # docker engine + compose plugin per AgDR-0099/0100
+    - role: app # checkout repo, env files, systemd unit for compose stack

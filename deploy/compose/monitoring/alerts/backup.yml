@@ -1,0 +1,64 @@
+groups:
+  - name: backup
+    interval: 60s
+    rules:
+      - alert: BackupBucketEmpty
+        expr: minio_bucket_usage_object_total{bucket="ols-db-backups"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Bucket backup vide'
+          description: "Le bucket ols-db-backups ne contient aucun objet — les sauvegardes ne s'accumulent pas correctement."
+
+      - alert: MinIODiskSpaceHigh
+        expr: (minio_cluster_disk_free_bytes / minio_cluster_disk_total_bytes) < 0.15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Espace disque MinIO < 15 %'
+          description: "MinIO utilise plus de 85 % de son espace disque. Libérer de l'espace ou augmenter la capacité."
+
+      - alert: MinIODiskSpaceCritical
+        expr: (minio_cluster_disk_free_bytes / minio_cluster_disk_total_bytes) < 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Espace disque MinIO critique (< 5 %)'
+          description: 'MinIO est quasi-plein — les prochaines sauvegardes vont échouer. Intervention immédiate requise.'
+
+      # restic host-level backup (AgDR-0089). Fires only once the node-exporter
+      # textfile metric exists, i.e. after the first backup with the textfile
+      # collector enabled — so it does not false-positive before activation.
+      - alert: ResticBackupStale
+        expr: time() - restic_backup_last_success_timestamp_seconds > 25 * 3600
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'restic backup obsolète (> 25h)'
+          description: 'Aucune sauvegarde restic réussie depuis plus de 25h (tag {{ $labels.tag }}) — le timer a échoué ou ne tourne plus.'
+
+      # pg_dump health (#405 — AgDR-0088 §Monitoring, AgDR-0153 DR). backup-health-check.sh
+      # writes these node-exporter textfile metrics; replaces the dead GlitchTip channel
+      # (GLITCHTIP_DSN unset in prod). Same "fires only once the metric exists" property as
+      # ResticBackupStale, so no false-positive before the first health-check run.
+      - alert: PgBackupStale
+        expr: time() - pg_backup_last_success_timestamp_seconds > 25 * 3600
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Dump PostgreSQL obsolète (> 25h)'
+          description: 'Le dernier dump OLS Postgres ({{ $labels.db }}) date de plus de 25h — le cron backup a échoué ou ne tourne plus (DR Schrödinger-backup, AgDR-0153).'
+
+      - alert: PgBackupHealthCheckFailing
+        expr: pg_backup_health_check_success == 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Health-check backup PostgreSQL en échec'
+          description: 'backup-health-check.sh signale un dump OLS Postgres ({{ $labels.db }}) manquant, trop ancien ou corrompu (gzip --test) — sauvegarde non restaurable.'

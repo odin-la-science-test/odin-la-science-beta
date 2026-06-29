@@ -1,0 +1,86 @@
+name: Web — Security (SAST + SCA)
+
+# Workspace-scoped to apps/web. AgDR-0107 §Workflow scoping primitives #1 + #2.
+# Migrated sca-audit job npm → pnpm (AgDR-0019, package-lock.json deleted in 1d418175).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.forgejo/workflows/web-security.yml'
+      - '.forgejo/actions/setup/action.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.forgejo/workflows/web-security.yml'
+      - '.forgejo/actions/setup/action.yml'
+  schedule:
+    - cron: '0 2 * * 2'
+
+concurrency:
+  group: web-security-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+permissions: {}
+
+jobs:
+  sast-semgrep:
+    name: SAST — Semgrep
+    runs-on: self-hosted
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    # No `container: semgrep/semgrep` (no Node → JS actions/checkout + upload
+    # fail with `exec: "node": not found` on the act runner). Run on the default
+    # node:24-bookworm label and install Semgrep into a venv. Same fix as
+    # web-codescan.yml.
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      # semgrep is pre-installed in the ci-runner image (AgDR-0107 §5b).
+      - name: Semgrep scan (typescript + OWASP + react)
+        run: |
+          semgrep scan \
+            --config p/typescript \
+            --config p/owasp-top-ten \
+            --config p/react \
+            --error \
+            --severity ERROR \
+            --json-output semgrep-results.json \
+            src/
+        working-directory: apps/web
+
+      - name: Upload Semgrep results
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        if: always()
+        with:
+          name: web-semgrep-results-${{ github.run_id }}
+          path: apps/web/semgrep-results.json
+          retention-days: 30
+
+  sca-audit:
+    name: SCA — pnpm audit
+    runs-on: self-hosted
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Fix workspace ownership
+        run: sudo chown -R "$(id -u):$(id -g)" . 2>/dev/null || true
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+        with:
+          workspace-filter: '@ols/web'
+
+      - name: Security audit (HIGH severity blocking)
+        # pnpm audit has no `--filter` support and operates on the full
+        # workspace lockfile by design. Audit at root → covers all packages.
+        run: pnpm audit --audit-level=high

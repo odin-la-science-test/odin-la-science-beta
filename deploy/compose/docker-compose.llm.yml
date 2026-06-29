@@ -1,0 +1,65 @@
+# LiteLLM stack — per AgDR-0174 (Anthropic API direct + OpenRouter with
+# LiteLLM proxy as the LLM provider stack). Joined to ols_app_net so
+# api -> litellm:4000 resolves AND litellm -> ols-postgres:5432 (the shared
+# one-Postgres ecosystem per AgDR-0083 — litellm uses a dedicated `litellm`
+# database on the main instance, no bundled postgres).
+
+name: ols-llm
+
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm@sha256:7c311546c25e7bb6e8cafede9fcd3d0d622ac636b5c9418befaa32e85dfb0186 # pinned digest (AgDR-0134), was main-latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD}@ols-postgres:5432/litellm
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      # Upstream provider keys per AgDR-0174 §1-2. Long-lived keys stored in
+      # OVH Secret Manager (AgDR-0105) and injected as env vars at compose-up time.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      NTFY_BUDGET_WEBHOOK_URL: ${NTFY_BUDGET_WEBHOOK_URL}
+    volumes:
+      - ../litellm/config.yaml:/app/config.yaml:ro
+    command: --config /app/config.yaml --port 4000
+    # Bind to localhost so the dev's host-side opencode reaches LiteLLM on
+    # http://localhost:4000/v1. In prod, Caddy fronts at llm.odinlascience.fr.
+    ports:
+      - '127.0.0.1:4000:4000'
+    networks:
+      - app_net
+
+  # Self-hosted inference engine — Ollama serving the Mistral model on the
+  # OVH-France box (AgDR-0219 engine + AgDR-0218 model). CPU-only for now;
+  # reached ONLY via litellm on app_net (no published port). The consumer
+  # paths (correction AgDR-0206, Cmd+K AgDR-0217) are Unleash-gated default-off.
+  ollama:
+    image: ollama/ollama@sha256:a5f42ba1af98f623a341f9f13140abce6b8ad2eacdc618338771aceb81b08668 # pinned digest (AgDR-0134)
+    restart: unless-stopped
+    environment:
+      # Keep the model resident forever (default is 5m). MEASURED on the CPU box:
+      # a cold load of mistral-nemo (~8 GB) into RAM takes ~120 s, which blows the
+      # 60 s reverse-proxy timeout → 504 on the first interactive request after any
+      # idle eviction. Warm latency is ~5-10 s. The ~8 GB resident fits the 48 GB
+      # box (AgDR-0219 contention budget). Revisit if a GPU lands (AgDR-0218/0219).
+      OLLAMA_KEEP_ALIVE: '-1'
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      - app_net
+    # CPU box shared with app + Postgres + Valkey — cap to avoid starving prod
+    # (AgDR-0219 contention trip-wire). Tune after latency measurement.
+    deploy:
+      resources:
+        limits:
+          cpus: '8'
+          memory: 12g
+
+networks:
+  app_net:
+    external: true
+    name: ols_app_net
+
+volumes:
+  ollama_models:
+    labels:
+      paved-road.keep: 'true' # AgDR-0195 — survit a `docker volume prune -af`

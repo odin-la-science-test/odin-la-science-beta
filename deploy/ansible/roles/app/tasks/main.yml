@@ -1,0 +1,47 @@
+---
+# `app` role — checkout repo, render .env, registry login, compose up (AgDR-0100).
+# Idempotent: git is converge-to-version, .env is template, compose_v2 is declarative.
+
+- name: Ensure deploy directory exists
+  ansible.builtin.file:
+    path: '{{ app_deploy_dir }}'
+    state: directory
+    owner: '{{ app_owner }}'
+    group: '{{ app_group }}'
+    mode: '0750'
+
+- name: Checkout / update the application repository
+  ansible.builtin.git:
+    repo: '{{ app_repo_url }}'
+    dest: '{{ app_deploy_dir }}'
+    version: '{{ app_repo_version }}'
+    update: true
+    force: false
+  become: true
+  become_user: '{{ app_owner }}'
+
+- name: Render the runtime .env file
+  ansible.builtin.template:
+    src: env.j2
+    dest: '{{ app_deploy_dir }}/.env'
+    owner: '{{ app_owner }}'
+    group: '{{ app_group }}'
+    mode: '0600'
+  when: app_env | length > 0
+
+- name: Log in to the Forgejo container registry
+  community.docker.docker_login:
+    registry_url: '{{ app_registry }}'
+    username: '{{ app_registry_user }}'
+    password: '{{ app_registry_password }}'
+  no_log: true
+  when: app_registry_user | length > 0
+
+- name: Pull images and bring the compose stack up
+  community.docker.docker_compose_v2:
+    project_src: '{{ app_deploy_dir }}/deploy/compose'
+    files:
+      - docker-compose.yml
+    project_name: '{{ app_compose_project }}'
+    pull: always
+    state: present

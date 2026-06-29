@@ -1,0 +1,406 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   LANDING PAGE — CSS specifique a la landing page
+   Tout le CSS generique/commun reste dans index.css
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Fullpage — snap by section on all devices
+   --navbar-h: single source of truth for navbar height
+   --section-py: consistent vertical inner padding (available to sections that need it) */
+:root {
+  --navbar-h: 4rem;
+  --section-py: clamp(0.25rem, 2dvh, 1.5rem);
+}
+
+[data-section] {
+  padding-top: calc(var(--navbar-h) + var(--section-py));
+  padding-bottom: var(--section-py);
+}
+
+/* Last section fills the viewport — nothing after it */
+[data-section]:last-child {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding-bottom: 0;
+}
+
+/* Section with faded background — smooth gradient transition */
+@utility bg-section-alt {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    hsl(var(--color-muted) / 0.25) 15%,
+    hsl(var(--color-muted) / 0.25) 85%,
+    transparent 100%
+  );
+}
+
+/* ── Landing animations ── */
+
+/* Base: elements start invisible */
+[data-anim] {
+  opacity: 0.001;
+  transform: translateY(20px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+[data-anim].in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger delays based on numeric value */
+[data-anim='2'] {
+  transition-delay: 0.1s;
+}
+[data-anim='3'] {
+  transition-delay: 0.2s;
+}
+[data-anim='4'] {
+  transition-delay: 0.3s;
+}
+[data-anim='5'] {
+  transition-delay: 0.4s;
+}
+[data-anim='6'] {
+  transition-delay: 0.5s;
+}
+[data-anim='7'] {
+  transition-delay: 0.6s;
+}
+[data-anim='8'] {
+  transition-delay: 0.7s;
+}
+
+/* Slide from left */
+[data-anim-left] {
+  opacity: 0.001;
+  transform: translateX(-30px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+[data-anim-left].in-view {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Slide from right */
+[data-anim-right] {
+  opacity: 0.001;
+  transform: translateX(30px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+[data-anim-right].in-view {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Scale up */
+[data-anim-scale] {
+  opacity: 0.001;
+  transform: scale(0.95);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+[data-anim-scale].in-view {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Fade only (no movement) */
+[data-anim-fade] {
+  opacity: 0.001;
+  transition: opacity 1s ease;
+}
+[data-anim-fade].in-view {
+  opacity: 1;
+}
+
+/* Blur to sharp — punchy reveal for hero titles */
+[data-anim-blur] {
+  opacity: 0.001;
+  filter: blur(12px);
+  transform: translateY(8px) scale(0.97);
+  transition:
+    opacity 0.9s ease,
+    filter 0.9s ease,
+    transform 0.9s ease;
+}
+[data-anim-blur].in-view {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) scale(1);
+}
+
+/* Pop — scale from small with bounce for avatars/icons */
+[data-anim-pop] {
+  opacity: 0.001;
+  transform: scale(0);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-anim-pop].in-view {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Stagger delays for pop — reuse numeric values */
+[data-anim-pop='1'] {
+  transition-delay: 0s;
+}
+[data-anim-pop='2'] {
+  transition-delay: 0.12s;
+}
+[data-anim-pop='3'] {
+  transition-delay: 0.24s;
+}
+[data-anim-pop='4'] {
+  transition-delay: 0.36s;
+}
+[data-anim-pop='5'] {
+  transition-delay: 0.48s;
+}
+[data-anim-pop='6'] {
+  transition-delay: 0.6s;
+}
+
+/* Draw line — for timeline borders */
+@keyframes draw-line {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.anim-draw-line {
+  clip-path: inset(0 0 100% 0);
+}
+.anim-draw-line.in-view {
+  animation: draw-line 1.2s ease forwards;
+  animation-delay: 0.3s;
+}
+
+/* Row cascade — for table/list items appearing one by one */
+[data-anim-row] {
+  opacity: 0.001;
+  transform: translateX(-10px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+[data-anim-row].in-view {
+  opacity: 1;
+  transform: translateX(0);
+}
+[data-anim-row='1'] {
+  transition-delay: 0.1s;
+}
+[data-anim-row='2'] {
+  transition-delay: 0.18s;
+}
+[data-anim-row='3'] {
+  transition-delay: 0.26s;
+}
+[data-anim-row='4'] {
+  transition-delay: 0.34s;
+}
+[data-anim-row='5'] {
+  transition-delay: 0.42s;
+}
+[data-anim-row='6'] {
+  transition-delay: 0.5s;
+}
+[data-anim-row='7'] {
+  transition-delay: 0.58s;
+}
+[data-anim-row='8'] {
+  transition-delay: 0.66s;
+}
+
+/* Fade-in-up — keyframe for dynamic lists (re-triggers on filter/mount) */
+@keyframes fade-in-up {
+  from {
+    opacity: 0.001;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@utility animate-fade-in-up {
+  animation: fade-in-up 0.5s ease both;
+  animation-play-state: paused;
+}
+/* Play children animations only after parent is revealed by IO */
+.in-view > .animate-fade-in-up {
+  animation-play-state: running;
+}
+
+/* Card hover glow — subtle primary border on hover */
+@utility card-hover-glow {
+  transition: border-color 0.3s ease;
+  &:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  }
+}
+
+/* Card hover lift — subtle translate on hover */
+@utility card-hover-lift {
+  transition: transform 0.3s ease;
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Mascot 3D — wrapper opts out of pop's scale-0 (would break canvas sizing).
+   Frame slides in from side with 3D rotation; canvas crossfades over poster on load. */
+[data-anim-pop].mascot-3d-wrap {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.mascot-3d-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  opacity: 0.001;
+  transition:
+    opacity 0.7s ease,
+    transform 1s cubic-bezier(0.34, 1.4, 0.64, 1);
+  perspective: 600px;
+  cursor: pointer;
+}
+.mascot-3d-from-left .mascot-3d-frame {
+  transform: translateX(-280%) rotateY(-90deg) scale(0.7);
+}
+.mascot-3d-from-right .mascot-3d-frame {
+  transform: translateX(280%) rotateY(90deg) scale(0.7);
+}
+[data-anim-pop].mascot-3d-wrap.in-view .mascot-3d-frame {
+  opacity: 1;
+  transform: translateX(0) rotateY(0) scale(1);
+}
+/* Hover — turns toward the text (rotateY sign depends on side) */
+[data-anim-pop].mascot-3d-from-left.in-view .mascot-3d-frame.mascot-3d-loaded:hover {
+  transform: scale(1.12) rotateX(-10deg) rotateY(15deg);
+  transition: transform 0.35s ease;
+}
+[data-anim-pop].mascot-3d-from-right.in-view .mascot-3d-frame.mascot-3d-loaded:hover {
+  transform: scale(1.12) rotateX(-10deg) rotateY(-15deg);
+  transition: transform 0.35s ease;
+}
+.mascot-3d-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.5s ease;
+}
+.mascot-3d-frame.mascot-3d-loaded .mascot-3d-poster {
+  opacity: 0.001;
+}
+.mascot-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.001;
+  transition: opacity 0.5s ease;
+}
+.mascot-3d-frame.mascot-3d-loaded .mascot-3d-canvas {
+  opacity: 1;
+}
+
+/* Modules list — on mobile the section can't scroll (fullpage snap), so cap the
+   default browse list to what fits one viewport. The "36+" badge carries the rest
+   of the story, and search/filter still surfaces any module (typing re-renders the
+   filtered matches from the start, so capped items remain findable). */
+@media (max-width: 639px) {
+  .landing-modules-list > span:nth-child(n + 15) {
+    display: none;
+  }
+}
+
+/* During a snap transition the whole content translates; a backdrop-filter must
+   re-sample + re-blur the moving backdrop every frame, which our throttled-CPU
+   scroll benchmark showed to be the dominant cost on weak devices. Suspend it
+   only while snapping (class toggled by use-fullpage-scroll) — visually identical
+   at rest, where the user actually reads; the ~500ms motion hides the swap. */
+.is-snapping [class*='backdrop-blur'] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Button shine sweep — hover shimmer for primary CTAs only */
+@utility btn-shine {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+  }
+  &:hover::after {
+    transform: translateX(100%);
+  }
+}
+
+/* ── Reduced motion (WCAG 2.2 SC 2.3.3 / 2.2.2, AgDR-0141) ──
+   <MotionConfig reducedMotion="user"> only covers motion/react props — it cannot
+   disable CSS transitions/keyframes. So for prefers-reduced-motion users, snap every
+   scroll-reveal + decorative animation straight to its visible end-state (content is
+   never left hidden) with no transition/animation. */
+@media (prefers-reduced-motion: reduce) {
+  [data-anim],
+  [data-anim-left],
+  [data-anim-right],
+  [data-anim-scale],
+  [data-anim-fade],
+  [data-anim-blur],
+  [data-anim-pop],
+  [data-anim-row] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  .anim-draw-line,
+  .anim-draw-line.in-view {
+    clip-path: none !important;
+    animation: none !important;
+  }
+  .animate-fade-in-up,
+  .in-view > .animate-fade-in-up {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .mascot-3d-frame,
+  [data-anim-pop].mascot-3d-wrap.in-view .mascot-3d-frame {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .mascot-3d-poster,
+  .mascot-3d-canvas {
+    transition: none !important;
+  }
+  .card-hover-glow,
+  .card-hover-lift,
+  .btn-shine::after {
+    transition: none !important;
+  }
+}

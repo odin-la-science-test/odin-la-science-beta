@@ -1,0 +1,245 @@
+# KEDA ScaledJob for Forgejo Actions runners — AgDR-0107 §Autoscaler.
+#
+# Spawns ephemeral `forgejo-runner one-job` pods on demand based on Forgejo's
+# workflow queue depth (via the KEDA Forgejo scaler, mainline since v2.18).
+#
+# All resources below are pinned to the `forgejo-runners` namespace via
+# `metadata.namespace`, so `kubectl apply -f forgejo-scaled-job.yml` lands them
+# there deterministically rather than in the kubectl context's current namespace
+# (which defaults to `default` and silently mis-deploys — the bug this prevents).
+# A `kubectl apply -n <other>` that disagrees is rejected, not silently retargeted.
+#
+# Apply with    : kubectl apply -f forgejo-scaled-job.yml
+# Prerequisites : (1) the namespace exists — `kubectl create namespace forgejo-runners`;
+#                 (2) the `forgejo-keda` Secret exists IN THAT NAMESPACE —
+#                     `kubectl create secret generic forgejo-keda -n forgejo-runners …`
+#                     (README.md §Configure). The ScaledJob + TriggerAuthentication
+#                     resolve the secret by name within their own namespace.
+
+# Runner config — AgDR-0107 §gotcha #5. The runner pod mounts /var/run/docker.sock
+# from the host so it can spawn step containers via the host's Docker daemon.
+# `docker_host: automount` restores the v4.x default that v5.x regressed : the
+# socket is auto-mounted into each step container too, which testcontainers /
+# `docker build` / etc. need. `valid_volumes` whitelists the socket path so
+# the runner accepts the mount. Without these, step-level tests like
+# testcontainers PostgreSQL fail with `Cannot read properties of undefined
+# (reading 'userPreferences')` — the testcontainers Docker client can't reach
+# any runtime endpoint and crashes on undefined access.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: forgejo-runner-config
+  namespace: forgejo-runners
+data:
+  config.yml: |
+    container:
+      docker_host: automount
+      valid_volumes:
+        - /var/run/docker.sock
+
+---
+# PROD-RESERVE ENFORCEMENT (AgDR-0107) — a mechanical FLOOR, not a convention.
+# CI runners are co-resident with prod on this single 12-vCPU/45GB box. The ScaledJob's per-pod
+# limits + maxReplicaCount express the INTENT; this ResourceQuota is the floor k8s enforces: the
+# namespace can never run pods whose AGGREGATE cpu/memory LIMITS exceed the budget, no matter how
+# the ScaledJob is patched — excess pods stay Pending instead of crowding prod. Budget = 9 vCPU /
+# 30Gi (reserving ~3 vCPU / ~13GB for the prod+staging Docker stack + k3s overhead). The current
+# ScaledJob (maxReplica 3 × 3 cpu / 4Gi = 9 cpu / 12Gi) fits exactly under it. The LimitRange gives
+# per-pod defaults so the quota is always satisfiable.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: forgejo-runners-budget
+  namespace: forgejo-runners
+spec:
+  hard:
+    limits.cpu: '9'
+    limits.memory: 30Gi
+
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: forgejo-runners-pod-limits
+  namespace: forgejo-runners
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: '3'
+        memory: 4Gi
+      defaultRequest:
+        cpu: '1'
+        memory: 512Mi
+      max:
+        cpu: '4'
+        memory: 8Gi
+
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledJob
+metadata:
+  name: forgejo-runner
+  namespace: forgejo-runners
+spec:
+  # Scale 0 → maxReplicaCount based on Forgejo queue depth.
+  #
+  # SIZING — AgDR-0107 rule: host-runner-cpu + (maxReplicas × per-pod-cpu) ≤ vCPU − prod-reserve.
+  # Measured 2026-06-21 (idle, post-drain): the 12-vCPU / 45GB VPS sits near-idle (load ~0.3,
+  # k3s node 0.3 core, prod stack ~0.25 core at rest). CI is NOT host-bound — there are ~11
+  # idle cores. The real constraint was the per-pod CPU LIMIT below: heavy jobs (vitest shards
+  # + testcontainers Postgres + docker buildx) were hard-capped to 1 core and blew the 15-min
+  # job timeout WHILE 11 cores sat idle. (The 1-core limit silently defeated this block's own
+  # long-standing "~3 cores/job" intent.) Fix: give each pod ~3 cores and cap concurrency at 3,
+  # so worst-case CI = 3 × 3 = 9 cores, leaving ~3 cores of prod reserve (prod uses ~0.25 now).
+  # Tuning order: per-pod cpu is the timeout lever (raise first); maxReplica only when the VPS
+  # grows cores. Tunable; not load-bearing for correctness.
+  minReplicaCount: 0
+  maxReplicaCount: 3
+
+  # How often KEDA polls Forgejo for pending jobs. 10s = balance between
+  # reaction time and Forgejo API load.
+  pollingInterval: 10
+
+  # Cap accumulated Job history so failures don't grow unbounded — k3s would
+  # otherwise keep all Failed Jobs visible until the namespace is purged.
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 5
+
+  # Rollout strategy on ScaledJob updates. KEDA's DEFAULT strategy "will
+  # terminate existing Jobs whenever a ScaledJob is being updated, then recreate
+  # them with the latest specs" (https://keda.sh/docs/latest/concepts/scaling-jobs/)
+  # — for ephemeral one-job CI runners that means ANY edit to this manifest kills
+  # every in-flight CI run. `gradual` keeps running runner Jobs alive and only
+  # applies new specs to Jobs spawned afterwards, so a config change never aborts
+  # CI mid-run. (Note: the very FIRST apply that introduces this field still runs
+  # under the prior `default` behaviour, so do it during a drained/quiet window.)
+  rollout:
+    strategy: gradual
+
+  # Scaling strategy. The Forgejo scaler's pending-tasks metric counts only
+  # QUEUED jobs (it excludes runners already executing a job), so `accurate` is
+  # the correct strategy: KEDA subtracts running Jobs from the desired count
+  # instead of over-spawning a fresh pod for work a running runner already took.
+  # https://keda.sh/docs/latest/reference/scaledjob-spec/
+  scalingStrategy:
+    strategy: accurate
+
+  # Each Job runs ONE workflow then exits. Failed jobs : backoffLimit=0
+  # means no retry (KEDA spawns a fresh Job on the next poll).
+  jobTargetRef:
+    backoffLimit: 0
+    # Age-based reaper for finished Job pods. The history limits above are
+    # COUNT-based and k8s PodGC is count-based too, so a single Errored runner
+    # pod can linger indefinitely (observed: one stuck Error 7d, never reaped).
+    # The TTL controller deletes the Job — cascading to its pod — 1h after it
+    # finishes. https://kubernetes.io/docs/concepts/workloads/controllers/ttlafterfinished/
+    ttlSecondsAfterFinished: 3600
+    template:
+      metadata:
+        labels:
+          app: forgejo-runner
+      spec:
+        restartPolicy: Never
+        # Pod runs as root with supplementary docker group GID so the
+        # hostPath-mounted /var/run/docker.sock is read+writable. The host's
+        # docker group GID varies per distro — Debian/Ubuntu = 989, RHEL = 992,
+        # Alpine = varies — discover via `stat -c %g /var/run/docker.sock` on
+        # the host and override at consumer side if not 989.
+        securityContext:
+          runAsUser: 0
+          runAsGroup: 989
+          fsGroup: 989
+          supplementalGroups: [989]
+        containers:
+          - name: runner
+            # Major-tag pin tracks the current Forgejo runner major. The runner
+            # protocol evolves with Forgejo server majors — runner:6 only works
+            # against Forgejo ≤ 11, runner:12 (current) is the peer for Forgejo
+            # 15+. Bump the major when Forgejo server is upgraded across majors
+            # ; check https://code.forgejo.org/forgejo/runner/releases.
+            image: code.forgejo.org/forgejo/runner:12
+            command:
+              - sh
+              - -c
+              - |
+                forgejo-runner register --no-interactive --ephemeral \
+                  --instance "$FORGEJO_INSTANCE_URL" \
+                  --token "$FORGEJO_RUNNER_REGISTRATION_TOKEN" \
+                  --name "keda-$(hostname)" \
+                  --labels "self-hosted:docker://forgejo.odinlascience.fr/odin-la-science/ci-runner:node24,linux:docker://forgejo.odinlascience.fr/odin-la-science/ci-runner:node24,docker:docker://forgejo.odinlascience.fr/odin-la-science/ci-runner:node24,ovh-eu:docker://forgejo.odinlascience.fr/odin-la-science/ci-runner:node24"
+                exec forgejo-runner -c /etc/forgejo-runner/config.yml one-job --wait
+            env:
+              - name: FORGEJO_INSTANCE_URL
+                valueFrom:
+                  secretKeyRef:
+                    name: forgejo-keda
+                    key: forgejoApiURL
+              - name: FORGEJO_RUNNER_REGISTRATION_TOKEN
+                valueFrom:
+                  secretKeyRef:
+                    name: forgejo-keda
+                    key: forgejoRunnerToken
+            volumeMounts:
+              # Mount host Docker socket so the runner can spawn job containers
+              # via the host daemon (AgDR-0107 §Runner operational gotchas #5).
+              - name: docker-sock
+                mountPath: /var/run/docker.sock
+              # Runner config — directs forgejo-runner to auto-mount docker.sock
+              # into every step container (testcontainers + docker build need it).
+              - name: runner-config
+                mountPath: /etc/forgejo-runner
+                readOnly: true
+            resources:
+              requests:
+                memory: 512Mi
+                cpu: 1000m
+              limits:
+                # 3 cores/pod: heavy jobs (vitest shards + testcontainers Postgres + buildx)
+                # were timing out at the old 1-core limit while the box sat idle (measured
+                # 2026-06-21). 4Gi mem: testcontainers + node workers exceed 1Gi; RAM is
+                # abundant (37Gi free). Bounded by maxReplicaCount: 3 → 9 cores worst case.
+                memory: 4Gi
+                cpu: 3000m
+        volumes:
+          - name: docker-sock
+            hostPath:
+              path: /var/run/docker.sock
+              type: Socket
+          - name: runner-config
+            configMap:
+              name: forgejo-runner-config
+
+  # KEDA Forgejo runner scaler — polls the Forgejo API for queued workflow_jobs
+  # matching the labels and creates Jobs to match demand.
+  # Upstream spec: https://keda.sh/docs/latest/scalers/forgejo/ ;
+  # struct definition: kedacore/keda/pkg/scalers/forgejo_runner_scaler.go.
+  triggers:
+    - type: forgejo-runner
+      metadata:
+        # Forgejo API endpoint — KEDA scaler queries this URL directly. Must be
+        # reachable from the keda-operator pod ; use the externally-routable
+        # URL (Caddy-fronted) for symmetry with runner registration address.
+        address: https://forgejo.odinlascience.fr
+        # Scope filter : org-wide via /api/v1/orgs/{org}/actions/runners/jobs.
+        # Alternative scopes : `global: "true"` (admin) or `owner + repo` (repo-scoped).
+        org: 'Odin-La-Science'
+        # Match runner labels — KEDA only scales for jobs runs-on these labels.
+        labels: 'self-hosted,linux,docker,ovh-eu'
+      authenticationRef:
+        name: forgejo-keda-auth
+
+---
+# TriggerAuthentication injects the Forgejo API token into the scaler.
+# The token must have permissions to read the queue endpoint matching the scope
+# (org-scope here = `read:org` + `read:runner` ; global-scope = `read:admin`).
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: forgejo-keda-auth
+  namespace: forgejo-runners
+spec:
+  secretTargetRef:
+    - parameter: token
+      name: forgejo-keda
+      key: forgejoToken

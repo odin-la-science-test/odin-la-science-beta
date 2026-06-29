@@ -1,0 +1,12 @@
+[Unit]
+Description=Schedule OLS restic backup (%i leg) — AgDR-0089
+
+[Timer]
+# Off-hours daily, jittered to avoid colliding with the 03:00 pg/prune jobs.
+OnCalendar=*-*-* 02:30:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=restic-backup@%i.service
+
+[Install]
+WantedBy=timers.target

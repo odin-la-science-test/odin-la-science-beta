@@ -1,0 +1,66 @@
+groups:
+  - name: infrastructure
+    interval: 60s
+    rules:
+      - alert: DiskSpaceHigh
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Espace disque VPS < 20 %'
+          description: "Le VPS utilise plus de 80 % de son disque. Libérer de l'espace (docker system prune, logs)."
+
+      - alert: DiskSpaceCritical
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.10
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Espace disque VPS critique (< 10 %)'
+          description: 'Espace disque critique — les nouveaux déploiements vont échouer. Intervention immédiate.'
+
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) < 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Mémoire disponible < 10 %'
+          description: 'Le VPS manque de RAM — surveiller les processus.'
+
+      - alert: ContainerRestarting
+        expr: time() - container_last_seen{name=~"ols-.*", container!=""} > 60
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Container {{ $labels.name }} absent ou mort'
+          description: "Le container {{ $labels.name }} n'est plus visible depuis plus de 60s."
+
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Redis est down'
+          description: 'Redis ne répond plus — sessions et queues impactés.'
+
+      - alert: HighCPUUsage
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'CPU élevé sur {{ $labels.instance }}'
+          description: 'Utilisation CPU > 85% depuis 10 minutes.'
+
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'PostgreSQL inaccessible'
+          description: "L'exporter PostgreSQL ne peut plus contacter la base de données."

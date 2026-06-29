@@ -1,0 +1,58 @@
+// Grafana Alloy — canonical log collector (AgDR-0125). Ships every Docker
+// container's stdout/stderr + the host systemd journal to Loki. Before this
+// existed, Loki ran with a Grafana datasource but ingested nothing (no collector
+// existed, every service used the json-file driver) — so "30-day Loki retention"
+// described an empty store and the AgDR-0125 centralized-logging requirement was
+// unmet. Label cardinality is kept low per AgDR-0125 (service/container/level
+// only); high-cardinality fields (userId/requestId/email) stay in the line body.
+
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+// Promote useful identity labels from Docker metadata onto the log streams, and
+// stamp a static job=docker (relabel replacement) for datasource filtering.
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "compose_service"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "compose_project"
+  }
+
+  rule {
+    target_label = "job"
+    replacement  = "docker"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.containers.output
+  forward_to = [loki.write.default.receiver]
+}
+
+// Host systemd journal (default paths /var/log/journal + /run/log/journal).
+loki.source.journal "host" {
+  forward_to = [loki.write.default.receiver]
+  labels     = {
+    job = "systemd-journal",
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

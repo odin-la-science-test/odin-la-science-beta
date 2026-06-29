@@ -1,0 +1,62 @@
+# LiteLLM proxy config — per AgDR-0174 (Anthropic API direct + OpenRouter with
+# LiteLLM proxy as the LLM provider stack) and AgDR-0173 (model picks).
+# Picks below reflect the AgDR-0173 decision log as of 2026-05-16. Update both
+# this file and the decision log in the same commit when rotating.
+
+model_list:
+  # Best capability — Anthropic API direct (no OpenRouter indirection).
+  # Per AgDR-0173 decision log 2026-05-16: Claude Opus 4.7.
+  - model_name: claude-opus-4-7
+    litellm_params:
+      model: anthropic/claude-opus-4-7
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  # Best price/quality — OpenRouter, provider-pinned to Z.AI first-party.
+  # Per AgDR-0173 decision log 2026-05-16: GLM 5.1 (Z.AI / Zhipu).
+  # Verify at pin time via the OpenRouter providers UI that "Z.AI" appears as
+  # the first-party provider (the model creator hosting their own weights).
+  # Trip-wire: switch to "Fireworks" (BF16 expected) if Z.AI throughput
+  # insufficient; record the switch in the AgDR-0173 decision log row.
+  - model_name: glm-5.1
+    litellm_params:
+      model: openrouter/z-ai/glm-5.1
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body:
+        provider:
+          order: ['Z.AI']
+          allow_fallbacks: false
+
+  # Self-hosted EU model — Ollama serving Mistral on the OVH-France box.
+  # Customer-facing correction (AgDR-0206) + Cmd+K ask (AgDR-0217) route here
+  # for ZERO data egress (AgDR-0218 model + AgDR-0219 engine). `ollama_chat/`
+  # uses /api/chat (tool + structured-output support). MODEL: mistral-nemo (12B,
+  # Apache-2.0, FR-native) — the 7B `mistral` was too small for strict
+  # instruction-following (over-generated/hallucinated on tricky inputs); the 12B
+  # follows the correct-only instruction reliably on CPU (~14-28s). Ollama has no
+  # "ministral" (AgDR-0218's named pick) — nemo is the CPU-viable Mistral upgrade;
+  # Mistral Small (24B) on a GPU node remains the next quality trip-wire.
+  - model_name: mistral-self-host
+    litellm_params:
+      model: ollama_chat/mistral-nemo
+      api_base: http://ollama:11434
+
+litellm_settings:
+  callbacks: ['prometheus']
+  set_verbose: false
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  alerting: ['webhook']
+  alert_types:
+    - budget_alerts
+    - spend_reports
+    - llm_exceptions
+    - daily_reports
+  alert_to_webhook_url:
+    budget_alerts: os.environ/NTFY_BUDGET_WEBHOOK_URL
+    spend_reports: os.environ/NTFY_BUDGET_WEBHOOK_URL
+    llm_exceptions: os.environ/NTFY_BUDGET_WEBHOOK_URL
+    daily_reports: os.environ/NTFY_BUDGET_WEBHOOK_URL
+  spend_report_frequency: '1d'

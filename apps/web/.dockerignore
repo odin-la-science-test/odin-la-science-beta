@@ -1,0 +1,12 @@
+.git
+.gitignore
+.github
+.claude
+.vscode
+node_modules/
+dist/
+coverage/
+README.md
+CLAUDE.md
+CONVENTIONS.md
+*.md

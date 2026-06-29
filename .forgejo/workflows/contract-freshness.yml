@@ -1,0 +1,87 @@
+name: Contract Freshness (OpenAPI)
+
+# Drift guard for the API contract pipeline (AgDR-0065/0075): regenerates the
+# committed openapi.json (from the live NestJS DTOs) and the frontend client
+# (orval, the single codegen per AgDR-0080), then fails if either differs from
+# what is committed. This makes front<->back contract drift impossible to merge
+# silently — a DTO or enum change that isn't reflected in the committed artifacts
+# turns the build red. openapi:generate runs in NestFactory preview mode (no
+# DB/Redis/MinIO *connection*), but importing AppModule still evaluates
+# `ConfigModule.forRoot({ validate })` eagerly — Zod env validation (AgDR-0065)
+# runs at module-definition time, before any provider — so the step needs dummy
+# (non-secret) values for the required vars, mirroring the api-contract provider
+# job. Without them the import throws and openapi:generate exits 1.
+#
+# Spans both workspaces (provider apps/api produces openapi.json, consumer
+# apps/web generates src/api/generated/* via orval), so the path filter covers
+# both (AgDR-0107 #1).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/api/**'
+      - 'apps/web/src/api/**'
+      - 'apps/web/package.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.forgejo/workflows/contract-freshness.yml'
+      - '.forgejo/actions/setup/action.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/api/**'
+      - 'apps/web/src/api/**'
+      - 'apps/web/package.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.forgejo/workflows/contract-freshness.yml'
+      - '.forgejo/actions/setup/action.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: contract-freshness-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  freshness:
+    name: OpenAPI + generated types in sync
+    runs-on: self-hosted
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Clean workspace
+        run: |
+          (sudo rm -rf "${GITHUB_WORKSPACE:?}" || rm -rf "${GITHUB_WORKSPACE:?}" || find "${GITHUB_WORKSPACE:?}" -mindepth 1 -delete) 2>/dev/null || true
+          mkdir -p "${GITHUB_WORKSPACE:?}"
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+
+      # Prisma client + its runtime enum objects are needed by openapi:generate
+      # (the @ApiProperty({enum}) annotations reference them). No DB connection:
+      # openapi:generate uses NestFactory preview mode.
+      - name: Generate Prisma client
+        run: pnpm --filter @ols/api exec prisma generate
+
+      - name: Check contract artifacts are in sync with the code
+        run: pnpm contract:check
+        env:
+          # Dummy non-secret values: openapi:generate boots AppModule, whose
+          # ConfigModule.forRoot({ validate }) runs Zod env validation eagerly
+          # at import. These satisfy the schema's required vars (no connection is
+          # ever opened — NestFactory preview mode). Same set as the
+          # api-contract.yml provider job.
+          DATABASE_URL: postgresql://ols:ols@localhost:5432/ols_test
+          REDIS_PASSWORD: test-redis-password
+          JWT_SECRET: test-secret-for-contract-tests-only-32-chars-min
+          TOTP_ENCRYPTION_KEY: '0000000000000000000000000000000000000000000000000000000000000000'
+          MINIO_ROOT_USER: test-minio-user
+          MINIO_ROOT_PASSWORD: test-minio-password
+          FRONTEND_URL: http://localhost:3000
+          NODE_ENV: test

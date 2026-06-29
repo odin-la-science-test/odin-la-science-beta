@@ -1,0 +1,82 @@
+name: 'Setup Node + pnpm + workspace install'
+description: 'Canonical setup for OLS CI workflows — Node 24 Active LTS (AgDR-0009; the former Node 22 pin worked around the now-deprecated i18next-parser, replaced by i18next-cli per AgDR-0051) + pnpm 10 (packageManager + AgDR-0019) + frozen-lockfile install. AgDR-0107 §Workflow scoping primitive #4. Callers MUST run actions/checkout@v4 BEFORE this composite — Forgejo runner cannot auto-resolve local composite actions without a prior checkout (chicken-and-egg with composite-internal checkout step).'
+
+inputs:
+  node-version:
+    description: 'Node version (matches .nvmrc per AgDR-0009)'
+    required: false
+    default: '24'
+  workspace-filter:
+    description: 'Optional pnpm --filter scope (e.g. @ols/api). If empty, installs all workspaces.'
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    # Node is baked into the CI runner image (deploy/keda/ci-runner.Dockerfile:
+    # `FROM node:24-bookworm`), so actions/setup-node is intentionally NOT used:
+    # on the restricted-egress runner pods it re-downloads Node from github.com
+    # and hits the anonymous API rate-limit, then the nodejs.org fallback fails
+    # with DNS EAI_AGAIN under concurrent CI load (#496) — the same proven flake
+    # class as the baked-not-fetched hadolint/trivy/zizmor tools. Assert the
+    # image's Node matches the expected major instead: zero egress, fails loud on
+    # image drift. (`cache: pnpm` was also already dropped — setup-node's pnpm
+    # cache POST validates a store path that the ephemeral pod tears down before
+    # POST runs, failing otherwise-green jobs; frozen-lockfile install is ~10-30s
+    # without cache, and the lockfile determinism is what AgDR-0019 mandates.)
+    - name: Verify baked Node version (no setup-node download — #496)
+      shell: bash
+      env:
+        EXPECTED_NODE_MAJOR: ${{ inputs.node-version }}
+      run: |
+        case "$(node -v)" in
+          "v${EXPECTED_NODE_MAJOR}".*) echo "✓ Node $(node -v) (baked into ci-runner image, no setup-node egress)" ;;
+          *) echo "✖ baked Node $(node -v) != expected v${EXPECTED_NODE_MAJOR}.x — ci-runner image drift; rebuild deploy/keda/ci-runner.Dockerfile" >&2; exit 1 ;;
+        esac
+    # pnpm is ALSO baked into the ci-runner image (corepack prepare pnpm@X --activate
+    # at the package.json `packageManager` version), so pnpm/action-setup is
+    # intentionally NOT used — it self-downloads pnpm from registry.npmjs.org at job
+    # time (GET /pnpm) regardless of the baked binary, and that fetch times out under
+    # concurrent runner load (ETIMEDOUT, #600/#617 — exactly the setup-node flake
+    # class above). Assert the baked pnpm matches package.json `packageManager`
+    # instead: zero egress, fails loud on image drift (rebuild the image to fix).
+    - name: Verify baked pnpm version (no action-setup download — #600/#617)
+      shell: bash
+      run: |
+        EXPECTED_PNPM="$(node -p "require('./package.json').packageManager.split('@')[1]")"
+        case "$(pnpm -v)" in
+          "$EXPECTED_PNPM") echo "✓ pnpm $(pnpm -v) (baked via corepack into ci-runner image, no action-setup egress)" ;;
+          *) echo "✖ baked pnpm $(pnpm -v) != package.json packageManager ${EXPECTED_PNPM} — ci-runner image drift; rebuild deploy/keda/ci-runner.Dockerfile" >&2; exit 1 ;;
+        esac
+    - name: Install dependencies
+      shell: bash
+      # Pass the input via env (not direct ${{ }} interpolation into run:) to
+      # avoid the shell-injection class (semgrep run-shell-injection / zizmor).
+      # The npm_config_fetch_* env (pnpm honours these) rides out registry.npmjs.org
+      # congestion on the dep tarball downloads — this is now the ONLY
+      # registry-touching step (pnpm itself is baked, see the verify step above), so
+      # the retry/timeout robustness lives here (moved off the removed action-setup).
+      env:
+        WORKSPACE_FILTER: ${{ inputs.workspace-filter }}
+        npm_config_fetch_retries: '5'
+        npm_config_fetch_retry_mintimeout: '20000'
+        npm_config_fetch_retry_maxtimeout: '120000'
+        npm_config_fetch_timeout: '300000'
+      run: |
+        if [ -n "$WORKSPACE_FILTER" ]; then
+          pnpm install --frozen-lockfile --filter "$WORKSPACE_FILTER..."
+        else
+          pnpm install --frozen-lockfile
+        fi
+    # Prisma Client is generated into apps/api/src/generated/prisma (gitignored).
+    # pnpm 10 does NOT run @prisma/client's auto-generate postinstall (dependency
+    # build scripts are gated by `onlyBuiltDependencies`), so every lint /
+    # typecheck / test job would see an absent client (TS2305 "@prisma/client has
+    # no exported member", "Property does not exist on PrismaService"). Generate
+    # it explicitly — Prisma docs: run `prisma generate` before build so the
+    # client is current. Skipped when workspace-filter scopes the api package out.
+    - name: Generate Prisma Client
+      shell: bash
+      if: ${{ inputs.workspace-filter == '' || contains(inputs.workspace-filter, 'api') }}
+      run: pnpm --filter @ols/api exec prisma generate

@@ -1,0 +1,109 @@
+# API availability SLO — AgDR-0130 (Google SRE Workbook multi-window multi-burn-rate).
+#
+# Objective: 99.5% of inbound HTTP requests succeed (non-5xx) over a rolling
+# 30-day window (tier-B baseline). Error budget = 1 - 0.995 = 0.5% (0.005).
+#
+# SLI source: http_request_duration_seconds_count, emitted by the AgDR-0130
+# HttpMetricsInterceptor (apps/api). Alerts AND a long + short window so a
+# transient spike does not page and a recovered incident clears quickly.
+# Burn-rate threshold for a window = burn_rate * error_budget (e.g. 14.4 * 0.005).
+# Inert until the API is deployed and serving traffic (no series → no alert).
+groups:
+  # Pre-computed 5xx error ratios per window (level:metric:operation naming).
+  # Short windows refresh fast; long windows are a separate, slower group so the
+  # 1d/3d range queries do not run every 30s.
+  - name: ols-api-slo-recording-fast
+    interval: 30s
+    rules:
+      - record: job:slo_api_request_errors:ratio_rate5m
+        expr: |
+          sum(rate(http_request_duration_seconds_count{status=~"5.."}[5m]))
+          / sum(rate(http_request_duration_seconds_count[5m]))
+      - record: job:slo_api_request_errors:ratio_rate30m
+        expr: |
+          sum(rate(http_request_duration_seconds_count{status=~"5.."}[30m]))
+          / sum(rate(http_request_duration_seconds_count[30m]))
+      - record: job:slo_api_request_errors:ratio_rate1h
+        expr: |
+          sum(rate(http_request_duration_seconds_count{status=~"5.."}[1h]))
+          / sum(rate(http_request_duration_seconds_count[1h]))
+      - record: job:slo_api_request_errors:ratio_rate2h
+        expr: |
+          sum(rate(http_request_duration_seconds_count{status=~"5.."}[2h]))
+          / sum(rate(http_request_duration_seconds_count[2h]))
+      # Overall latency quantiles (tier-B targets p95 <= 1s, p99 <= 3s) for the
+      # SLO dashboard; not alerted on here (availability burn-rate is the pager).
+      - record: job:slo_api_latency_seconds:p95_5m
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
+      - record: job:slo_api_latency_seconds:p99_5m
+        expr: |
+          histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
+
+  - name: ols-api-slo-recording-slow
+    interval: 5m
+    rules:
+      - record: job:slo_api_request_errors:ratio_rate6h
+        expr: |
+          sum(rate(http_request_duration_seconds_count{status=~"5.."}[6h]))
+          / sum(rate(http_request_duration_seconds_count[6h]))
+      - record: job:slo_api_request_errors:ratio_rate1d
+        expr: |
+          sum(rate(http_request_duration_seconds_count{status=~"5.."}[1d]))
+          / sum(rate(http_request_duration_seconds_count[1d]))
+      - record: job:slo_api_request_errors:ratio_rate3d
+        expr: |
+          sum(rate(http_request_duration_seconds_count{status=~"5.."}[3d]))
+          / sum(rate(http_request_duration_seconds_count[3d]))
+
+  - name: ols-api-slo-burn-rate
+    rules:
+      # Fast burn (page): 14.4x over 1h confirmed at 5m → exhausts 2% of the
+      # 30-day budget in 1h. Threshold 14.4 * 0.005 = 7.2% error ratio.
+      - alert: OlsApiErrorBudgetBurnFast
+        expr: |
+          job:slo_api_request_errors:ratio_rate1h > (14.4 * 0.005)
+          and job:slo_api_request_errors:ratio_rate5m > (14.4 * 0.005)
+        for: 2m
+        labels:
+          severity: critical
+          slo: ols-api-availability
+        annotations:
+          summary: 'API error-budget fast burn (14.4x) on the 99.5% availability SLO'
+          description: '5xx ratio > 7.2% over 1h (confirmed at 5m). At this rate the 30-day error budget is exhausted in ~2 days — investigate the API now (AgDR-0130 error-budget policy: freeze non-critical releases).'
+      # Medium burn (page): 6x over 6h confirmed at 30m → 5% of budget in 6h.
+      - alert: OlsApiErrorBudgetBurnMedium
+        expr: |
+          job:slo_api_request_errors:ratio_rate6h > (6 * 0.005)
+          and job:slo_api_request_errors:ratio_rate30m > (6 * 0.005)
+        for: 15m
+        labels:
+          severity: critical
+          slo: ols-api-availability
+        annotations:
+          summary: 'API error-budget medium burn (6x) on the 99.5% availability SLO'
+          description: '5xx ratio > 3% over 6h (confirmed at 30m). The 30-day error budget is eroding fast — investigate.'
+      # Slow burn (ticket): 3x over 1d confirmed at 2h.
+      - alert: OlsApiErrorBudgetBurnSlow
+        expr: |
+          job:slo_api_request_errors:ratio_rate1d > (3 * 0.005)
+          and job:slo_api_request_errors:ratio_rate2h > (3 * 0.005)
+        for: 1h
+        labels:
+          severity: warning
+          slo: ols-api-availability
+        annotations:
+          summary: 'API error-budget slow burn (3x) on the 99.5% availability SLO'
+          description: '5xx ratio > 1.5% over 1d (confirmed at 2h). Gradual budget erosion — open a ticket to address the recurring errors.'
+      # Very slow burn (ticket): 1x over 3d confirmed at 6h.
+      - alert: OlsApiErrorBudgetBurnVerySlow
+        expr: |
+          job:slo_api_request_errors:ratio_rate3d > (1 * 0.005)
+          and job:slo_api_request_errors:ratio_rate6h > (1 * 0.005)
+        for: 3h
+        labels:
+          severity: warning
+          slo: ols-api-availability
+        annotations:
+          summary: 'API error-budget steady burn (1x) on the 99.5% availability SLO'
+          description: '5xx ratio > 0.5% over 3d (confirmed at 6h). The budget is being spent at exactly the SLO limit — no slack for incidents.'

@@ -1,0 +1,32 @@
+# ntfy stack — per AgDR-0170 (Push notifications for ambiguous-decision points
+# via self-hosted ntfy.sh). Deployed alongside the main compose stack; Caddy
+# fronts at ntfy.odinlascience.fr (templates/deploy/caddy/Caddyfile) for TLS-public
+# reach from phones (subscribe via the ntfy iOS/Android apps).
+
+name: ols-ntfy
+
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.23@sha256:b32b4221a64ec2e7c000f0782b2feef24022e1a09a24e531640f4cbba6cfa1e6
+    restart: unless-stopped
+    command: ['serve', '--config', '/etc/ntfy/server.yml']
+    environment:
+      # Mirrors server.yml — env wins on conflict per ntfy docs.
+      # See https://docs.ntfy.sh/config/ for the full schema.
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ../ntfy/server.yml:/etc/ntfy/server.yml:ro
+      - ntfy_cache:/var/cache/ntfy
+      - ntfy_lib:/var/lib/ntfy
+    # Internal-only by default; Caddy reverse-proxies at ntfy.odinlascience.fr.
+    # For local dev / testing without Caddy, expose 127.0.0.1:8088:80 via
+    # docker compose override (see runbook).
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://localhost:80/v1/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  ntfy_cache:
+  ntfy_lib:

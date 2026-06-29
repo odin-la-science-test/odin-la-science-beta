@@ -1,0 +1,19 @@
+[Unit]
+Description=Unlock + mount the LUKS2 OLS data volume (key from OKMS) — AgDR-0234 / #481
+Documentation=file:///opt/ols/luks/README.md
+DefaultDependencies=no
+Conflicts=shutdown.target
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/opt/ols
+Before=docker.service shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/ols/luks/ols-data-unlock.sh
+ExecStop=/bin/sh -c 'umount /var/lib/docker/volumes 2>/dev/null || true; cryptsetup close ols_data 2>/dev/null || true'
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target

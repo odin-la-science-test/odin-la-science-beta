@@ -1,0 +1,541 @@
+name: API — Build & Deploy
+
+# Workspace-scoped to apps/api. AgDR-0107 §Workflow scoping primitives #1 + #2 :
+# path filters + concurrency keyed on workspace + ref.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/api/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      # The api image is built FROM this Dockerfile — base-image security
+      # patches (e.g. the apk-upgrade openssl fix) must trigger a rebuild+deploy,
+      # else the trivy gate would pass them on PR but they would never ship.
+      - 'deploy/dockerfiles/**'
+      - '.forgejo/workflows/api-deploy.yml'
+      - '.forgejo/actions/setup/action.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/api/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - 'deploy/dockerfiles/**'
+      - '.forgejo/workflows/api-deploy.yml'
+      - '.forgejo/actions/setup/action.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: api-deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: forgejo.odinlascience.fr
+  IMAGE_NAME: odin-la-science/ols-backend
+
+permissions: {}
+
+jobs:
+  quality:
+    runs-on: self-hosted
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    # AgDR-0022: run tasks via `turbo run` (the canonical Turborepo CI form) so
+    # they hit the self-hosted remote cache. TURBO_API/TEAM are non-secret; the
+    # bearer TURBO_TOKEN comes from the repo secret.
+    env:
+      TURBO_API: http://ols-turbo-cache:3000
+      TURBO_TEAM: ols
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+        with:
+          workspace-filter: '@ols/api'
+
+      # Reach the turbo remote cache (ols_ci_net, internal). node:24-bookworm has
+      # no docker CLI; install it (the runner automounts the host socket).
+      # continue-on-error: if the join/cache is unreachable, turbo logs a warning
+      # and falls back to no cache — the build still passes (graceful).
+      - name: Join turbo cache network
+        continue-on-error: true
+        run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          docker network connect ols_ci_net "$(hostname)" 2>/dev/null || true
+
+      # Explicit prisma generate before turbo: the `build` task generates it too,
+      # but `lint` runs in parallel and its type-aware rules need the client.
+      - name: Generate Prisma client
+        run: pnpm --filter @ols/api exec prisma generate
+
+      - name: Lint + build (turbo run — remote-cached, AgDR-0022)
+        run: pnpm exec turbo run lint build --filter=@ols/api
+
+  test:
+    runs-on: self-hosted
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+        with:
+          workspace-filter: '@ols/api'
+
+      # AgDR-0107 §gotcha #5 (DooD networking): testcontainers' default host-port
+      # wait strategy times out from
+      # a bridge-networked job container because kube-router (the k3s CNI co-
+      # located on the runner host) enforces FORWARD policy DROP and drops
+      # bridge → host-published-port traffic. Workaround (no privileged DinD, no
+      # firewall hole): the helper in apps/api/test/helpers/test-postgres.ts
+      # attaches the spawned Postgres to the per-workflow Docker bridge the job
+      # itself is on, waits on the readiness log line, and addresses Postgres by
+      # its container DNS name on port 5432 — bridge-internal traffic isn't
+      # touched by kube-router's FORWARD chain. We just need to feed the helper
+      # the network name; forgejo names it `WORKFLOW-<hash>` and joins the job
+      # container to it automatically.
+      - name: Detect job network for testcontainers
+        run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          NET=$(docker inspect "$(hostname)" \
+            --format '{{ range $k, $v := .NetworkSettings.Networks }}{{ $k }} {{ end }}' \
+            | tr ' ' '\n' | grep -v '^$' | head -n1)
+          echo "OLS_TEST_NETWORK=$NET" >> "$GITHUB_ENV"
+          echo "Detected job network: $NET"
+
+      - name: Generate Prisma client
+        run: pnpm --filter @ols/api exec prisma generate
+
+      - name: Run tests
+        run: pnpm --filter @ols/api run test
+        env:
+          NODE_ENV: test
+          JWT_SECRET: test-secret-key-minimum-32-characters-long
+          FRONTEND_URL: http://localhost:3000
+
+  build-and-push:
+    # Build + sign on push to main ONLY (AgDR-0109 image immutability: build once,
+    # deploy many). workflow_dispatch does NOT rebuild — deploy-prod promotes the
+    # already-built `:sha` image, so prod runs the byte-identical staging artifact.
+    #
+    # STEP-LEVEL gating (every step `if: github.event_name == 'push'`), NOT a
+    # job-level `if:`: Forgejo shows a job-level-SKIPPED job as a red commit-status
+    # (gitea#23599 class) on PRs, which looks like a failed deploy. Keeping the job
+    # un-skipped + gating each step makes it run-and-pass GREEN with zero actions on
+    # a PR. On push every gate is true → identical behaviour to before (#97).
+    # AgDR-0111: integration tests now gate the deploy (defense-in-depth). The
+    # network-mode helper landed in 4b6f8b31 made the `test` job pass in CI; the
+    # earlier informational mode (continue-on-error, only `quality` in needs[])
+    # is no longer needed.
+    needs: [quality, test]
+    runs-on: self-hosted
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - if: github.event_name == 'push'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      # Job runs in ephemeral node:22-bookworm container per AgDR-0107 §Runner
+      # operational gotchas #5. The runner mounts /var/run/docker.sock via
+      # container.docker_host=automount but the `docker` CLI binary is not in
+      # node:22-bookworm by default — install it from Debian repos so that
+      # docker/login-action + docker/build-push-action can shell out to docker.
+      - name: Install docker CLI
+        if: github.event_name == 'push'
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends docker.io
+
+      # AgDR-0107 §gotcha #6: container registry push requires a PAT scoped
+      # write:package (singular). Auto-generated GITHUB_TOKEN and the previous
+      # FORGEJO_TOKEN (write:repository only) both 401'd. Forgejo Actions
+      # reserves FORGEJO_* / GITEA_* / GITHUB_* secret prefixes — so paved-road
+      # convention drops the prefix: PACKAGES_TOKEN (write:package PAT) +
+      # PACKAGES_USER (PAT owner login, not github.actor which differs on PR
+      # runs). OPERATIONAL NOTE: both PACKAGES_USER and PACKAGES_TOKEN MUST
+      # exist as repo Actions secrets. If absent, docker/login-action fails and
+      # build-and-push errors with no image pushed (so deploy-staging never runs)
+      # — observed 2026-05-31 when the secrets were missing entirely.
+      - name: Log in to Forgejo registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: forgejo.odinlascience.fr
+          username: ${{ secrets.PACKAGES_USER }}
+          password: ${{ secrets.PACKAGES_TOKEN }}
+
+      - name: Set up Docker Buildx
+        if: github.event_name == 'push'
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        with:
+          buildkitd-config-inline: |
+            [worker.oci]
+              max-parallelism = 1
+
+      - name: Build and push Docker image
+        id: build
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          # Repo root as context : the Dockerfile orchestrates a pnpm
+          # workspace install and needs root pnpm-lock.yaml + overrides
+          # + packages/*/package.json (AgDR-0019 single lockfile mandate).
+          context: .
+          file: deploy/dockerfiles/api.Dockerfile
+          push: true
+          cache-from: type=registry,ref=forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:cache
+          cache-to: type=registry,ref=forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:cache,mode=max
+          # AgDR-0106 tagging: immutable :<sha> + mutable :main, NEVER :latest.
+          # Deploys pin :sha; :main is the build-once/deploy-many current-build
+          # pointer (AgDR-0109).
+          tags: |
+            forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:main
+            forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+      # SBOM generation (AgDR-0134 §2): a CycloneDX (primary, OWASP/ECMA-424) +
+      # SPDX (cross-compat) software bill-of-materials of the pushed image, via
+      # Trivy — the same direct-binary install as security.yml's scans (the
+      # trivy-action 404s on the data.forgejo.org mirror).
+      # continue-on-error during bring-up: the image is already pushed above, so a
+      # Trivy DB / pull hiccup must never red an otherwise-good deploy.
+      - name: Install Trivy (SBOM)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          curl -sfL --retry 8 --retry-all-errors --retry-delay 10 --connect-timeout 20 \
+            https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+            | sh -s -- -b /usr/local/bin
+      - name: Generate SBOM (CycloneDX + SPDX)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          IMAGE_REF: forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:${{ github.sha }}
+        run: |
+          # --db-repository: the AWS ECR public mirror, not the default ghcr.io
+          # that rate-limits the shared runner egress IP (same as the fs scan).
+          trivy image --format cyclonedx --output sbom.cdx.json \
+            --db-repository public.ecr.aws/aquasecurity/trivy-db --timeout 10m "$IMAGE_REF"
+          trivy image --format spdx-json --output sbom.spdx.json \
+            --db-repository public.ecr.aws/aquasecurity/trivy-db --timeout 10m "$IMAGE_REF"
+      # AgDR-0140 vulnerability GATE: the build FAILS on FIXABLE CRITICAL CVEs.
+      # AgDR-0140 §"CI gating policy" is explicit — Block on: CRITICAL with a fixed
+      # version available (`--ignore-unfixed`); HIGH and below are REPORT-ONLY (weekly
+      # cron + docs/security-exceptions.md), never a PR/deploy gate. The earlier
+      # `--severity HIGH,CRITICAL` here was drift that mis-cited AgDR-0140 and blocked
+      # the deploy on c2pa-node's bundled-Rust HIGH CVEs (see docs/security-exceptions.md).
+      # NOT continue-on-error — this is the gate the SBOM step above is not. Same ECR
+      # mirror (the shared runner egress rate-limits ghcr.io).
+      - name: Trivy vulnerability gate (fixable CRITICAL — AgDR-0140)
+        if: github.event_name == 'push'
+        env:
+          IMAGE_REF: forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:${{ github.sha }}
+        run: |
+          trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            --db-repository public.ecr.aws/aquasecurity/trivy-db --timeout 10m "$IMAGE_REF"
+      - name: Upload SBOM artifacts
+        if: always() && github.event_name == 'push'
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        with:
+          name: sbom-${{ github.sha }}
+          path: 'sbom.*.json'
+          retention-days: 90
+
+      # Sigstore cosign image signing + SBOM attestation (AgDR-0134 §3). Keyed
+      # (not keyless): Forgejo Actions issues no Sigstore-Fulcio-compatible OIDC
+      # token, so we use a self-managed keypair (private key + password in repo
+      # secrets, public key at deploy/cosign.pub). --tlog-upload=false → no public
+      # Rekor dependency; verification is offline against the committed pubkey.
+      # Verified feasible against the Forgejo OCI registry (sign+verify round-trip).
+      # continue-on-error during bring-up: image is already pushed; a signing
+      # hiccup must not red the deploy. Hardens to a gate once proven stable.
+      - name: Install cosign
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          curl -sfL --retry 8 --retry-all-errors --retry-delay 10 --connect-timeout 20 \
+            -o /usr/local/bin/cosign \
+            https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64
+          chmod +x /usr/local/bin/cosign
+      - name: Sign image + attest SBOM (cosign, keyed)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          COSIGN_YES: 'true'
+          IMAGE_DIGEST: forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+        run: |
+          cosign sign --key env://COSIGN_PRIVATE_KEY --tlog-upload=false "$IMAGE_DIGEST"
+          # Attach the CycloneDX SBOM as a signed attestation (predicate).
+          if [ -f sbom.cdx.json ]; then
+            cosign attest --key env://COSIGN_PRIVATE_KEY --tlog-upload=false \
+              --type cyclonedx --predicate sbom.cdx.json "$IMAGE_DIGEST"
+          fi
+          # SLSA build provenance (AgDR-0134 §1): in-toto SLSA provenance v1, attached as an OCI
+          # referrer via cosign — Forgejo has no GitHub attestations API for attest-build-provenance.
+          cat > provenance.json <<EOF
+          {
+            "buildType": "https://forgejo.org/actions/workflow@v1",
+            "builder": { "id": "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" },
+            "invocation": { "configSource": { "uri": "git+${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}@${GITHUB_REF}", "digest": { "sha1": "${GITHUB_SHA}" }, "entryPoint": "${GITHUB_WORKFLOW}" } },
+            "metadata": { "buildInvocationId": "${GITHUB_RUN_ID}", "completeness": { "parameters": true } },
+            "materials": [ { "uri": "git+${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}", "digest": { "sha1": "${GITHUB_SHA}" } } ]
+          }
+          EOF
+          cosign attest --key env://COSIGN_PRIVATE_KEY --tlog-upload=false \
+            --type slsaprovenance --predicate provenance.json "$IMAGE_DIGEST"
+          # Sanity: verify the signature + SLSA provenance against the public key.
+          cosign verify --key deploy/cosign.pub --insecure-ignore-tlog "$IMAGE_DIGEST"
+          cosign verify-attestation --key deploy/cosign.pub --insecure-ignore-tlog --type slsaprovenance "$IMAGE_DIGEST"
+
+  # ─── Auto-deploy to STAGING on push (AgDR-0109) ────────────────────────────
+  # Push to main builds + signs the image (build-and-push above) then deploys it
+  # to the isolated `ols-staging` Compose project. PROD is NOT touched on push —
+  # promotion to prod is the separate deploy-prod job below, gated on a manual
+  # workflow_dispatch (Forgejo has no GitHub Environments; the manual trigger IS
+  # the human-in-the-loop gate per AgDR-0109/0018). Image immutability: both jobs
+  # pin the SAME ${{ github.sha }} tag built once on push (never rebuilt).
+  # Step-level gating (every step `if: github.event_name == 'push'`) — see
+  # build-and-push above. A job-level `if:` would render red on PRs (#97).
+  deploy-staging:
+    needs: build-and-push
+    runs-on: self-hosted
+    steps:
+      - name: Checkout (needed for deploy/compose/ scp source)
+        if: github.event_name == 'push'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Sync deploy config to server
+        if: github.event_name == 'push'
+        # Same drift-closing sync as before (ALIGNMENT.local.md 2026-05-19
+        # incident), now also carrying the staging overlay + the single-binary
+        # seaweedfs config dir the staging stack mounts. `.env` is intentionally
+        # NOT synced (per-environment secrets live on the server).
+        uses: https://github.com/appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: 'deploy/compose/docker-compose.yml,deploy/compose/docker-compose.staging.yml,deploy/compose/monitoring,deploy/compose/seaweedfs,deploy/cosign.pub'
+          target: /opt/ols/
+          strip_components: 2
+
+      - name: Deploy backend to STAGING
+        if: github.event_name == 'push'
+        # AgDR-0107 §gotcha #7: full URL bypasses Forgejo's data.forgejo.org
+        # mirror (actions/* + docker/* only) — appleboy/ssh-action is not mirrored.
+        uses: https://github.com/appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+          # AgDR-0107 §gotcha #6: registry pull needs the write:package PAT.
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          PACKAGES_USER: ${{ secrets.PACKAGES_USER }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: DEPLOY_SHA,PACKAGES_TOKEN,PACKAGES_USER
+          script: |
+            echo "$PACKAGES_TOKEN" | docker login forgejo.odinlascience.fr -u "$PACKAGES_USER" --password-stdin
+            cd /opt/ols
+            # #399: staging has its OWN env file so a prod `up -d` can never pick up
+            # staging's image tag, and staging stops sharing prod's secrets. Bootstrap
+            # it from .env on first run (same values until re-keyed); the re-key to
+            # DISTINCT staging secrets is the follow-up (#399 / #665).
+            [ -f .env.staging ] || cp .env .env.staging
+            # Staging pins the freshly-built SHA tag (image immutability) in its OWN file.
+            sed -i "s|^BACKEND_IMAGE_TAG=.*|BACKEND_IMAGE_TAG=${DEPLOY_SHA}|" .env.staging 2>/dev/null || \
+              echo "BACKEND_IMAGE_TAG=${DEPLOY_SHA}" >> .env.staging
+            # Staging single-binary seaweedfs reads its own host-generated, gitignored
+            # s3.json from the staging env. Regenerate idempotently.
+            if [ -x seaweedfs/gen-s3-config.sh ]; then
+              ENV_FILE=/opt/ols/.env.staging seaweedfs/gen-s3-config.sh || true
+            fi
+            # Fully-isolated staging project: own env file + postgres/redis/object-store.
+            # The overlay overrides only container_name + the 8082 host port.
+            STAGING="-p ols-staging --env-file .env.staging -f docker-compose.yml -f docker-compose.staging.yml"
+            docker compose $STAGING pull backend
+            # AgDR-0106 §Verify before deploy + AgDR-0134 §3 fail-closed gate:
+            # cosign-verify the just-pulled image's registry digest against the
+            # committed public key BEFORE running it. A tag overwrite between CI
+            # and here changes the digest → verify fails → abort (image not run).
+            if ! command -v cosign >/dev/null 2>&1; then
+              curl -sfL --retry 8 --retry-all-errors --retry-delay 10 --connect-timeout 20 \
+                -o /usr/local/bin/cosign \
+                https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64
+              chmod +x /usr/local/bin/cosign
+            fi
+            BACKEND_IMAGE="forgejo.odinlascience.fr/odin-la-science/ols-backend:${DEPLOY_SHA}"
+            BACKEND_DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "$BACKEND_IMAGE")
+            echo "Verifying cosign signature for $BACKEND_DIGEST"
+            cosign verify --key /opt/ols/cosign.pub --insecure-ignore-tlog "$BACKEND_DIGEST"
+            # Bring up the staging data deps first (no-op if already running),
+            # then roll the backend.
+            docker compose $STAGING up -d postgres redis seaweedfs
+            # Apply pending Prisma migrations BEFORE the app serves traffic
+            # (schema-then-code). Closes the deploy-time drift gap (AgDR-LOCAL DB
+            # schema override): the pipeline previously never ran migrate deploy,
+            # so the DB lagged the image. `prisma migrate deploy` needs only the
+            # prisma CLI + schema + migrations shipped in the image (no ts-node;
+            # ts-node is only required for `db seed`). Entry-point overridden to a
+            # shell so the one-off doesn't boot the Nest server.
+            docker compose $STAGING run --rm --no-deps --entrypoint sh backend \
+              -lc 'node_modules/.bin/prisma migrate deploy'
+            docker compose $STAGING up -d backend
+            for i in $(seq 1 90); do
+              if docker compose $STAGING exec -T backend sh -c 'wget -S -q -O /dev/null http://127.0.0.1:8080/api/v1/health/live 2>&1 | grep -q "HTTP/"' 2>/dev/null; then
+                echo "Staging health check passed after $((i*2))s"; break
+              fi
+              if [ "$i" = "90" ]; then echo "Staging health check FAILED"; exit 1; fi
+              sleep 2
+            done
+            docker image prune -f || true
+
+      - name: Record deployment to staging (Pact CDC)
+        # AgDR-0119: record which backend SHA is live on staging so a future
+        # can-i-deploy --to-environment staging is informed. continue-on-error
+        # during bring-up.
+        if: success() && github.event_name == 'push'
+        continue-on-error: true
+        env:
+          PACT_BROKER_USERNAME: ${{ secrets.PACT_BROKER_USERNAME }}
+          PACT_BROKER_PASSWORD: ${{ secrets.PACT_BROKER_PASSWORD }}
+        run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          docker network connect ols_ci_net "$(hostname)" 2>/dev/null || true
+          npx -y @pact-foundation/pact-cli@^18 pact-broker record-deployment \
+            --pacticipant OLS-Backend --version "${GITHUB_SHA}" \
+            --environment staging \
+            --broker-base-url http://ols-pact-broker:9292 \
+            --broker-username "${PACT_BROKER_USERNAME}" \
+            --broker-password "${PACT_BROKER_PASSWORD}"
+
+  # ─── Manual promotion to PROD (AgDR-0109 — workflow_dispatch gate) ──────────
+  # Runs ONLY on a manual workflow_dispatch — never on push. This is the
+  # human-in-the-loop veto (AgDR-0109/0018): a human dispatches this workflow to
+  # promote the SAME byte-identical ${{ github.sha }} image already validated on
+  # staging to the prod `-p ols` project. The Pact can-i-deploy gate guards the
+  # promotion; the deploy is the unchanged prod rolling-restart path.
+  # Step-level gating (every step `if: github.event_name == 'workflow_dispatch'`)
+  # — see build-and-push above. deploy-prod is dispatch-only, so a job-level `if:`
+  # renders it red on BOTH push and PR (#97); step-level keeps it green there.
+  deploy-prod:
+    # Promotion gate: re-validate (quality+test run on dispatch too) then pull the
+    # SAME `:sha` image build-and-push pushed on the original push — never rebuilt.
+    needs: [quality, test]
+    runs-on: self-hosted
+    steps:
+      - name: Checkout (needed for deploy/compose/ scp source)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      # Pact can-i-deploy gate (AgDR-0119): block the prod promotion unless this
+      # backend SHA's consumer contracts are verified in the broker.
+      # MANDATORY gate (#410): no continue-on-error — an unverified contract MUST
+      # block the prod promotion, as the comment above and AgDR-0119 require.
+      - name: can-i-deploy gate (Pact CDC)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PACT_BROKER_USERNAME: ${{ secrets.PACT_BROKER_USERNAME }}
+          PACT_BROKER_PASSWORD: ${{ secrets.PACT_BROKER_PASSWORD }}
+        run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          docker network connect ols_ci_net "$(hostname)" 2>/dev/null || true
+          npx -y @pact-foundation/pact-cli@^18 pact-broker can-i-deploy \
+            --pacticipant OLS-Backend --version "${GITHUB_SHA}" \
+            --to-environment production \
+            --broker-base-url http://ols-pact-broker:9292 \
+            --broker-username "${PACT_BROKER_USERNAME}" \
+            --broker-password "${PACT_BROKER_PASSWORD}"
+
+      - name: Sync deploy config to server
+        if: github.event_name == 'workflow_dispatch'
+        # Same drift-closing sync as the staging job (the prod compose +
+        # monitoring config). `.env` is intentionally NOT synced.
+        uses: https://github.com/appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: 'deploy/compose/docker-compose.yml,deploy/compose/monitoring,deploy/cosign.pub'
+          target: /opt/ols/
+          strip_components: 2
+
+      - name: Promote SAME image to PROD
+        if: github.event_name == 'workflow_dispatch'
+        # AgDR-0109 image immutability: promotes the SAME ${{ github.sha }} tag
+        # built on push — NOT rebuilt. The unchanged prod rolling-restart path
+        # (-p ols, the default project).
+        uses: https://github.com/appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          PACKAGES_USER: ${{ secrets.PACKAGES_USER }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: DEPLOY_SHA,PACKAGES_TOKEN,PACKAGES_USER
+          script: |
+            echo "$PACKAGES_TOKEN" | docker login forgejo.odinlascience.fr -u "$PACKAGES_USER" --password-stdin
+            cd /opt/ols
+            sed -i "s|^BACKEND_IMAGE_TAG=.*|BACKEND_IMAGE_TAG=${DEPLOY_SHA}|" .env 2>/dev/null || \
+              echo "BACKEND_IMAGE_TAG=${DEPLOY_SHA}" >> .env
+            docker compose pull backend
+            # AgDR-0106 §Verify before deploy + AgDR-0134 §3 fail-closed gate:
+            # cosign-verify the just-pulled image's registry digest against the
+            # committed public key BEFORE running it. A tag overwrite between CI
+            # and here changes the digest → verify fails → abort (image not run).
+            if ! command -v cosign >/dev/null 2>&1; then
+              curl -sfL --retry 8 --retry-all-errors --retry-delay 10 --connect-timeout 20 \
+                -o /usr/local/bin/cosign \
+                https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64
+              chmod +x /usr/local/bin/cosign
+            fi
+            BACKEND_IMAGE="forgejo.odinlascience.fr/odin-la-science/ols-backend:${DEPLOY_SHA}"
+            BACKEND_DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "$BACKEND_IMAGE")
+            echo "Verifying cosign signature for $BACKEND_DIGEST"
+            cosign verify --key /opt/ols/cosign.pub --insecure-ignore-tlog "$BACKEND_DIGEST"
+            # Apply pending Prisma migrations BEFORE the new code serves traffic
+            # (schema-then-code), against the live prod deps. Same rationale as the
+            # staging job: closes the deploy-time drift gap. Idempotent — a no-op
+            # when the DB is already at head.
+            docker compose run --rm --no-deps --entrypoint sh backend \
+              -lc 'node_modules/.bin/prisma migrate deploy'
+            docker compose up -d backend
+            # Reload Prometheus config if monitoring/prometheus.yml was synced
+            # above. SIGHUP is a no-op if config unchanged; container preserved
+            # (zero downtime, scrape continuity).
+            docker kill --signal=HUP ols-prometheus 2>/dev/null || true
+            for i in $(seq 1 90); do
+              if docker compose exec -T backend sh -c 'wget -S -q -O /dev/null http://127.0.0.1:8080/api/v1/health/live 2>&1 | grep -q "HTTP/"' 2>/dev/null; then
+                echo "Health check passed after $((i*2))s"; break
+              fi
+              if [ "$i" = "90" ]; then echo "Health check FAILED"; exit 1; fi
+              sleep 2
+            done
+            docker image prune -f || true
+
+      # Record the production deployment in the broker (AgDR-0119) so future
+      # can-i-deploy checks know which backend version is live. continue-on-error
+      # during bring-up.
+      - name: Record deployment to production (Pact CDC)
+        if: success() && github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          PACT_BROKER_USERNAME: ${{ secrets.PACT_BROKER_USERNAME }}
+          PACT_BROKER_PASSWORD: ${{ secrets.PACT_BROKER_PASSWORD }}
+        run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          docker network connect ols_ci_net "$(hostname)" 2>/dev/null || true
+          npx -y @pact-foundation/pact-cli@^18 pact-broker record-deployment \
+            --pacticipant OLS-Backend --version "${GITHUB_SHA}" \
+            --environment production \
+            --broker-base-url http://ols-pact-broker:9292 \
+            --broker-username "${PACT_BROKER_USERNAME}" \
+            --broker-password "${PACT_BROKER_PASSWORD}"

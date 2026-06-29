@@ -1,0 +1,50 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+rule_files:
+  - /etc/prometheus/alerts/*.yml
+
+scrape_configs:
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9101']
+
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+  # (minio scrape job removed — replaced by SeaweedFS per AgDR-0090; SeaweedFS
+  # metrics are not currently exposed, so no scrape target. The dead minio:9000
+  # target was a perpetually-down scrape.)
+
+  - job_name: 'backend'
+    metrics_path: /metrics
+    # TODO: add basic_auth via `password_file:` directive when activating
+    # /metrics auth (backend code in apps/api/src/main.ts:142-163 already
+    # implements timing-safe SHA-256 compare conditional on
+    # PROMETHEUS_USER + PROMETHEUS_PASSWORD env vars). Prometheus 3.x
+    # does NOT support ${ENV_VAR} expansion in YAML — use password_file.
+    static_configs:
+      - targets: ['backend:8080']
+
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'alertmanager'
+    static_configs:
+      - targets: ['alertmanager:9093']

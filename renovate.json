@@ -1,0 +1,51 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommits",
+    ":dependencyDashboard",
+    ":separateMultipleMajorReleases"
+  ],
+  "timezone": "Europe/Paris",
+  "schedule": ["before 6am on monday"],
+  "labels": ["dependencies"],
+  "rangeStrategy": "bump",
+  "minimumReleaseAge": "7 days",
+  "lockFileMaintenance": { "enabled": true },
+  "packageRules": [
+    {
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "matchPackagePatterns": ["^@nestjs/", "react", "^@?vite", "prisma"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["framework-major"]
+    },
+    {
+      "matchPackageNames": ["typescript", "pnpm"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["toolchain-major"]
+    },
+    {
+      "description": "#627 / AgDR-0145 (amended): docs-site is a SEPARATE pnpm workspace (own docs-site/pnpm-lock.yaml). Renovate auto-detects that lockfile; this rule makes the coverage EXPLICIT and pins the bounded interim — block any Vite major into docs-site until Astro ships stable Vite-8 support (the AgDR-0145 reconvergence trigger), at which point docs-site folds into the root workspace and this rule is removed.",
+      "matchFileNames": ["docs-site/**"],
+      "matchPackageNames": ["vite"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "minimumReleaseAge": "0",
+    "labels": ["security", "dependencies"],
+    "automerge": true
+  },
+  "osvVulnerabilityAlerts": true
+}

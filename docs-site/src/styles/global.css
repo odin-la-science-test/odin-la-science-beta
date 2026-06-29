@@ -1,0 +1,8 @@
+/* Starlight + Tailwind v4 cascade-layer setup, per the Starlight CSS & Tailwind
+   guide. The layer order lets Tailwind utilities win over Starlight defaults
+   without an `!important` arms race. AgDR-0042 (Tailwind v4) + AgDR-0145. */
+@layer base, starlight, theme, components, utilities;
+
+@import '@astrojs/starlight-tailwind';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);

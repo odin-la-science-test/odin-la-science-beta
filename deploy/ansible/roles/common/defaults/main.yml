@@ -1,0 +1,35 @@
+---
+# Defaults for the `common` role (AgDR-0102 base: SSH / ufw / fail2ban /
+# unattended-upgrades + host-baseline security crons).
+
+# Non-root operator account used by Ansible + deploys (created by cloud-init
+# first-boot per AgDR-0102; this role only enforces its sudo + ssh policy).
+common_admin_user: deploy
+
+# UFW: only SSH + HTTP + HTTPS are reachable (matches deploy/README.md Security).
+common_ufw_allowed_ports:
+  - { port: 22, proto: tcp, comment: 'SSH' }
+  - { port: 80, proto: tcp, comment: 'HTTP (Caddy)' }
+  - { port: 443, proto: tcp, comment: 'HTTPS (Caddy)' }
+
+# SSH hardening (key-only, no root login) — README.md Security section.
+common_ssh_permit_root_login: 'no'
+common_ssh_password_authentication: 'no'
+common_ssh_pubkey_authentication: 'yes'
+
+# fail2ban sshd jail tunables.
+common_fail2ban_maxretry: 5
+common_fail2ban_bantime: 3600
+common_fail2ban_findtime: 600
+
+# Base packages every paved-road host needs.
+common_base_packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - ufw
+  - fail2ban
+  - unattended-upgrades
+  - apt-listchanges
+  - python3
+  - lynis

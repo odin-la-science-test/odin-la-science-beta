@@ -1,0 +1,67 @@
+# SeaweedFS — S3-compatible object storage (AgDR-0090, supersedes the archived MinIO).
+# Additive stack: deployed alongside MinIO during the migration, joined to app_net so
+# the backend / WAL-G / pg_back reach it at http://seaweedfs-s3:8333. s3.json (IAM keys
+# + buckets) is generated on the host from .env (seaweedfs/gen-s3-config.sh) — no secrets
+# in git. Modeled on templates/deploy/seaweedfs/compose.yml from sensa-paved-road.
+name: ols-seaweedfs
+
+services:
+  seaweedfs-master:
+    image: chrislusf/seaweedfs:3.95
+    container_name: ols-seaweedfs-master
+    restart: unless-stopped
+    command: master -ip=seaweedfs-master -mdir=/data -volumeSizeLimitMB=1024
+    volumes:
+      - seaweedfs_master:/data
+    networks: [app_net]
+
+  seaweedfs-volume:
+    image: chrislusf/seaweedfs:3.95
+    container_name: ols-seaweedfs-volume
+    restart: unless-stopped
+    command: volume -mserver=seaweedfs-master:9333 -ip=seaweedfs-volume -dir=/data -max=0
+    depends_on: [seaweedfs-master]
+    volumes:
+      - seaweedfs_volume:/data
+    networks: [app_net]
+
+  seaweedfs-filer:
+    image: chrislusf/seaweedfs:3.95
+    container_name: ols-seaweedfs-filer
+    restart: unless-stopped
+    command: filer -master=seaweedfs-master:9333 -ip=seaweedfs-filer
+    depends_on: [seaweedfs-volume]
+    volumes:
+      - seaweedfs_filer:/data
+    networks: [app_net]
+
+  seaweedfs-s3:
+    image: chrislusf/seaweedfs:3.95
+    container_name: ols-seaweedfs-s3
+    restart: unless-stopped
+    command: s3 -filer=seaweedfs-filer:8888 -config=/etc/seaweedfs/s3.json -ip.bind=0.0.0.0
+    depends_on: [seaweedfs-filer]
+    volumes:
+      - ./s3.json:/etc/seaweedfs/s3.json:ro
+    networks: [app_net]
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O- http://localhost:8333/status || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  seaweedfs_master:
+    labels:
+      paved-road.keep: 'true'
+  seaweedfs_volume:
+    labels:
+      paved-road.keep: 'true'
+  seaweedfs_filer:
+    labels:
+      paved-road.keep: 'true'
+
+networks:
+  app_net:
+    external: true
+    name: ols_app_net

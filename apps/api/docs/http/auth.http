@@ -1,0 +1,64 @@
+# OLS — Auth API
+# VS Code : installer l'extension "REST Client" (humao.rest-client)
+# Raccourci : Ctrl+Alt+R sur une requête pour l'exécuter
+
+@baseUrl = http://localhost:8081/api/v1
+@contentType = application/json
+
+### Variables — remplacer avant utilisation (valeurs dev-only, à substituer)
+@email = user@example.com
+@password = monmotdepasse
+
+# ─── Register ──────────────────────────────────────────────────────────────────
+
+### S'enregistrer
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Gabriel",
+  "lastName": "Mille",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+# ─── Login ─────────────────────────────────────────────────────────────────────
+
+### Se connecter (retourne accessToken + refreshToken en cookie httpOnly)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Connexion invité (guest)
+POST {{baseUrl}}/auth/guest
+Content-Type: {{contentType}}
+
+{}
+
+# ─── Session ───────────────────────────────────────────────────────────────────
+
+### Infos utilisateur courant
+GET {{baseUrl}}/auth/me
+
+### Rafraîchir le token (cookie refreshToken requis)
+POST {{baseUrl}}/auth/refresh
+
+### Se déconnecter
+POST {{baseUrl}}/auth/logout
+
+# ─── Sessions (multi-device) ───────────────────────────────────────────────────
+
+### Lister les sessions actives
+GET {{baseUrl}}/sessions
+
+### Révoquer une session
+# @param sessionId — ID de session (string UUID)
+DELETE {{baseUrl}}/sessions/{{sessionId}}
+
+### Révoquer toutes les autres sessions
+DELETE {{baseUrl}}/sessions

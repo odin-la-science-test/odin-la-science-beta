@@ -1,0 +1,24 @@
+#!/bin/sh
+# Paved-road Lynis nightly baseline audit cron job.
+# Decision: AgDR-0180-os-baseline-audit-lynis-aide.md
+# Vendor reference: https://cisofy.com/documentation/lynis/
+# Installed at /etc/cron.d/lynis-paved-road on every Ubuntu VPS via Ansible role roles/host-baseline.
+
+# Run at 02:00 local nightly. Output to /var/log/lynis-report.dat (key=value format).
+# Adapter script writes lynis_hardening_index, lynis_warnings_count, lynis_suggestions_count
+# to /var/lib/node_exporter/textfile/lynis.prom per AgDR-0180 §Consequences.
+
+# Cron entry:
+# 0 2 * * * root /usr/sbin/lynis audit system --cronjob --quiet --no-colors --report-file /var/log/lynis-report.dat && /usr/local/bin/lynis-to-prometheus.sh
+
+# Adapter script lynis-to-prometheus.sh:
+# - greps hardening_index from /var/log/lynis-report.dat
+# - greps warnings_count, suggestions_count
+# - emits Prometheus textfile format to /var/lib/node_exporter/textfile/lynis.prom
+# - atomic write via mv to avoid scrape mid-write
+
+# Alerts (per AgDR-0180):
+# - P3: lynis_hardening_index drops > 5 points host-over-host (regression)
+# - P3: lynis_warnings_count > 10 (new critical-tier warnings appeared)
+
+0 2 * * * root /usr/sbin/lynis audit system --cronjob --quiet --no-colors --report-file /var/log/lynis-report.dat && /usr/local/bin/lynis-to-prometheus.sh

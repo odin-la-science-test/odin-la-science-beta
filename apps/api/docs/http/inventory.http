@@ -1,0 +1,50 @@
+# OLS — Inventory API
+# Prérequis : être authentifié (cookie httpOnly après POST /auth/login)
+
+@baseUrl = http://localhost:8081/api/v1
+@contentType = application/json
+@itemId = 1
+
+# ─── Lecture ───────────────────────────────────────────────────────────────────
+
+### Lister tous les articles
+GET {{baseUrl}}/inventory
+
+### Lister paginé
+GET {{baseUrl}}/inventory/paged?page=0&size=20
+
+### Récupérer un article
+GET {{baseUrl}}/inventory/{{itemId}}
+
+### Rechercher
+GET {{baseUrl}}/inventory/search?query=agar
+
+# ─── Écriture ─────────────────────────────────────────────────────────────────
+
+### Créer un article
+POST {{baseUrl}}/inventory
+Content-Type: {{contentType}}
+
+{
+  "name": "Agar Luria-Bertani",
+  "type": "REACTIF",
+  "quantity": 500,
+  "unit": "g",
+  "minQuantity": 50,
+  "supplier": "Sigma-Aldrich",
+  "expirationDate": "2027-06-30"
+}
+
+### Modifier un article
+PUT {{baseUrl}}/inventory/{{itemId}}
+Content-Type: {{contentType}}
+
+{
+  "quantity": 450
+}
+
+### Supprimer (soft delete)
+DELETE {{baseUrl}}/inventory/{{itemId}}
+
+### Restaurer
+PATCH {{baseUrl}}/inventory/{{itemId}}/restore

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+
+  // knip — canonical dead-code + unused-deps + unused-exports detector (AgDR-0032).
+  // Gate: `pnpm deadcode` (== `knip`) must exit 0. Runs in the lint fitness job.
+  //
+  // `entry` declares each workspace's public-API surface so knip does not flag
+  // convention-exported-but-not-yet-imported symbols as dead:
+  //   - apps/web: Vite SPA. Module-registry architecture (definition.ts is the load
+  //     point, page.tsx the route). Per the module-creation guide each feature module
+  //     exposes index.ts + hooks/config/schema/types/api as its public interface;
+  //     src/components/ui/** are vendored shadcn/base-ui primitives (full surface kept).
+  //   - apps/api: NestJS. *.module.ts / *.dto.ts / *.decorator.ts / config/** are the
+  //     framework + reflective public surface (class-validator / Swagger read them).
+  //
+  // The `ignoreDependencies` / `ignoreBinaries` below are deps/binaries that ARE used
+  // but that knip cannot trace from source (CSS @import, runtime string targets, root
+  // flat-config consumption across workspace boundaries, CI-workflow binaries). They
+  // are NOT dead — genuinely-dead deps are removed, not ignored (AgDR-0032 §67).
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/**/*.{ts,js,mjs,cjs}", "*.config.{ts,js,mjs,cjs}"],
+      "project": ["scripts/**/*.{ts,js,mjs,cjs}"]
+    },
+    "apps/web": {
+      "entry": [
+        "src/main.tsx",
+        "src/i18n.ts",
+        "src/**/definition.ts",
+        "src/features/**/page.tsx",
+        "src/features/**/{hooks,config,schema,types,api}.{ts,tsx}",
+        "src/api/**/*.{ts,tsx}",
+        "src/components/ui/**/*.tsx",
+        "src/**/*.stories.@(ts|tsx)",
+        "src/**/index.{ts,tsx}",
+        "src/test/**/*.{ts,tsx}",
+        "e2e/**/*.{ts,tsx}",
+        "test/**/*.{ts,tsx}"
+      ],
+      "project": ["src/**/*.{ts,tsx}", "e2e/**/*.{ts,tsx}", "test/**/*.{ts,tsx}"],
+      "ignore": ["src/api/generated/**"]
+    },
+    "apps/api": {
+      "entry": [
+        "src/main.ts",
+        "src/**/*.module.ts",
+        "src/**/*.dto.ts",
+        "src/**/*.decorator.ts",
+        "src/config/**/*.ts",
+        "prisma/seed.ts",
+        "test/**/*.ts"
+      ],
+      "project": ["src/**/*.ts", "test/**/*.ts"],
+      "ignore": ["src/generated/**"]
+    },
+    "packages/eslint-config": {
+      "entry": ["base.js", "node.js", "react.js"],
+      "project": ["**/*.js"]
+    }
+  },
+
+  // Config-only packages (no TS/JS to analyse): CSS preset / tsconfig presets.
+  "ignoreWorkspaces": ["packages/tailwind-config", "packages/typescript-config"],
+
+  "ignoreDependencies": [
+    // ESLint flat-config plugins: imported by the root eslint.config.js (and by
+    // @ols/eslint-config/base), but declared per-workspace — knip's per-workspace
+    // ESLint plugin cannot trace a single root flat config that consumes them.
+    "@eslint/js",
+    "@eslint/eslintrc",
+    "globals",
+    "typescript-eslint",
+    "eslint-config-prettier",
+    "eslint-plugin-prettier",
+    "eslint-plugin-boundaries",
+    "eslint-plugin-eslint-comments",
+    "eslint-plugin-i18next",
+    "eslint-plugin-import",
+    "eslint-plugin-react-hooks",
+    "eslint-plugin-react-refresh",
+    "eslint-plugin-simple-import-sort",
+    // Prettier plugin loaded by name from .prettierrc "plugins".
+    "prettier-plugin-tailwindcss",
+    // semantic-release plugins listed in release.config.js (default-plugin form).
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
+    // pact-broker binary invoked from CI workflows (.forgejo/workflows/*).
+    "@pact-foundation/pact-cli",
+    // @axe-core/playwright consumed by the a11y e2e harness via Playwright runner.
+    "@axe-core/playwright",
+    // Tailwind v4 + tw-animate-css pulled in via CSS `@import` in src/index.css and
+    // the @tailwindcss/vite plugin — not importable from TS, so knip cannot trace.
+    "tailwindcss",
+    "@tailwindcss/postcss",
+    "autoprefixer",
+    "postcss",
+    "tw-animate-css",
+    // ts-loader resolved by nest build / webpack by name.
+    "ts-loader",
+    // pg (+ its @types) is the required runtime driver of @prisma/adapter-pg
+    // (PrismaPg) — consumed transitively, never imported directly.
+    "pg",
+    "@types/pg",
+    // pino-pretty loaded by name as a pino transport `target` string at runtime.
+    "pino-pretty",
+    // source-map-support registered by the Node/Nest runtime, not imported in src.
+    "source-map-support",
+    // orval.config.ts / vitest.config.ts live at the repo root but their packages are
+    // declared in apps/web — root sees them as unlisted; the configs genuinely use them.
+    "orval",
+    "vitest"
+  ],
+
+  // gitleaks binary invoked by the .lintstagedrc.json pre-commit secret scan.
+  "ignoreBinaries": ["gitleaks", "cli"],
+
+  "ignoreExportsUsedInFile": true,
+
+  // enumMembers: FE-consumed DTO enums whose members are read across the contract
+  //   boundary knip cannot follow. duplicates: named + default export style smell,
+  //   deferred to a separate style cleanup.
+  "rules": {
+    "enumMembers": "off",
+    "duplicates": "off"
+  }
+}

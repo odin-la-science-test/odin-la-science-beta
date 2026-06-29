@@ -1,0 +1,58 @@
+# OLS — Notes API
+# Prérequis : être authentifié (cookie httpOnly après POST /auth/login)
+
+@baseUrl = http://localhost:8081/api/v1
+@contentType = application/json
+@noteId = 1
+
+# ─── Lecture ───────────────────────────────────────────────────────────────────
+
+### Lister toutes les notes
+GET {{baseUrl}}/notes
+
+### Lister paginé
+GET {{baseUrl}}/notes/paged?page=0&size=20
+
+### Récupérer une note
+GET {{baseUrl}}/notes/{{noteId}}
+
+### Rechercher
+GET {{baseUrl}}/notes/search?query=protocole
+
+### Rechercher par tags
+GET {{baseUrl}}/notes/search/tags?query=ADN
+
+# ─── Écriture ─────────────────────────────────────────────────────────────────
+
+### Créer une note
+POST {{baseUrl}}/notes
+Content-Type: {{contentType}}
+
+{
+  "title": "Protocole extraction ARN",
+  "content": "<p>Étape 1 : lyse cellulaire</p>",
+  "color": "BLUE",
+  "pinned": false,
+  "tags": "protocole,ARN"
+}
+
+### Modifier une note
+PUT {{baseUrl}}/notes/{{noteId}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Protocole extraction ARN (v2)",
+  "pinned": true
+}
+
+### Toggler épinglé
+PATCH {{baseUrl}}/notes/{{noteId}}/pin
+
+### Supprimer (soft delete)
+DELETE {{baseUrl}}/notes/{{noteId}}
+
+### Restaurer
+PATCH {{baseUrl}}/notes/{{noteId}}/restore
+
+### Supprimer l'image associée
+DELETE {{baseUrl}}/notes/{{noteId}}/image

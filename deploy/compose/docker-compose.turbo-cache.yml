@@ -1,0 +1,51 @@
+# Turborepo self-hosted remote cache (AgDR-0022 — ducktors/turborepo-remote-cache).
+#
+# Internal-only: reachable from CI jobs over the broker-only ols_ci_net (same
+# pattern as the Pact broker — jobs join that network at runtime) and from other
+# stack services on ols_app_net. No published port / no public DNS — the cache
+# only needs to be reachable from the on-VPS CI runner, not the public internet.
+# Backend is local filesystem on a named volume (AgDR-0022 lists the OVH Object
+# Storage S3 backend as out-of-scope operational tuning; local is the zero-cost
+# default). Auth token comes from /opt/ols/turbo-cache.env (debian:debian 0600,
+# generated server-side, never committed).
+services:
+  turbo-cache:
+    image: ducktors/turborepo-remote-cache@sha256:9040ea1ad67ff66ad1aada03891e67ccd6c195ee5b45ac0e2a7815fc2ab9db2d # pinned digest (AgDR-0134), was latest
+    container_name: ols-turbo-cache
+    restart: unless-stopped
+    env_file:
+      - turbo-cache.env
+    environment:
+      STORAGE_PROVIDER: local
+      STORAGE_PATH: /data
+      STORAGE_PATH_USE_TMP_FOLDER: 'false'
+      PORT: '3000'
+      NODE_ENV: production
+    volumes:
+      - turbo-cache-data:/data
+    networks:
+      - ols_app_net
+      - ols_ci_net
+    healthcheck:
+      # The server exposes an unauthenticated /v8/artifacts/status probe.
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "require('http').get('http://127.0.0.1:3000/v8/artifacts/status',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  turbo-cache-data:
+    labels:
+      paved-road.keep: 'true' # AgDR-0195 — survit a `docker volume prune -af`
+
+networks:
+  ols_app_net:
+    external: true
+  ols_ci_net:
+    external: true

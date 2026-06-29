@@ -1,0 +1,16 @@
+[Unit]
+Description=OLS restic backup (%i leg) — AgDR-0089
+Documentation=file:/opt/ols/deploy/restic/README.md
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# %i = local | offsite. Each leg has its own env-file with its repo + credentials.
+EnvironmentFile=/etc/ols/restic-%i.env
+ExecStart=/opt/ols/scripts/ols-restic-backup.sh
+# Be gentle on a shared/CI-busy host.
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=4h

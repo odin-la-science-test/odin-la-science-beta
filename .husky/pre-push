@@ -1,0 +1,40 @@
+# Per AgDR-0013 (Husky 9). Pre-push is a FAST guard, not a full gate: secret-scan +
+# dependency-boundary + paved-road anti-tamper. Full typecheck / lint / unit tests are
+# CI-authoritative-only — running them on every push breeds `--no-verify` culture and
+# blows the fast-feedback budget (git-hooks best-practice consensus; AgDR-0013).
+# Bypass in a true emergency with `git push --no-verify`.
+
+# Secret scan on the outgoing commit range (AgDR-0013). gitleaks `git` (the `protect`/
+# `detect` verbs are deprecated since gitleaks v8.19.0). This is the last LOCAL checkpoint
+# before secrets leave the machine — pre-commit only scans staged files and is bypassable
+# with `git commit --no-verify`. CI (TruffleHog verified) remains authoritative.
+# Skipped with a warning if gitleaks is not installed (CI still catches it).
+if command -v gitleaks >/dev/null 2>&1; then
+  if RANGE_BASE="$(git rev-parse --verify --quiet '@{u}')"; then
+    GL_RANGE="${RANGE_BASE}..HEAD"
+  else
+    GL_RANGE="HEAD~20..HEAD" # no upstream yet — scan the recent commits being pushed
+  fi
+  gitleaks git --no-banner --redact --log-opts="$GL_RANGE" \
+    || { echo "✖ gitleaks: secret detected in the push range — aborting. Remove it (history rewrite) or, in a true emergency, 'git push --no-verify'."; exit 1; }
+else
+  echo "⚠ gitleaks not installed — pre-push secret scan skipped (CI TruffleHog remains authoritative)."
+fi
+
+# Dependency boundary enforcement (AgDR-0023): dependency-cruiser repo-wide
+# (no-circular + boundary rules). ~3s.
+pnpm deps:graph
+
+# Paved-road anti-tamper gate (AgDR-0007): managed files must still match the
+# paved-road, and the committed lockfile must be fresh. Local fast-feedback
+# complement to the CI gate (CI is the authoritative one — a local hook is
+# bypassable with --no-verify). Needs the `spr` CLI: located via $SPR_HOME, else
+# a sibling `sensa-paved-road/` checkout. Skipped (with a warning) when absent,
+# so it never blocks a contributor who has not cloned the paved road.
+PROJECT_ROOT="$(git rev-parse --show-toplevel)"
+SPR_HOME="${SPR_HOME:-$(dirname "$PROJECT_ROOT")/sensa-paved-road}"
+if [ -d "$SPR_HOME" ]; then
+  (cd "$SPR_HOME" && pnpm -s cli sync "$PROJECT_ROOT" --check) || exit 1
+else
+  echo "⚠ paved-road anti-tamper gate skipped: spr not found at $SPR_HOME (set SPR_HOME). CI remains the authoritative gate."
+fi

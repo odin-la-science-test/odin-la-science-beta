@@ -1,0 +1,62 @@
+#!/bin/sh
+# Paved-road AIDE daily file-integrity-monitoring cron job.
+# Decision: AgDR-0180-os-baseline-audit-lynis-aide.md
+# Vendor reference: https://aide.github.io/ — Debian manpage: https://manpages.debian.org/bookworm/aide/aide.1.en.html
+# Installed at /etc/cron.d/aide-paved-road on every Ubuntu VPS via Ansible role roles/host-baseline.
+#
+# Companion of lynis.cron (AgDR-0180): Lynis covers OS hardening (SOC2 CC6.1/CC7.1);
+# AIDE covers file-integrity monitoring (SOC2 CC7.2) — orthogonal controls, not redundant.
+# AIDE is the OSS equivalent of Tripwire commercial, recognised by SOC2 auditors as the
+# file-integrity-monitoring control evidence.
+
+# Run at 03:00 local daily. Off-host-anchored integrity check:
+# the reference DB is NOT read from the local host (a root-on-host attacker could tamper it).
+# Instead /usr/local/bin/aide-check.sh pulls the off-host reference DB to a tmpfs path,
+# runs `aide --check` against it, ships the signed diff, then discards the tmpfs copy.
+#
+# Cron entry:
+# 0 3 * * * root /usr/local/bin/aide-check.sh
+
+# Provision-time (one-shot, run by the host-baseline Ansible role, NOT by this cron):
+# - `aideinit` / `aide --init` builds the initial reference DB at /var/lib/aide/aide.db.
+# - The fresh reference DB is immediately shipped to the SeaweedFS WORM bucket
+#   (s3://aide-baselines/<host>/aide.db, append-only per the SeaweedFS bucket policy,
+#   per AgDR-0090 S3-compatible object storage). The local copy is the working copy only;
+#   the WORM copy is the trusted anchor.
+
+# Adapter script aide-check.sh (run by this cron, root):
+# - mounts a tmpfs working dir (e.g. /run/aide), 0700 root.
+# - pulls the off-host reference DB s3://aide-baselines/<host>/aide.db -> /run/aide/aide.db.
+# - runs `aide --check --config /etc/aide/aide.conf` with database_in=/run/aide/aide.db,
+#   writing the diff to /var/log/aide-diff.log.
+# - signs the diff report and SSH-ships it to the bastion Loki log host within 60s of
+#   generation (per AgDR-0125 Loki, write-only journal). The bastion bucket is append-only
+#   WORM-style: a root-on-host attacker can suppress the NEXT report but cannot delete past
+#   reports — the gap itself is the alert.
+# - emits Prometheus textfile format `aide_changed_files{host}` plus a freshness gauge
+#   `aide_last_report_age_seconds{host}` to /var/lib/node_exporter/textfile/aide.prom
+#   (atomic write via mv to avoid scrape mid-write), per AgDR-0180 §Consequences.
+# - tears down the tmpfs (discards the pulled reference DB).
+
+# Re-baselining (run by the host-baseline Ansible role after each unattended-upgrade reboot
+# window, NOT by this cron) — closes the "attacker rides the upgrade window to inject
+# backdoored binaries" path:
+# - driven by a signed re-baseline manifest (Ansible Vault-signed list of package upgrades
+#   + expected file delta).
+# - the re-baseline only runs if (a) the manifest signature verifies AND (b) the observed
+#   file delta is a subset of the expected delta. Out-of-band file changes block re-baseline
+#   and surface as P2 alerts.
+# - on success, the new reference DB is re-shipped to the SeaweedFS WORM bucket (the working
+#   /var/lib/aide/aide.db is regenerated from /var/lib/aide/aide.db.new via `aide --update`).
+
+# Alerts (per AgDR-0180):
+# - P2: aide_changed_files > 0 outside of an upgrade window (potential intrusion)
+# - P2: aide_last_report_age_seconds{host} > 90s (report-shipping gap — the check itself is
+#   down or has been suppressed)
+
+# Honest residual gap (per AgDR-0180): AIDE reads via libc; a kernel-rootkit-hooked libc
+# lies about file metadata and AIDE sees a clean filesystem. AIDE detects amateurs and lazy
+# intrusions + privileged-user accidents, not kernel-level adversaries — both of which are
+# exactly the SOC2 CC7.2 FIM control's expected scope.
+
+0 3 * * * root /usr/local/bin/aide-check.sh

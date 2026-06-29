@@ -1,0 +1,629 @@
+name: Web — Build & Deploy
+
+# Workspace-scoped to apps/web. AgDR-0107 §Workflow scoping primitives #1 + #2.
+# Migrated npm → pnpm (AgDR-0019, apps/web/package-lock.json deleted in 1d418175).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.forgejo/workflows/web-deploy.yml'
+      - '.forgejo/actions/setup/action.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.forgejo/workflows/web-deploy.yml'
+      - '.forgejo/actions/setup/action.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: web-deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: forgejo.odinlascience.fr
+  IMAGE_NAME: odin-la-science/ols-frontend
+  # Cap V8 heap to 3 GB so the heavy Node jobs (storybook build, e2e) use the runner pod's
+  # available memory instead of Node's low container-misdetected default (~2 GB): they were
+  # OOMing the JS heap while the 4Gi pod sat mostly unused. 3072 stays under the 4Gi pod limit.
+  NODE_OPTIONS: --max-old-space-size=3072
+
+permissions: {}
+
+jobs:
+  quality:
+    runs-on: self-hosted
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    # AgDR-0022: run tasks via `turbo run` (canonical Turborepo CI form) → hits
+    # the self-hosted remote cache. TURBO_API/TEAM non-secret; TURBO_TOKEN secret.
+    env:
+      TURBO_API: http://ols-turbo-cache:3000
+      TURBO_TEAM: ols
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+    steps:
+      - name: Fix workspace ownership
+        run: sudo chown -R "$(id -u):$(id -g)" . 2>/dev/null || true
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+        with:
+          workspace-filter: '@ols/web'
+
+      # Reach the turbo remote cache (ols_ci_net, internal); graceful fallback if
+      # unreachable. node:24-bookworm has no docker CLI — install it.
+      - name: Join turbo cache network
+        continue-on-error: true
+        run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          docker network connect ols_ci_net "$(hostname)" 2>/dev/null || true
+
+      - name: Clean stale files
+        run: git clean -ffdx -e node_modules
+        working-directory: .
+
+      - name: Security audit
+        # pnpm audit has no `--filter` support and operates on the full
+        # workspace lockfile by design. Audit at root → covers all packages.
+        run: pnpm audit --audit-level=high
+
+      - name: Format check
+        run: pnpm --filter @ols/web run format:check
+
+      - name: Lint + type check (turbo run — remote-cached, AgDR-0022)
+        run: pnpm exec turbo run lint typecheck --filter=@ols/web
+
+  test:
+    runs-on: self-hosted
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        shardIndex: [1, 2, 3, 4]
+        shardTotal: [4]
+      fail-fast: false
+      max-parallel: 2
+    timeout-minutes: 10
+    steps:
+      - name: Fix workspace ownership
+        run: sudo chown -R "$(id -u):$(id -g)" . 2>/dev/null || true
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+        with:
+          workspace-filter: '@ols/web'
+
+      # AgDR-0107 §Workflow scoping primitive #3 — workspace-private vitest cache
+      # keyed on workspace path + root lockfile hash + source files.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: apps/web/node_modules/.vitest
+          key: vitest-web-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/web/src/**/*.{ts,tsx}') }}
+          restore-keys: |
+            vitest-web-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            vitest-web-${{ runner.os }}-
+
+      - name: Prepare pacts directory
+        run: mkdir -p apps/web/pacts
+        working-directory: .
+
+      - name: Run tests (shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
+        run: pnpm --filter @ols/web test -- --run --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} --reporter=default
+        # No `nice -19`: it deprioritised the deploy-critical shards BELOW the
+        # non-critical concurrent sonar `vitest --coverage`, CPU-starving them so
+        # interaction-heavy tests (register-page userEvent) blew their timeout.
+        # Shards now compete fairly; userEvent uses delay:null so typing no longer
+        # depends on starved timers. 8min budget kept for headroom.
+        timeout-minutes: 8
+
+  storybook:
+    # AgDR-0117 component VRT layer: @storybook/addon-vitest runs every story as a
+    # Vitest browser-mode test (real Chromium via Playwright) — render + play() +
+    # a11y. The page/visual-snapshot layer is the Playwright e2e (visual.spec.ts).
+    # Non-gating during bring-up (build-and-push needs [quality, test, e2e], not
+    # this), like sonar; promote to a gate once stable.
+    runs-on: self-hosted
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Fix workspace ownership
+        run: sudo chown -R "$(id -u):$(id -g)" . 2>/dev/null || true
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+        with:
+          workspace-filter: '@ols/web'
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @ols/web exec playwright install chromium --with-deps
+
+      - name: Storybook component tests (browser mode)
+        run: pnpm --filter @ols/web run test:storybook
+
+  e2e:
+    runs-on: self-hosted
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Fix workspace ownership
+        run: sudo chown -R "$(id -u):$(id -g)" . 2>/dev/null || true
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+        with:
+          workspace-filter: '@ols/web'
+
+      - name: Build for E2E
+        run: pnpm --filter @ols/web run build
+
+      - name: Install Playwright browsers
+        run: pnpm --filter @ols/web exec playwright install chromium --with-deps
+
+      - name: Fix snapshot permissions
+        run: find apps/web/e2e -type f -name "*.png" -exec chmod a+rw {} + 2>/dev/null; find apps/web/e2e -type d -exec chmod a+rwx {} + 2>/dev/null; true
+        working-directory: .
+
+      - name: Kill any leftover process on dev port
+        run: sudo fuser -k 3000/tcp 2>/dev/null || true
+
+      # The previous "Update missing snapshots" step (`--update-snapshots || true`)
+      # regenerated every Linux baseline from the build under test on each run, so
+      # toHaveScreenshot() compared the build against itself and the AgDR-0117
+      # visual gate could never fail. Missing baselines now fail the run (Playwright
+      # default) and the actuals land in the visual-baselines artifact below —
+      # download, review, commit them under e2e/visual.spec.ts-snapshots/ to
+      # (re)bootstrap the gate.
+      - name: Run E2E tests
+        run: pnpm --filter @ols/web run test:e2e
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7
+
+      - name: Upload visual baselines (gate bootstrap)
+        if: always()
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        with:
+          name: visual-baselines
+          path: apps/web/e2e/visual.spec.ts-snapshots/
+          retention-days: 7
+
+  build-and-push:
+    # Build + sign on push to main ONLY (AgDR-0109 image immutability: build once,
+    # deploy many). workflow_dispatch does NOT rebuild — deploy-prod promotes the
+    # already-built `:sha` image, so prod runs the byte-identical staging artifact.
+    #
+    # STEP-LEVEL gating (every step `if: github.event_name == 'push'`), NOT a
+    # job-level `if:`: Forgejo renders a job-level-SKIPPED job red on PRs (#97);
+    # keeping the job un-skipped + gating each step makes it pass green with zero
+    # actions on a PR, while on push every gate is true (identical behaviour).
+    needs: [quality, test, e2e]
+    runs-on: self-hosted
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Fix workspace ownership
+        if: github.event_name == 'push'
+        run: sudo chown -R "$(id -u):$(id -g)" . 2>/dev/null || true
+        working-directory: .
+
+      - if: github.event_name == 'push'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Determine image tag
+        if: github.event_name == 'push'
+        id: tag
+        # AgDR-0109 build-once / deploy-many: tag :main + :sha here (AgDR-0106
+        # NEVER :latest). deploy-staging (below, auto on every push to main) and
+        # deploy-prod (manual dispatch gate) both pin the SAME :sha so prod runs
+        # the byte-identical staging artifact; :main is the mutable current-build
+        # pointer.
+        run: |
+          echo "tag=main" >> "$GITHUB_OUTPUT"
+          echo "service=frontend" >> "$GITHUB_OUTPUT"
+
+      # Job runs in ephemeral node:24-bookworm container per AgDR-0107 §Runner
+      # operational gotchas #5. The runner mounts /var/run/docker.sock via
+      # container.docker_host=automount but the `docker` CLI binary is not in
+      # node:24-bookworm by default — install it from Debian repos so that
+      # docker/login-action + docker/build-push-action can shell out to docker.
+      - name: Install docker CLI
+        if: github.event_name == 'push'
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends docker.io
+
+      # AgDR-0107 §gotcha #6: container registry push requires a PAT scoped
+      # write:package (singular). Auto-generated GITHUB_TOKEN and the previous
+      # FORGEJO_TOKEN (write:repository only) both 401'd. Forgejo Actions
+      # reserves FORGEJO_* / GITEA_* / GITHUB_* secret prefixes — so paved-road
+      # convention drops the prefix: PACKAGES_TOKEN (write:package PAT) +
+      # PACKAGES_USER (PAT owner login, not github.actor which differs on PR
+      # runs).
+      - name: Log in to Forgejo registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: forgejo.odinlascience.fr
+          username: ${{ secrets.PACKAGES_USER }}
+          password: ${{ secrets.PACKAGES_TOKEN }}
+
+      - name: Set up Docker Buildx
+        if: github.event_name == 'push'
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        with:
+          buildkitd-config-inline: |
+            [worker.oci]
+              max-parallelism = 1
+
+      - name: Build and push Docker image
+        id: build
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          # Repo root as context: the Dockerfile runs a pnpm workspace install
+          # and needs the root pnpm-lock.yaml + workspace manifests (AgDR-0019
+          # single-lockfile mandate). `context: apps/web` cannot see the root
+          # lockfile — that "/pnpm-lock.yaml: not found" is what broke the
+          # frontend deploy since the apps/web npm→pnpm migration. Mirrors api.
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          cache-from: type=registry,ref=forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:cache
+          cache-to: type=registry,ref=forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:cache,mode=max
+          build-args: |
+            VITE_SENTRY_DSN=${{ secrets.VITE_SENTRY_DSN }}
+          tags: |
+            forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}
+            forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+      # SBOM generation (AgDR-0134 §2): CycloneDX (primary, OWASP/ECMA-424) + SPDX
+      # bill-of-materials of the pushed frontend image, via Trivy — mirrors api-deploy.
+      # continue-on-error during bring-up: the image is already pushed above, so a
+      # Trivy DB / pull hiccup must never red an otherwise-good deploy.
+      - name: Install Trivy (SBOM)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          curl -sfL --retry 8 --retry-all-errors --retry-delay 10 --connect-timeout 20 \
+            https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+            | sh -s -- -b /usr/local/bin
+      - name: Generate SBOM (CycloneDX + SPDX)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          IMAGE_REF: forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:${{ github.sha }}
+        run: |
+          trivy image --format cyclonedx --output sbom.cdx.json \
+            --db-repository public.ecr.aws/aquasecurity/trivy-db --timeout 10m "$IMAGE_REF"
+          trivy image --format spdx-json --output sbom.spdx.json \
+            --db-repository public.ecr.aws/aquasecurity/trivy-db --timeout 10m "$IMAGE_REF"
+      # AgDR-0140 vulnerability GATE: the build FAILS on FIXABLE CRITICAL CVEs.
+      # AgDR-0140 §"CI gating policy" is explicit — Block on: CRITICAL with a fixed
+      # version available (`--ignore-unfixed`); HIGH and below are REPORT-ONLY (weekly
+      # cron + docs/security-exceptions.md), never a PR/deploy gate. The earlier
+      # `--severity HIGH,CRITICAL` here was drift that mis-cited AgDR-0140 and blocked
+      # the deploy on c2pa-node's bundled-Rust HIGH CVEs (see docs/security-exceptions.md).
+      # NOT continue-on-error — this is the gate the SBOM step above is not. Same ECR
+      # mirror (the shared runner egress rate-limits ghcr.io).
+      - name: Trivy vulnerability gate (fixable CRITICAL — AgDR-0140)
+        if: github.event_name == 'push'
+        env:
+          IMAGE_REF: forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}:${{ github.sha }}
+        run: |
+          trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            --db-repository public.ecr.aws/aquasecurity/trivy-db --timeout 10m "$IMAGE_REF"
+      - name: Upload SBOM artifacts
+        if: always() && github.event_name == 'push'
+        uses: actions/upload-artifact@ff15f0306b3f739f7b6fd43fb5d26cd321bd4de5 # v3.2.1
+        with:
+          name: sbom-frontend-${{ github.sha }}
+          path: 'sbom.*.json'
+
+      # Sigstore cosign image signing + SBOM + SLSA provenance (AgDR-0134 §3), keyed
+      # (Forgejo issues no Fulcio-compatible OIDC) — SAME keypair as api-deploy
+      # (COSIGN_PRIVATE_KEY/PASSWORD secrets, deploy/cosign.pub). --tlog-upload=false
+      # → offline verify, no Rekor. continue-on-error during bring-up: image already
+      # pushed; a signing hiccup must not red the deploy. Mirrors api-deploy exactly.
+      - name: Install cosign
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          curl -sfL --retry 8 --retry-all-errors --retry-delay 10 --connect-timeout 20 \
+            -o /usr/local/bin/cosign \
+            https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64
+          chmod +x /usr/local/bin/cosign
+      - name: Sign image + attest SBOM (cosign, keyed)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          COSIGN_YES: 'true'
+          IMAGE_DIGEST: forgejo.odinlascience.fr/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+        run: |
+          cosign sign --key env://COSIGN_PRIVATE_KEY --tlog-upload=false "$IMAGE_DIGEST"
+          # Attach the CycloneDX SBOM as a signed attestation (predicate).
+          if [ -f sbom.cdx.json ]; then
+            cosign attest --key env://COSIGN_PRIVATE_KEY --tlog-upload=false \
+              --type cyclonedx --predicate sbom.cdx.json "$IMAGE_DIGEST"
+          fi
+          # SLSA build provenance (AgDR-0134 §1): in-toto SLSA provenance v1, attached as an OCI
+          # referrer via cosign — Forgejo has no GitHub attestations API for attest-build-provenance.
+          cat > provenance.json <<EOF
+          {
+            "buildType": "https://forgejo.org/actions/workflow@v1",
+            "builder": { "id": "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" },
+            "invocation": { "configSource": { "uri": "git+${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}@${GITHUB_REF}", "digest": { "sha1": "${GITHUB_SHA}" }, "entryPoint": "${GITHUB_WORKFLOW}" } },
+            "metadata": { "buildInvocationId": "${GITHUB_RUN_ID}", "completeness": { "parameters": true } },
+            "materials": [ { "uri": "git+${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}", "digest": { "sha1": "${GITHUB_SHA}" } } ]
+          }
+          EOF
+          cosign attest --key env://COSIGN_PRIVATE_KEY --tlog-upload=false \
+            --type slsaprovenance --predicate provenance.json "$IMAGE_DIGEST"
+          # Sanity: verify the signature + SLSA provenance against the public key.
+          cosign verify --key deploy/cosign.pub --insecure-ignore-tlog "$IMAGE_DIGEST"
+          cosign verify-attestation --key deploy/cosign.pub --insecure-ignore-tlog --type slsaprovenance "$IMAGE_DIGEST"
+
+  # ─── Auto-deploy to STAGING on push (AgDR-0109) ────────────────────────────
+  # Push to main builds the frontend image (build-and-push above) then deploys it
+  # to the isolated `ols-staging` Compose project (staging.odinlascience.fr, host
+  # port 8082). PROD is NOT touched on push — promotion is the deploy-prod job
+  # below, gated on a manual workflow_dispatch (the human-in-the-loop gate per
+  # AgDR-0109/0018). Image immutability: both jobs pin the SAME ${{ github.sha }}
+  # tag built once on push.
+  # Step-level gating (every step `if: github.event_name == 'push'`) — see
+  # build-and-push above. A job-level `if:` would render red on PRs (#97).
+  deploy-staging:
+    needs: build-and-push
+    runs-on: self-hosted
+    steps:
+      - name: Checkout (needed for deploy/compose/ scp source)
+        if: github.event_name == 'push'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Sync deploy config to server
+        if: github.event_name == 'push'
+        # Carry the staging overlay + seaweedfs config dir the staging stack
+        # mounts. `.env` is intentionally NOT synced (per-environment secrets).
+        uses: https://github.com/appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: 'deploy/compose/docker-compose.yml,deploy/compose/docker-compose.staging.yml,deploy/compose/seaweedfs,deploy/cosign.pub'
+          target: /opt/ols/
+          strip_components: 2
+
+      - name: Deploy frontend to STAGING
+        if: github.event_name == 'push'
+        # AgDR-0107 §gotcha #7: full URL bypasses Forgejo's data.forgejo.org mirror.
+        uses: https://github.com/appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+          # AgDR-0107 §gotcha #6: registry pull needs the write:package PAT.
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          PACKAGES_USER: ${{ secrets.PACKAGES_USER }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: DEPLOY_SHA,PACKAGES_TOKEN,PACKAGES_USER
+          script: |
+            echo "$PACKAGES_TOKEN" | docker login forgejo.odinlascience.fr -u "$PACKAGES_USER" --password-stdin
+            cd /opt/ols
+            # #399: staging has its OWN env file so a prod `up -d` can never pick up
+            # staging's image tag, and staging stops sharing prod's secrets. Bootstrap
+            # from .env on first run; the re-key to DISTINCT staging secrets is the
+            # follow-up (#399 / #665).
+            [ -f .env.staging ] || cp .env .env.staging
+            # Pin the freshly-built SHA tag in staging's OWN file. Capture the
+            # currently-deployed tag BEFORE overwriting so a failed health check rolls
+            # back to it (#412 — the old container-id PREV_IMAGE was never a usable tag).
+            OLD_IMAGE_TAG=$(grep '^FRONTEND_IMAGE_TAG=' .env.staging 2>/dev/null | cut -d= -f2 || true)
+            if grep -q '^FRONTEND_IMAGE_TAG=' .env.staging 2>/dev/null; then
+              sed -i "s|^FRONTEND_IMAGE_TAG=.*|FRONTEND_IMAGE_TAG=${DEPLOY_SHA}|" .env.staging
+            else
+              echo "FRONTEND_IMAGE_TAG=${DEPLOY_SHA}" >> .env.staging
+            fi
+            STAGING="-p ols-staging --env-file .env.staging -f docker-compose.yml -f docker-compose.staging.yml"
+            docker compose $STAGING pull frontend
+            # AgDR-0106 §Verify before deploy + AgDR-0134 §3 fail-closed gate:
+            # cosign-verify the just-pulled image's registry digest against the
+            # committed public key BEFORE running it. A tag overwrite between CI
+            # and here changes the digest → verify fails → abort (image not run).
+            if ! command -v cosign >/dev/null 2>&1; then
+              curl -sfL --retry 8 --retry-all-errors --retry-delay 10 --connect-timeout 20 \
+                -o /usr/local/bin/cosign \
+                https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64
+              chmod +x /usr/local/bin/cosign
+            fi
+            FRONTEND_IMAGE="forgejo.odinlascience.fr/odin-la-science/ols-frontend:${DEPLOY_SHA}"
+            FRONTEND_DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "$FRONTEND_IMAGE")
+            echo "Verifying cosign signature for $FRONTEND_DIGEST"
+            cosign verify --key /opt/ols/cosign.pub --insecure-ignore-tlog "$FRONTEND_DIGEST"
+            docker compose $STAGING up -d frontend
+            echo "Waiting for staging health check..."
+            for i in $(seq 1 90); do
+              if docker compose $STAGING exec -T frontend wget -q --spider http://127.0.0.1:80/ 2>/dev/null; then
+                echo "Staging health check passed after $((i*2))s"
+                break
+              fi
+              if [ "$i" = "90" ]; then
+                echo "Staging health check FAILED — rolling back..."
+                if [ -n "$OLD_IMAGE_TAG" ] && [ "$OLD_IMAGE_TAG" != "${DEPLOY_SHA}" ]; then
+                  sed -i "s|^FRONTEND_IMAGE_TAG=.*|FRONTEND_IMAGE_TAG=${OLD_IMAGE_TAG}|" .env.staging
+                  docker compose $STAGING pull frontend
+                  docker compose $STAGING up -d --no-deps frontend
+                fi
+                exit 1
+              fi
+              sleep 2
+            done
+            docker image prune -f || true
+
+      - name: Record deployment to staging (Pact CDC)
+        if: success() && github.event_name == 'push'
+        continue-on-error: true
+        env:
+          PACT_BROKER_USERNAME: ${{ secrets.PACT_BROKER_USERNAME }}
+          PACT_BROKER_PASSWORD: ${{ secrets.PACT_BROKER_PASSWORD }}
+        run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          docker network connect ols_ci_net "$(hostname)" 2>/dev/null || true
+          npx -y @pact-foundation/pact-cli@^18 pact-broker record-deployment \
+            --pacticipant OLS-Frontend --version "${GITHUB_SHA}" \
+            --environment staging \
+            --broker-base-url http://ols-pact-broker:9292 \
+            --broker-username "${PACT_BROKER_USERNAME}" \
+            --broker-password "${PACT_BROKER_PASSWORD}"
+
+  # ─── Manual promotion to PROD (AgDR-0109 — workflow_dispatch gate) ──────────
+  # Runs ONLY on a manual workflow_dispatch — never on push. Promotes the SAME
+  # byte-identical ${{ github.sha }} frontend image already on staging to the prod
+  # `-p ols` project (odinlascience.fr, host port 8081). The human-in-the-loop
+  # veto per AgDR-0109/0018.
+  # Step-level gating (every step `if: github.event_name == 'workflow_dispatch'`)
+  # — see build-and-push above. deploy-prod is dispatch-only, so a job-level `if:`
+  # renders it red on BOTH push and PR (#97); step-level keeps it green there.
+  deploy-prod:
+    # Promotion gate: re-validate (quality+test run on dispatch too) then pull the
+    # SAME `:sha` image build-and-push pushed on the original push — never rebuilt.
+    needs: [quality, test]
+    runs-on: self-hosted
+    steps:
+      # Sync the cosign public key so the SSH deploy step below can fail-closed
+      # verify the image signature (AgDR-0106 §Verify before deploy + AgDR-0134
+      # §3). Unlike api-deploy/web-staging this job has no other scp step, so it
+      # carries only deploy/cosign.pub → /opt/ols/cosign.pub (strip_components 2).
+      - name: Checkout (cosign.pub for the deploy-time verify gate)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - name: Sync cosign public key to server
+        if: github.event_name == 'workflow_dispatch'
+        uses: https://github.com/appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: 'deploy/cosign.pub'
+          target: /opt/ols/
+          strip_components: 1
+
+      # Pact can-i-deploy gate (AgDR-0119): block the prod promotion unless this
+      # frontend SHA's contracts are verified against the backend in the broker.
+      # MANDATORY gate (#410): no continue-on-error — an unverified contract MUST
+      # block the prod promotion, as the comment above and AgDR-0119 require.
+      - name: can-i-deploy gate (Pact CDC)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PACT_BROKER_USERNAME: ${{ secrets.PACT_BROKER_USERNAME }}
+          PACT_BROKER_PASSWORD: ${{ secrets.PACT_BROKER_PASSWORD }}
+        run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          docker network connect ols_ci_net "$(hostname)" 2>/dev/null || true
+          npx -y @pact-foundation/pact-cli@^18 pact-broker can-i-deploy \
+            --pacticipant OLS-Frontend --version "${GITHUB_SHA}" \
+            --to-environment production \
+            --broker-base-url http://ols-pact-broker:9292 \
+            --broker-username "${PACT_BROKER_USERNAME}" \
+            --broker-password "${PACT_BROKER_PASSWORD}"
+
+      - name: Promote SAME image to PROD
+        if: github.event_name == 'workflow_dispatch'
+        # AgDR-0109 image immutability: promotes the SAME ${{ github.sha }} tag
+        # built on push — NOT rebuilt. The unchanged prod rolling-restart path
+        # (-p ols, the default project) with health-check rollback.
+        uses: https://github.com/appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          PACKAGES_USER: ${{ secrets.PACKAGES_USER }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: DEPLOY_SHA,PACKAGES_TOKEN,PACKAGES_USER
+          script: |
+            echo "$PACKAGES_TOKEN" | docker login forgejo.odinlascience.fr -u "$PACKAGES_USER" --password-stdin
+            cd /opt/ols
+            # Capture the currently-deployed tag BEFORE overwriting, so a failed
+            # health check rolls back to it (#412 — the old container-id PREV_IMAGE
+            # was never usable as a tag, so rollback re-deployed the failed image).
+            OLD_IMAGE_TAG=$(grep '^FRONTEND_IMAGE_TAG=' .env 2>/dev/null | cut -d= -f2 || true)
+            if grep -q '^FRONTEND_IMAGE_TAG=' .env 2>/dev/null; then
+              sed -i "s|^FRONTEND_IMAGE_TAG=.*|FRONTEND_IMAGE_TAG=${DEPLOY_SHA}|" .env
+            else
+              echo "FRONTEND_IMAGE_TAG=${DEPLOY_SHA}" >> .env
+            fi
+            docker compose pull frontend
+            # AgDR-0106 §Verify before deploy + AgDR-0134 §3 fail-closed gate:
+            # cosign-verify the just-pulled image's registry digest against the
+            # committed public key BEFORE running it. A tag overwrite between CI
+            # and here changes the digest → verify fails → abort (image not run).
+            if ! command -v cosign >/dev/null 2>&1; then
+              curl -sfL --retry 8 --retry-all-errors --retry-delay 10 --connect-timeout 20 \
+                -o /usr/local/bin/cosign \
+                https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64
+              chmod +x /usr/local/bin/cosign
+            fi
+            FRONTEND_IMAGE="forgejo.odinlascience.fr/odin-la-science/ols-frontend:${DEPLOY_SHA}"
+            FRONTEND_DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "$FRONTEND_IMAGE")
+            echo "Verifying cosign signature for $FRONTEND_DIGEST"
+            cosign verify --key /opt/ols/cosign.pub --insecure-ignore-tlog "$FRONTEND_DIGEST"
+            docker compose up -d frontend
+            echo "Waiting for health check..."
+            for i in $(seq 1 90); do
+              if docker compose exec -T frontend wget -q --spider http://127.0.0.1:80/ 2>/dev/null; then
+                echo "Health check passed after $((i*2))s"
+                break
+              fi
+              if [ "$i" = "90" ]; then
+                echo "Health check FAILED — rolling back..."
+                if [ -n "$OLD_IMAGE_TAG" ] && [ "$OLD_IMAGE_TAG" != "${DEPLOY_SHA}" ]; then
+                  sed -i "s|^FRONTEND_IMAGE_TAG=.*|FRONTEND_IMAGE_TAG=${OLD_IMAGE_TAG}|" .env
+                  docker compose pull frontend
+                  docker compose up -d --no-deps frontend
+                fi
+                exit 1
+              fi
+              sleep 2
+            done
+            docker image prune -f || true
+
+      # Record the production deployment in the broker (AgDR-0119). continue-on-error
+      # during bring-up.
+      - name: Record deployment to production (Pact CDC)
+        if: success() && github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          PACT_BROKER_USERNAME: ${{ secrets.PACT_BROKER_USERNAME }}
+          PACT_BROKER_PASSWORD: ${{ secrets.PACT_BROKER_PASSWORD }}
+        run: |
+          apt-get update -qq && apt-get install -y --no-install-recommends docker.io
+          docker network connect ols_ci_net "$(hostname)" 2>/dev/null || true
+          npx -y @pact-foundation/pact-cli@^18 pact-broker record-deployment \
+            --pacticipant OLS-Frontend --version "${GITHUB_SHA}" \
+            --environment production \
+            --broker-base-url http://ols-pact-broker:9292 \
+            --broker-username "${PACT_BROKER_USERNAME}" \
+            --broker-password "${PACT_BROKER_PASSWORD}"

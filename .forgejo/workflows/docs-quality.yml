@@ -1,0 +1,106 @@
+name: Docs Quality (markdownlint + cspell)
+
+# AgDR-0033 docs-quality stack: markdownlint-cli2 (Markdown structure) + cspell
+# (spell + project glossary, enforcing the AgDR-0002 English-canonical rule).
+# Findings fail the job, blocking the PR until docs are fixed (or a glossary
+# entry / cspell:ignore is approved in review). Config lives at repo root in
+# .markdownlint-cli2.jsonc / cspell.json + project-words.txt (operational config
+# is OLS's call per AgDR-0033 §Decision).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.md'
+      - '.markdownlint-cli2.jsonc'
+      - 'cspell.json'
+      - 'project-words.txt'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.forgejo/workflows/docs-quality.yml'
+      - '.forgejo/actions/setup/action.yml'
+      - '.vale.ini'
+      - 'styles/**'
+      - 'scripts/fitness/run-vale.sh'
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*.md'
+      - '.markdownlint-cli2.jsonc'
+      - 'cspell.json'
+      - 'project-words.txt'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.forgejo/workflows/docs-quality.yml'
+      - '.forgejo/actions/setup/action.yml'
+      - '.vale.ini'
+      - 'styles/**'
+      - 'scripts/fitness/run-vale.sh'
+  workflow_dispatch:
+
+concurrency:
+  group: docs-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  docs-quality:
+    name: markdownlint (+ cspell)
+    runs-on: self-hosted
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Clean workspace
+        run: |
+          (sudo rm -rf "${GITHUB_WORKSPACE:?}" || rm -rf "${GITHUB_WORKSPACE:?}" || find "${GITHUB_WORKSPACE:?}" -mindepth 1 -delete) 2>/dev/null || true
+          mkdir -p "${GITHUB_WORKSPACE:?}"
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: ./.forgejo/actions/setup
+
+      - name: Lint Markdown structure (markdownlint-cli2)
+        run: pnpm docs:lint
+
+      - name: Spell-check docs + glossary (cspell)
+        run: pnpm docs:spell
+
+      - name: Check docs frontmatter + freshness (AgDR-0144)
+        run: pnpm docs:frontmatter
+
+      - name: Check llms.txt is up to date (AgDR-0144)
+        run: pnpm docs:llms:check
+
+      - name: Install Vale (AgDR-0211)
+        run: |
+          if ! command -v vale >/dev/null 2>&1; then
+            curl -sfL https://github.com/errata-ai/vale/releases/download/v3.14.2/vale_3.14.2_Linux_64-bit.tar.gz | tar -xz -C /usr/local/bin vale
+          fi
+          vale --version
+
+      - name: Lint prose / terminology (Vale, AgDR-0211)
+        run: bash scripts/fitness/run-vale.sh
+
+      # AgDR-0200 link integrity — #419: the gate was vacuous (lychee never installed
+      # anywhere, so the verifier skip-passed). Install the binary here (same pattern
+      # as Vale above) and run the AgDR-0200 fitness script, which now actually checks
+      # every relative markdown link + #fragment anchor (lychee.toml scopes out the
+      # vendored docs/agdr mirror, maintained upstream in sensa-paved-road).
+      - name: Install lychee (AgDR-0200)
+        run: |
+          if ! command -v lychee >/dev/null 2>&1; then
+            # Use the statically-linked MUSL build: the -gnu build of lychee 0.24.2
+            # requires GLIBC ≥2.38, newer than the runner's glibc (Debian bookworm =
+            # 2.36) — it fails with "GLIBC_2.38 not found". The musl binary has no
+            # libc dependency. The tarball nests the binary under lychee-<target>/lychee
+            # (unlike Vale's root-level binary), so strip the leading dir.
+            curl -sfL https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz \
+              | tar -xz -C /usr/local/bin --strip-components=1 lychee-x86_64-unknown-linux-musl/lychee
+          fi
+          lychee --version
+
+      - name: Lint markdown links + "#fragment" anchors (lychee, AgDR-0200)
+        run: bash scripts/fitness/run-lychee-and-codegen-with-markers-cross-file-markdown-consistency.sh

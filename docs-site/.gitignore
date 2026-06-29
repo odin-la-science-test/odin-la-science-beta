@@ -1,0 +1,5 @@
+# Astro build output + generated types
+dist/
+.astro/
+
+# Pagefind search index (generated at build into dist/)

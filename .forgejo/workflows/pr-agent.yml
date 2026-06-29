@@ -1,0 +1,59 @@
+name: PR-Agent — AI review (warn-only)
+
+# AgDR-0175: qodo PR-Agent OSS as a warn-only AI reviewer on pull requests.
+# Warn-only by construction — `review` only posts comments, never blocks a merge,
+# and the whole job is continue-on-error so a review hiccup is never a gate.
+# The LLM goes through the self-hosted LiteLLM gateway (AgDR-0174): the job
+# self-joins the broker-only ols_ci_net (same pattern as the Pact broker) to
+# reach ols-llm-litellm-1:4000, authenticating with a scoped virtual-key minted
+# from the LiteLLM master key (secret PR_AGENT_LLM_KEY) — no third-party key in
+# CI. NOTE: OLS's day-to-day flow is push-direct-to-main and /ultrareview is the
+# deep multi-agent review; this is the lightweight automatic pass for when PRs
+# are used.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-agent-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: self-hosted
+    # Never gate a PR on the AI review.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Install deps + join LiteLLM network
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends docker.io python3 python3-venv
+          # Self-join the broker-only ols_ci_net to reach the internal LiteLLM
+          # gateway (ols-llm-litellm-1:4000); the host docker socket is automounted.
+          docker network connect ols_ci_net "$(hostname)" 2>/dev/null || true
+
+      - name: PR-Agent review
+        env:
+          CONFIG__GIT_PROVIDER: gitea
+          GITEA__URL: https://forgejo.odinlascience.fr
+          GITEA__PERSONAL_ACCESS_TOKEN: ${{ github.token }}
+          # Route through the LiteLLM proxy (OpenAI-compatible). glm-5.1 = the
+          # cost-tier pick (AgDR-0173) — appropriate for routine reviews.
+          CONFIG__MODEL: openai/glm-5.1
+          OPENAI__API_BASE: http://ols-llm-litellm-1:4000
+          OPENAI__KEY: ${{ secrets.PR_AGENT_LLM_KEY }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          if [ -z "$OPENAI__KEY" ]; then
+            echo "PR_AGENT_LLM_KEY unset — skipping AI review."
+            exit 0
+          fi
+          python3 -m venv /opt/pragent
+          /opt/pragent/bin/pip install --quiet pr-agent
+          /opt/pragent/bin/python -m pr_agent.cli --pr_url="$PR_URL" review

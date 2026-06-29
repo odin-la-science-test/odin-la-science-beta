@@ -1,0 +1,54 @@
+# Canonical SeaweedFS S3-gateway compose stack — AgDR-0090 (SeaweedFS as
+# S3-compatible object storage, picked after MinIO was archived 2026-04-25).
+# Provides the in-cluster S3 endpoint consumed by WAL-G (0040), Restic (0049),
+# pg_back (0041), and any app-level blob storage.
+#
+# Topology: 1 master + 1 volume server + 1 filer + S3 gateway. Adequate for
+# single-VPS paved road; for production scale, run 3 masters across nodes.
+
+name: seaweedfs
+
+services:
+  master:
+    image: chrislusf/seaweedfs:3.95
+    restart: unless-stopped
+    command: master -ip=master -mdir=/data -volumeSizeLimitMB=1024
+    ports: ['9333:9333', '19333:19333']
+    volumes:
+      - master_data:/data
+
+  volume:
+    image: chrislusf/seaweedfs:3.95
+    restart: unless-stopped
+    command: volume -mserver=master:9333 -ip=volume -dir=/data -max=8
+    depends_on: [master]
+    volumes:
+      - volume_data:/data
+
+  filer:
+    image: chrislusf/seaweedfs:3.95
+    restart: unless-stopped
+    command: filer -master=master:9333 -ip=filer
+    depends_on: [master, volume]
+    ports: ['8888:8888']
+    volumes:
+      - filer_data:/data
+
+  s3:
+    image: chrislusf/seaweedfs:3.95
+    restart: unless-stopped
+    command: s3 -filer=filer:8888 -config=/etc/seaweedfs/s3.json
+    depends_on: [filer]
+    ports: ['8333:8333']
+    volumes:
+      - ./s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O- http://localhost:8333/status || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  master_data:
+  volume_data:
+  filer_data:

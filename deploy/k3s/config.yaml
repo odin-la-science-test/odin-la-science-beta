@@ -1,0 +1,44 @@
+# k3s server config — /etc/rancher/k3s/config.yaml
+#
+# Canonical k3s configuration for the paved-road single-node VPS pattern.
+# Loaded automatically by k3s on startup; reload via `sudo systemctl restart k3s`.
+#
+# AgDR cross-refs:
+# - AgDR-0107  CI runners autoscaler via KEDA on k3s (the reason we run k3s)
+# - AgDR-0194  Kubelet image GC tuning (this file — kubelet-arg block below)
+# - AgDR-0100  Docker Compose for non-CI services (alongside k3s, on the same host)
+
+# Disable bundled components we replace with host-level services
+# - traefik: replaced by Caddy on host port 80/443 (AgDR-0103)
+# - servicelb: not needed; we route via Caddy + Forgejo Actions runner labels (no LoadBalancer)
+disable:
+  - traefik
+  - servicelb
+
+# Kubelet image garbage collection — AgDR-0194
+#
+# Vendor defaults (Kubernetes v1.36, KubeletConfiguration v1beta1):
+#   imageGCHighThresholdPercent: 85
+#   imageGCLowThresholdPercent:  80
+#   imageMinimumGCAge:           2m
+#   imageMaximumGCAge:           0s (disabled)
+#
+# Paved-road overrides for disk-constrained single-node VPS with CI image churn:
+#   - 70/60 thresholds (Platform9 + AWS re:Post recommendation for image-churny nodes)
+#   - 168h max age (7d) prevents unreferenced images from sitting until the 70% trip
+#     point, which is too late on a 296GB disk that fills at ~20GB/week from CI builds
+#
+# Source: https://kubernetes.io/docs/concepts/architecture/garbage-collection/#container-image-garbage-collection
+# Source: https://docs.k3s.io/installation/configuration
+#
+# Note (2026-05-19): `image-maximum-gc-age` is NOT exposed via `kubelet-arg` on
+# k3s v1.35.4 (verified live — rejected with "failed to parse kubelet flag:
+# unknown flag: --image-maximum-gc-age"). The setting is available only via the
+# full KubeletConfiguration drop-in path (v1.32+, preferred per upstream):
+#   /var/lib/rancher/k3s/agent/etc/kubelet.conf.d/00-image-gc.conf
+# Migrate to drop-in once we add another kubelet override that justifies the
+# extra file (single-knob is fine via kubelet-arg).
+kubelet-arg:
+  - 'image-gc-high-threshold=70'
+  - 'image-gc-low-threshold=60'
+  - 'minimum-image-ttl-duration=2m'

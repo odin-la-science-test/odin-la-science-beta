@@ -1,0 +1,17 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# anti-pattern enforcement — forbid workspace dependency cycles (AgDR-0021, per pnpm.io/workspaces)
+disallowWorkspaceCycles: true
+
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - prisma
+  # c2pa-node (C2PA content-credential signing, EU AI Act Art. 50) has no musl
+  # prebuilt — only glibc on linux; its postinstall builds the native addon from
+  # Rust source. Allowlisting it lets that build run under pnpm 10. On the
+  # alpine/musl image the build is forced from source via SKIP_BINARY_DOWNLOAD=1
+  # + a Rust/OpenSSL toolchain (deploy/dockerfiles/api.Dockerfile). On glibc
+  # dev/CI hosts the postinstall just downloads the prebuilt.
+  - c2pa-node

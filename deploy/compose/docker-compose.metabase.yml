@@ -1,0 +1,38 @@
+# Metabase product-analytics server — per AgDR-0149 (Metabase + Postgres
+# domain_events as the product-analytics stack). Separate compose project on the
+# external ols_app_net (like the LiteLLM/Pact/Unleash stacks), reusing the main
+# ols-postgres for its application database (dedicated `metabase` database,
+# AgDR-0083). Reachable at http://ols-metabase:3000 on the network. Config (DB
+# creds + site URL) in /opt/ols/metabase.env (debian:debian 0600, never committed).
+#
+# The `domain_events` event store + the NestJS transactional-outbox writer (the
+# analytics data source Metabase reads) are wired in a later integration chunk —
+# this stack is the Metabase server infra.
+#
+# Deploy:  docker compose -f docker-compose.metabase.yml -p ols-metabase up -d
+name: ols-metabase
+
+services:
+  metabase:
+    image: metabase/metabase@sha256:aca8fef42248eb1455f0a5122d4fdaf4fff6e33cb037baaebdd5a2ca9c6bb5d2 # pinned digest (AgDR-0134), was latest
+    container_name: ols-metabase
+    restart: unless-stopped
+    env_file:
+      - metabase.env
+    ports:
+      # Published on 3301 (host): 3000=API, 3100=Grafana, 3300=Forgejo already
+      # take the nearby ports; cross-service traffic uses ols-metabase:3000.
+      - '127.0.0.1:3301:3000'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:3000/api/health >/dev/null 2>&1 || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 180s
+
+networks:
+  default:
+    name: ols_app_net
+    external: true

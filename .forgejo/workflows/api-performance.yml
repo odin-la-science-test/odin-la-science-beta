@@ -1,0 +1,133 @@
+name: API — Performance Tests (k6)
+
+# Warning-only by design (`continue-on-error: true` on every step): these k6
+# runs target live staging, which is staging-gated (AgDR-0109) — a down/absent
+# staging or a transient k6-install hiccup must NOT red the weekly schedule.
+# Perf budgets are observed via the uploaded k6 summaries + observability, not
+# enforced as a hard CI gate here (there is no `pull_request` trigger, so this
+# workflow is never in the PR review path). Revisit when staging is durably
+# live and pre-merge perf gating returns (AgDR-0109 / AgDR-0111).
+on:
+  # Performance tests are expensive — run on schedule + manual dispatch only.
+  # AgDR-0016 trunk-based: pre-merge perf gating moved to schedule cadence;
+  # ad-hoc validation via workflow_dispatch with target URL input.
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      test_type:
+        description: 'Test type'
+        required: true
+        default: 'smoke'
+        type: choice
+        options: [smoke, average-load, stress, spike]
+      base_url:
+        description: 'Target URL'
+        required: false
+        default: 'https://staging.odinlascience.fr'
+
+concurrency:
+  group: api-performance-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/api
+
+permissions: {}
+
+jobs:
+  smoke:
+    name: Smoke test
+    runs-on: self-hosted
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    if: github.event_name == 'pull_request' || github.event.inputs.test_type == 'smoke'
+    steps:
+      - name: Clean workspace
+        run: |
+          (sudo rm -rf "${GITHUB_WORKSPACE:?}" || rm -rf "${GITHUB_WORKSPACE:?}" || find "${GITHUB_WORKSPACE:?}" -mindepth 1 -delete) 2>/dev/null || true
+          mkdir -p "${GITHUB_WORKSPACE:?}"
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Install k6
+        run: |
+          if ! command -v k6 &> /dev/null; then
+            curl -s https://dl.k6.io/key.gpg | gpg --dearmor -o /usr/share/keyrings/k6-archive-keyring.gpg
+            echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | tee /etc/apt/sources.list.d/k6.list
+            apt-get update -qq && apt-get install -y k6
+          fi
+        continue-on-error: true
+
+      - name: Run smoke test
+        # base_url comes via env (not interpolated into the script) so a crafted
+        # workflow_dispatch input can't inject shell commands (zizmor template-injection).
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://staging.odinlascience.fr' }}
+        run: |
+          k6 run test/performance/smoke.k6.js -e BASE_URL="$BASE_URL"
+        continue-on-error: true
+
+  average-load:
+    name: Average-load test
+    runs-on: self-hosted
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    needs: smoke
+    if: github.event_name == 'pull_request' || github.event.inputs.test_type == 'average-load'
+    steps:
+      - name: Fix workspace ownership
+        run: sudo chown -R "$(id -u):$(id -g)" . 2>/dev/null || true
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Install k6
+        run: command -v k6 || (curl -s https://dl.k6.io/key.gpg | gpg --dearmor -o /usr/share/keyrings/k6-archive-keyring.gpg && echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | tee /etc/apt/sources.list.d/k6.list && apt-get update -qq && apt-get install -y k6)
+        continue-on-error: true
+
+      - name: Run average-load test
+        # base_url via env (not interpolated) — injection-safe (zizmor template-injection).
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://staging.odinlascience.fr' }}
+        run: |
+          k6 run test/performance/average-load.k6.js -e BASE_URL="$BASE_URL"
+        continue-on-error: true
+
+  stress-spike:
+    name: Stress + Spike tests (weekly)
+    runs-on: self-hosted
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    if: github.event_name == 'schedule' || github.event.inputs.test_type == 'stress' || github.event.inputs.test_type == 'spike'
+    steps:
+      - name: Fix workspace ownership
+        run: sudo chown -R "$(id -u):$(id -g)" . 2>/dev/null || true
+        working-directory: .
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Install k6
+        run: command -v k6 || (curl -s https://dl.k6.io/key.gpg | gpg --dearmor -o /usr/share/keyrings/k6-archive-keyring.gpg && echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | tee /etc/apt/sources.list.d/k6.list && apt-get update -qq && apt-get install -y k6)
+        continue-on-error: true
+
+      - name: Run stress test
+        # base_url via env (not interpolated) — injection-safe (zizmor template-injection).
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://staging.odinlascience.fr' }}
+        run: |
+          k6 run test/performance/stress.k6.js -e BASE_URL="$BASE_URL"
+        continue-on-error: true
+
+      - name: Run spike test
+        # base_url via env (not interpolated) — injection-safe (zizmor template-injection).
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://staging.odinlascience.fr' }}
+        run: |
+          k6 run test/performance/spike.k6.js -e BASE_URL="$BASE_URL"
+        continue-on-error: true

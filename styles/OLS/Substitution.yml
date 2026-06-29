@@ -1,0 +1,12 @@
+# AgDR-0211 — deprecated paved-road terminology in current-state docs. Case-
+# sensitive so code identifiers (e.g. MinioService, minio-js) are not matched. Add
+# a term here when a decision deprecates it AND it has no legitimate residual use in
+# these docs. Scoped (see .vale.ini) to the Diátaxis docs, NOT the AgDR corpus
+# (which legitimately discusses superseded tech) nor READMEs (local-dev still runs
+# MinIO). Vale fills %s as (replacement, matched-term).
+extends: substitution
+message: "Use '%s' instead of the deprecated '%s' (paved-road decision)."
+level: error
+ignorecase: false
+swap:
+  MinIO: SeaweedFS

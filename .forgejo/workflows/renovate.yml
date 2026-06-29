@@ -1,0 +1,55 @@
+name: Renovate
+
+# Self-hosted Renovate dependency-update bot (AgDR-0110), running on the Forgejo
+# Actions self-hosted runner pool (AgDR-0107). Renovate talks to the Forgejo API
+# (platform=forgejo, set via env below — renovate.json is spr-managed so the
+# connection config lives here, the update policy stays in renovate.json), opens
+# dependency PRs, and maintains the Dependency Dashboard issue on the forge. The
+# weekly cron triggers a scan;
+# renovate.json's own schedule ("before 6am on monday") gates actual PR creation.
+# workflow_dispatch allows on-demand runs.
+#
+# No path filters — Renovate is repo-wide (AgDR-0107 §Workflow scoping primitive #1).
+
+on:
+  schedule:
+    - cron: '0 4 * * 1' # weekly Monday 04:00 UTC
+  workflow_dispatch: {}
+
+# Renovate authenticates with the RENOVATE_TOKEN bot PAT, not the auto-injected
+# job token — keep the workflow token minimal (AgDR-0107 least-privilege).
+permissions:
+  contents: read
+
+# AgDR-0107 §Workflow scoping primitive #2 — scheduled runs are singletons,
+# do not cancel them; a manual dispatch IS cancellable.
+concurrency:
+  group: renovate-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+jobs:
+  renovate:
+    runs-on: self-hosted
+    # Pinned Renovate image (AgDR-0107 pin discipline; 43.228.0 = current stable
+    # 2026-06-17). Renovate clones the target repo itself via the Forgejo API,
+    # so no checkout step is needed.
+    container:
+      image: renovate/renovate:43.228.0
+    steps:
+      - name: Run Renovate
+        env:
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          RENOVATE_PLATFORM: forgejo
+          # Bare instance base URL — the forgejo platform appends the API path
+          # itself (matches Forgejo's own .forgejo/workflows/renovate.yml).
+          RENOVATE_ENDPOINT: ${{ github.server_url }}
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+        run: |
+          # Defensive secret-presence guard (mirrors pr-agent.yml): no-op until the
+          # RENOVATE_TOKEN bot secret is provisioned, so the workflow lints/passes
+          # before activation rather than failing a scheduled run.
+          if [ -z "${RENOVATE_TOKEN}" ]; then
+            echo "RENOVATE_TOKEN not set — skipping (no-op until the bot secret exists)."
+            exit 0
+          fi
+          renovate

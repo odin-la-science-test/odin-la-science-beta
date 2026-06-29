@@ -1,0 +1,36 @@
+# Context hygiene for `context: .` monorepo Docker builds (apps/api, apps/web).
+# BuildKit reads the context-root .dockerignore; the per-app .dockerignore
+# files are NOT consulted when the build context is the repo root. Exclude only
+# what the multi-stage builds never need — they run a fresh
+# `pnpm install --frozen-lockfile` — and keep all source + workspace manifests
+# + the root lockfile (AgDR-0019 single-lockfile mandate).
+
+# Dependencies — reinstalled inside the image
+**/node_modules
+
+# VCS / editor / CI tooling
+.git
+.gitignore
+.github
+.forgejo
+.claude
+.vscode
+.idea
+
+# Build outputs & caches (regenerated inside the image)
+**/dist
+**/.turbo
+**/coverage
+**/.vitest
+**/playwright-report
+**/test-results
+**/.cache
+
+# Secrets — never ship into the build context
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local junk
+**/*.log
+.DS_Store

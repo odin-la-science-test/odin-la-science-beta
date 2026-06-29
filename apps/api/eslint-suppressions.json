@@ -1,0 +1,475 @@
+{
+  "src/app.module.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/auth/auth.controller.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/auth/auth.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/auth/cas.client.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/auth/jwt.strategy.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/auth/oauth-auth.service.ts": {
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/auth/oauth.controller.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/auth/util/device-info.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/common/collection/base-collection.service.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/common/collection/entity-ownership-resolver.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/common/doi/doi-lookup.service.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/common/erasure/erasure.service.ts": {
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "src/common/filters/global-exception.filter.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/common/interceptors/audit-log.interceptor.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/common/ws/ws-auth.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/config/load-secret-manager.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/health/health.controller.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/main.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/modules/ai/ai.service.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/ai/text-diff.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/biblio-watch/biblio-watch.controller.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/biblio-watch/biblio-watch.service.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/budget/budget.controller.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/modules/budget/budget.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/modules/cell-count/cell-count.service.ts": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "src/modules/cell-culture/cell-culture.controller.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 4
+    }
+  },
+  "src/modules/cell-culture/cell-culture.service.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 7
+    }
+  },
+  "src/modules/collection/collection.controller.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/collection/collection.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/contact/contact.controller.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/contact/contact.service.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/file-storage/file-storage.service.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/idempotency/idempotency.interceptor.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/inspection/inspection-pdf.spec.ts": {
+    "@typescript-eslint/no-unnecessary-type-assertion": {
+      "count": 1
+    }
+  },
+  "src/modules/inspection/inspection-pdf.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/modules/inspection/inspection.controller.ts": {
+    "max-params": {
+      "count": 4
+    }
+  },
+  "src/modules/inspection/inspection.service.ts": {
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "src/modules/inventory/inventory.service.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/modules/mail/mail.controller.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/mail/mail.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/modules/meeting/meeting.controller.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/meeting/meeting.service.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/messaging/messaging.controller.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/messaging/messaging.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/microplate/microplate.controller.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/microplate/microplate.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/note/note.controller.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/note/note.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/modules/notebook/notebook.controller.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/modules/notebook/notebook.service.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/modules/oos-alert/oos-alert.service.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/organization/organization.controller.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/organization/organization.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/modules/phylogeny/phylogeny.controller.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/phylogeny/phylogeny.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/project/project.controller.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 4
+    }
+  },
+  "src/modules/project/project.service.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 6
+    }
+  },
+  "src/modules/quickshare/quickshare.controller.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/modules/quickshare/quickshare.service.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/reference/reference.controller.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/reference/reference.service.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/reservation/reservation.controller.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/reservation/reservation.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/sop/sop.controller.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/sop/sop.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/supplier/supplier.controller.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/supplier/supplier.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/modules/validation/validation.service.ts": {
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/modules/video-call/video-call.gateway.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/user/user.service.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  }
+}

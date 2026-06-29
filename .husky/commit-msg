@@ -1,0 +1,2 @@
+# Per AgDR-0014 (Conventional Commits) + AgDR-0013 (Husky 9).
+pnpm exec commitlint --edit "$1"

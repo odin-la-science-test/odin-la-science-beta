@@ -1,0 +1,36 @@
+# External product docs site (Astro Starlight) — per AgDR-0145. The site is built
+# to static files in docs-site/dist (Astro + Pagefind) and served by nginx
+# (AgDR-0104 static serving), the same way the app SPA is served. Separate compose
+# project on the external ols_app_net (like the LiteLLM/Pact/Unleash/Metabase
+# stacks). Published on 127.0.0.1:8088 only — public exposure at
+# docs.odinlascience.fr behind Caddy (AgDR-0103) + the docs-deploy CI rsync
+# (AgDR-0107) are wired in a later chunk; this stack is the serving infra.
+#
+# The built site is rsynced to /opt/ols/docs-site/dist on the host (by CI later,
+# manually for now) and bind-mounted read-only into nginx.
+#
+# Deploy:  docker compose -f docker-compose.docs.yml -p ols-docs up -d
+name: ols-docs
+
+services:
+  docs:
+    image: nginx:alpine@sha256:8b1e78743a03dbb2c95171cc58639fef29abc8816598e27fb910ed2e621e589a # pinned digest (AgDR-0134)
+    container_name: ols-docs
+    restart: unless-stopped
+    volumes:
+      - /opt/ols/docs-site/dist:/usr/share/nginx/html:ro
+    ports:
+      - '127.0.0.1:8088:80'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://localhost/ >/dev/null 2>&1 || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  default:
+    name: ols_app_net
+    external: true

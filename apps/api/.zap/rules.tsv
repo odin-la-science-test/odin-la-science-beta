@@ -1,0 +1,2 @@
+10010	IGNORE	(Cookie No HttpOnly Flag) — managed by NestJS cookie-parser config
+10011	IGNORE	(Cookie Without Secure Flag) — internal HTTP on staging; Caddy terminates TLS

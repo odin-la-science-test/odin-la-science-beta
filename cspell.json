@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "language": "en",
+  "// AgDR-0033": "cspell is the spell + glossary half of the docs-quality stack; it enforces the AgDR-0002 English-canonical rule on Markdown. OLS jargon lives in project-words.txt (the dictionaryDefinitions glossary path the cspell docs prescribe).",
+  "dictionaryDefinitions": [
+    { "name": "project-words", "path": "./project-words.txt", "addWords": true }
+  ],
+  "// en-gb": "AgDR-0002 mandates canonical English, not US-specific spelling; accept British spellings (behaviour, colour, organised, …) alongside en_US.",
+  "dictionaries": ["project-words", "en-gb"],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/playwright-report/**",
+    "**/storybook-static/**",
+    "pnpm-lock.yaml",
+    "**/CHANGELOG.md",
+    "**/*.local.md",
+    "**/CONTRIBUTORS.md",
+    "// Phase B dual-agent parity — .claude/ is mirrored from .opencode/ by",
+    "// `spr mirror-agents` (byte-identical minus frontmatter `agent: build`).",
+    "// Do not double-lint derived content; cspell runs on the .opencode/ source.",
+    ".claude/commands/**",
+    ".claude/skills/**",
+    "// Vendor-generated Playwright Test Agent definitions (npx playwright init-agents, AgDR-0238) — regenerated on Playwright upgrades, not authored here.",
+    ".claude/agents/playwright-test-*.md",
+    "// Vendored paved-road AgDR mirror + spr-generated aggregated files",
+    "docs/agdr/**",
+    "docs/sre/calendar.md",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    "// French-authoritative content (not English-spell-checkable): legal docs (Loi Toubon, AgDR-0198), the Starlight fr/ locale (AgDR-0145), and CONVENTIONS files pending EN review.",
+    "**/CONVENTIONS.md",
+    "docs/conformite/**",
+    "docs-site/src/content/docs/fr/**"
+  ]
+}

@@ -1,0 +1,19 @@
+---
+# Defaults for the `docker` role (AgDR-0099 engine + AgDR-0100 compose plugin).
+
+# Official Docker APT repository (Debian — prod is Debian Trixie per README.md).
+docker_apt_gpg_url: https://download.docker.com/linux/debian/gpg
+docker_apt_repo: 'deb [arch={{ docker_apt_arch }} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian {{ ansible_distribution_release }} stable'
+docker_apt_arch: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
+
+# Engine + compose plugin packages.
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+# Users added to the docker group (the deploy operator).
+docker_users:
+  - deploy

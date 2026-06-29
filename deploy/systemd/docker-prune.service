@@ -1,0 +1,30 @@
+[Unit]
+Description=Periodic Docker housekeeping (image + container + volume prune) — AgDR-0195
+Documentation=https://docs.docker.com/engine/manage-resources/pruning/
+Documentation=https://forgejo.odinlascience.fr/Odin-La-Science/OLS/wiki (paved-road AgDR-0195)
+# Prevent overlap with docker daemon restart
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+
+# Image prune — kubelet imageGC (AgDR-0194) handles the k3s containerd side;
+# this catches the host-Docker side (containers built/pulled outside containerd).
+ExecStart=/usr/bin/docker image prune -af --filter "until=168h"
+
+# Container prune — stopped containers older than 24h.
+ExecStart=/usr/bin/docker container prune -f --filter "until=24h"
+
+# Volume prune (--all) — removes anonymous AND named unused volumes,
+# EXCEPT those labeled `paved-road.keep=true`. Production load-bearing volumes
+# (postgres, valkey, forgejo data) MUST carry this label in
+# their docker-compose.yml `volumes:` block or they will be deleted on next run.
+#
+# Safety net rationale: `docker volume prune -a` will delete any unused named
+# volume, which can include stopped-but-still-mounted production services.
+# The label gate is the paved-road convention.
+ExecStart=/usr/bin/docker volume prune -af --filter "label!=paved-road.keep=true"
+
+# Capture the freed bytes for journalctl audit trail.
+ExecStartPost=/bin/sh -c 'df -h / | tee /var/log/docker-prune.log'

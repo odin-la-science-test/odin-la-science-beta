@@ -1,0 +1,20 @@
+# Domains identified as AI content farms during May 2026 paved-road research passes.
+# Add new entries on observation; never on speculation (per AgDR-0176 + feedback_no_heuristic_verification).
+# Format: bare domain (no scheme, no path), one per line. # for comments.
+# Enforcement: hook rule R36 BLOCKs any AgDR citing a URL whose domain matches an entry here.
+
+# Discovered May 2026
+markaicode.com
+mayhemcode.com
+earezki.com         # /ai-news/ subtree consistently AI-farm; whole-domain block for now
+dikehomme.com
+suprmind.ai
+ef-map.com
+context7mcp.com
+claudefa.st
+explainx.ai
+decisioncrafters.com
+oneuptime.com       # Consistent future-dated slug pattern, treated as AI-generated
+
+# Discovered June 2026
+tech-insider.org    # Repurposed aged domain (tech-history archive until Jan 2025); fabricated AI bylines (zero external footprint); crypto-casino affiliate desk; self-contradicting "benchmarks"; fake expert quotes. Verified 2026-06-12 (AgDR-0115 source audit).
