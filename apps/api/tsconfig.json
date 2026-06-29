@@ -10,6 +10,11 @@
     },
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
+    // Include DOM so the global Fetch API types (Response/AbortSignal, used by
+    // src/auth/util/hibp.ts) resolve deterministically — independent of whether
+    // @types/node's web-globals can reach `undici-types` in the install tree (a
+    // CI-vs-local discrepancy that broke `res.ok`/`.status`/`.text()`).
+    "lib": ["ES2022", "DOM"],
     "module": "commonjs",
     "moduleResolution": "node",
     // Deliberate deviation from the strict base (AgDR-0008): NestJS dependency
